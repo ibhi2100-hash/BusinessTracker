@@ -1248,6 +1248,23 @@ export type EnumPlatformIncidentStatusWithAggregatesFilter<$PrismaModel = never>
   _max?: Prisma.NestedEnumPlatformIncidentStatusFilter<$PrismaModel>
 }
 
+export type EnumBillingDeviceStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.BillingDeviceStatus | Prisma.EnumBillingDeviceStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.BillingDeviceStatus[] | Prisma.ListEnumBillingDeviceStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BillingDeviceStatus[] | Prisma.ListEnumBillingDeviceStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBillingDeviceStatusFilter<$PrismaModel> | $Enums.BillingDeviceStatus
+}
+
+export type EnumBillingDeviceStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BillingDeviceStatus | Prisma.EnumBillingDeviceStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.BillingDeviceStatus[] | Prisma.ListEnumBillingDeviceStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BillingDeviceStatus[] | Prisma.ListEnumBillingDeviceStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBillingDeviceStatusWithAggregatesFilter<$PrismaModel> | $Enums.BillingDeviceStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBillingDeviceStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBillingDeviceStatusFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -2417,6 +2434,23 @@ export type NestedEnumPlatformIncidentStatusWithAggregatesFilter<$PrismaModel = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumPlatformIncidentStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumPlatformIncidentStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumBillingDeviceStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.BillingDeviceStatus | Prisma.EnumBillingDeviceStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.BillingDeviceStatus[] | Prisma.ListEnumBillingDeviceStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BillingDeviceStatus[] | Prisma.ListEnumBillingDeviceStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBillingDeviceStatusFilter<$PrismaModel> | $Enums.BillingDeviceStatus
+}
+
+export type NestedEnumBillingDeviceStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BillingDeviceStatus | Prisma.EnumBillingDeviceStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.BillingDeviceStatus[] | Prisma.ListEnumBillingDeviceStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BillingDeviceStatus[] | Prisma.ListEnumBillingDeviceStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBillingDeviceStatusWithAggregatesFilter<$PrismaModel> | $Enums.BillingDeviceStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBillingDeviceStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBillingDeviceStatusFilter<$PrismaModel>
 }
 
 

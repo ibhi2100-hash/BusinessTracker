@@ -477,3 +477,13 @@ export const PlatformIncidentSeverity = {
 } as const
 
 export type PlatformIncidentSeverity = (typeof PlatformIncidentSeverity)[keyof typeof PlatformIncidentSeverity]
+
+
+export const BillingDeviceStatus = {
+  PENDING: 'PENDING',
+  ACTIVE: 'ACTIVE',
+  REVOKED: 'REVOKED',
+  BLOCKED: 'BLOCKED'
+} as const
+
+export type BillingDeviceStatus = (typeof BillingDeviceStatus)[keyof typeof BillingDeviceStatus]

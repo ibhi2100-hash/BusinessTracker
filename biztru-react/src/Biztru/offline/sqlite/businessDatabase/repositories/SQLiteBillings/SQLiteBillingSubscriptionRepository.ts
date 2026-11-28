@@ -100,6 +100,5 @@ export class LocalBillingSubscriptionMapper {
     if (!record.id || !record.businessId) throw new Error("Billing projection requires id and businessId.");
     if (!Number.isSafeInteger(record.aggregateVersion) || record.aggregateVersion < 0) throw new Error("Invalid aggregateVersion.");
     if (!Number.isSafeInteger(record.createdAt) || !Number.isSafeInteger(record.updatedAt)) throw new Error("Invalid billing projection timestamps.");
-    if (!Number.isSafeInteger(record.priceMinor) || record.priceMinor < 0) throw new Error("Invalid priceMinor.");
   }
 }

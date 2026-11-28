@@ -201,6 +201,7 @@ export interface BillingLeaseRecord {
  * Do not independently commit each repository.
  */
 export interface BillingSyncSnapshot {
+    mode: "snapshot"
   businessId: string;
   branchId: string | null;
   deviceId: string;
@@ -216,7 +217,7 @@ export interface BillingSyncSnapshot {
   invoices: BillingInvoiceRecord[];
   payments: BillingPaymentRecord[];
   requests: BillingSubscriptionRequestRecord[];
-  leases: BillingLeaseRecord[];
+  leases: BillingLeaseRecord[] | null;
 }
 
 export interface BillingSyncResult {
@@ -325,7 +326,7 @@ export interface BillingLocalGateway {
   ): Promise<BillingEntitlementRecord | null>;
 
   getInvoices(
-    filters: BillingLocalFilters
+    businessId: string
   ): Promise<BillingInvoiceRecord[]>;
 
   getInvoice(
@@ -333,7 +334,7 @@ export interface BillingLocalGateway {
   ): Promise<BillingInvoiceRecord | null>;
 
   getPayments(
-    filters: BillingLocalFilters
+    businessId: string
   ): Promise<BillingPaymentRecord[]>;
 
   getPayment(
@@ -352,8 +353,7 @@ export interface BillingLocalGateway {
 
   getCurrentLease(
     businessId: string,
-    branchId: string,
-    deviceId: string
+    now: number
   ): Promise<BillingLeaseRecord | null>;
 
   getPlans(): Promise<BillingPlanRecord[]>;
@@ -421,6 +421,12 @@ export class BillingApi {
   }): Promise<BillingSyncResult> {
     const app = await this.getApp();
 
+    if (options.signal?.aborted) {
+        throw new DOMException(
+            "Billing synchronization aborted",
+            "AbortError"
+        );
+    }
     if (!options.deviceId) {
       throw new Error("Device ID is required for billing sync");
     }
@@ -430,7 +436,7 @@ export class BillingApi {
     if (!businessId) {
       throw new Error("Business ID is missing");
     }
-
+ 
     const params = new URLSearchParams({
       deviceId: options.deviceId,
     });
@@ -443,6 +449,7 @@ export class BillingApi {
       `/business/billing/sync?${params.toString()}`,
       { signal: options.signal }
     );
+
 
     this.assertBusiness(snapshot, businessId);
 
@@ -622,21 +629,14 @@ export class BillingApi {
      5. INVOICES
   ===================================================== */
 
-  async getInvoices(
-    filters: Omit<BillingLocalFilters, "businessId">
-  ): Promise<BillingInvoiceRecord[]> {
+  async getInvoices(): Promise<BillingInvoiceRecord[]> {
     const app = await this.getApp();
 
     if (!app.businessId) {
       throw new Error("Business ID is missing");
     }
 
-    return this.local.getInvoices({
-      ...filters,
-      businessId: app.businessId,
-      limit: filters.limit ?? 100,
-      offset: filters.offset ?? 0,
-    });
+    return this.local.getInvoices(app.businessId);
   }
 
   async getInvoice(
@@ -659,12 +659,7 @@ export class BillingApi {
       throw new Error("Business ID is missing");
     }
 
-    return this.local.getPayments({
-      ...filters,
-      businessId: app.businessId,
-      limit: filters.limit ?? 100,
-      offset: filters.offset ?? 0,
-    });
+    return this.local.getPayments(app.businessId);
   }
 
   async getPayment(
@@ -723,8 +718,7 @@ export class BillingApi {
 
     return this.local.getCurrentLease(
       app.businessId,
-      branchId,
-      deviceId
+      Date.now()
     );
   }
 

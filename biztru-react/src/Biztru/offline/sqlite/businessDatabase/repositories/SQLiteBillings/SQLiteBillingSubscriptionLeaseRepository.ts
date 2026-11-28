@@ -42,8 +42,10 @@ export class SQLiteBillingSubscriptionLeaseRepository {
     return rows[0] ?? null;
   }
 
-  async findActiveByBusiness(businessId: string, now: number): Promise<BillingLeaseRecord[]> {
-    return this.statements.findActiveByBusiness.query<BillingLeaseRecord>([businessId, now]);
+  async findActiveByBusiness(businessId: string, now: number): Promise<BillingLeaseRecord> {
+    const rows = await this.statements.findActiveByBusiness.query<BillingLeaseRecord>([businessId, now]);
+
+    return rows[0] 
   }
 
   async findBySubscription(subscriptionId: string): Promise<BillingLeaseRecord[]> {

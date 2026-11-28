@@ -229,6 +229,7 @@ export type BranchWhereInput = {
   sale?: Prisma.SaleListRelationFilter
   expenses?: Prisma.ExpenseListRelationFilter
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseListRelationFilter
+  billingDevice?: Prisma.BillingDeviceListRelationFilter
 }
 
 export type BranchOrderByWithRelationInput = {
@@ -256,6 +257,7 @@ export type BranchOrderByWithRelationInput = {
   sale?: Prisma.SaleOrderByRelationAggregateInput
   expenses?: Prisma.ExpenseOrderByRelationAggregateInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseOrderByRelationAggregateInput
+  billingDevice?: Prisma.BillingDeviceOrderByRelationAggregateInput
 }
 
 export type BranchWhereUniqueInput = Prisma.AtLeast<{
@@ -287,6 +289,7 @@ export type BranchWhereUniqueInput = Prisma.AtLeast<{
   sale?: Prisma.SaleListRelationFilter
   expenses?: Prisma.ExpenseListRelationFilter
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseListRelationFilter
+  billingDevice?: Prisma.BillingDeviceListRelationFilter
 }, "id" | "businessId_name">
 
 export type BranchOrderByWithAggregationInput = {
@@ -343,6 +346,7 @@ export type BranchCreateInput = {
   sale?: Prisma.SaleCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateInput = {
@@ -369,6 +373,7 @@ export type BranchUncheckedCreateInput = {
   sale?: Prisma.SaleUncheckedCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUpdateInput = {
@@ -395,6 +400,7 @@ export type BranchUpdateInput = {
   sale?: Prisma.SaleUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateInput = {
@@ -421,6 +427,7 @@ export type BranchUncheckedUpdateInput = {
   sale?: Prisma.SaleUncheckedUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateManyInput = {
@@ -781,6 +788,22 @@ export type BranchUpdateOneWithoutEmployeeRequestsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.BranchUpdateToOneWithWhereWithoutEmployeeRequestsInput, Prisma.BranchUpdateWithoutEmployeeRequestsInput>, Prisma.BranchUncheckedUpdateWithoutEmployeeRequestsInput>
 }
 
+export type BranchCreateNestedOneWithoutBillingDeviceInput = {
+  create?: Prisma.XOR<Prisma.BranchCreateWithoutBillingDeviceInput, Prisma.BranchUncheckedCreateWithoutBillingDeviceInput>
+  connectOrCreate?: Prisma.BranchCreateOrConnectWithoutBillingDeviceInput
+  connect?: Prisma.BranchWhereUniqueInput
+}
+
+export type BranchUpdateOneWithoutBillingDeviceNestedInput = {
+  create?: Prisma.XOR<Prisma.BranchCreateWithoutBillingDeviceInput, Prisma.BranchUncheckedCreateWithoutBillingDeviceInput>
+  connectOrCreate?: Prisma.BranchCreateOrConnectWithoutBillingDeviceInput
+  upsert?: Prisma.BranchUpsertWithoutBillingDeviceInput
+  disconnect?: Prisma.BranchWhereInput | boolean
+  delete?: Prisma.BranchWhereInput | boolean
+  connect?: Prisma.BranchWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BranchUpdateToOneWithWhereWithoutBillingDeviceInput, Prisma.BranchUpdateWithoutBillingDeviceInput>, Prisma.BranchUncheckedUpdateWithoutBillingDeviceInput>
+}
+
 export type BranchCreateWithoutBusinessInput = {
   id: string
   name: string
@@ -804,6 +827,7 @@ export type BranchCreateWithoutBusinessInput = {
   sale?: Prisma.SaleCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutBusinessInput = {
@@ -829,6 +853,7 @@ export type BranchUncheckedCreateWithoutBusinessInput = {
   sale?: Prisma.SaleUncheckedCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutBusinessInput = {
@@ -895,6 +920,7 @@ export type BranchCreateWithoutUsersInput = {
   sale?: Prisma.SaleCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutUsersInput = {
@@ -920,6 +946,7 @@ export type BranchUncheckedCreateWithoutUsersInput = {
   sale?: Prisma.SaleUncheckedCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutUsersInput = {
@@ -961,6 +988,7 @@ export type BranchUpdateWithoutUsersInput = {
   sale?: Prisma.SaleUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutUsersInput = {
@@ -986,6 +1014,7 @@ export type BranchUncheckedUpdateWithoutUsersInput = {
   sale?: Prisma.SaleUncheckedUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutBillingSubscriptionLeasesInput = {
@@ -1011,6 +1040,7 @@ export type BranchCreateWithoutBillingSubscriptionLeasesInput = {
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutBranchInput
   sale?: Prisma.SaleCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutBillingSubscriptionLeasesInput = {
@@ -1036,6 +1066,7 @@ export type BranchUncheckedCreateWithoutBillingSubscriptionLeasesInput = {
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutBranchInput
   sale?: Prisma.SaleUncheckedCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutBillingSubscriptionLeasesInput = {
@@ -1077,6 +1108,7 @@ export type BranchUpdateWithoutBillingSubscriptionLeasesInput = {
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutBranchNestedInput
   sale?: Prisma.SaleUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutBillingSubscriptionLeasesInput = {
@@ -1102,6 +1134,7 @@ export type BranchUncheckedUpdateWithoutBillingSubscriptionLeasesInput = {
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutBranchNestedInput
   sale?: Prisma.SaleUncheckedUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutProductsInput = {
@@ -1127,6 +1160,7 @@ export type BranchCreateWithoutProductsInput = {
   sale?: Prisma.SaleCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutProductsInput = {
@@ -1152,6 +1186,7 @@ export type BranchUncheckedCreateWithoutProductsInput = {
   sale?: Prisma.SaleUncheckedCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutProductsInput = {
@@ -1193,6 +1228,7 @@ export type BranchUpdateWithoutProductsInput = {
   sale?: Prisma.SaleUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutProductsInput = {
@@ -1218,6 +1254,7 @@ export type BranchUncheckedUpdateWithoutProductsInput = {
   sale?: Prisma.SaleUncheckedUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutInventoriesInput = {
@@ -1243,6 +1280,7 @@ export type BranchCreateWithoutInventoriesInput = {
   sale?: Prisma.SaleCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutInventoriesInput = {
@@ -1268,6 +1306,7 @@ export type BranchUncheckedCreateWithoutInventoriesInput = {
   sale?: Prisma.SaleUncheckedCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutInventoriesInput = {
@@ -1309,6 +1348,7 @@ export type BranchUpdateWithoutInventoriesInput = {
   sale?: Prisma.SaleUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutInventoriesInput = {
@@ -1334,6 +1374,7 @@ export type BranchUncheckedUpdateWithoutInventoriesInput = {
   sale?: Prisma.SaleUncheckedUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutLedgerEntriesInput = {
@@ -1359,6 +1400,7 @@ export type BranchCreateWithoutLedgerEntriesInput = {
   sale?: Prisma.SaleCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutLedgerEntriesInput = {
@@ -1384,6 +1426,7 @@ export type BranchUncheckedCreateWithoutLedgerEntriesInput = {
   sale?: Prisma.SaleUncheckedCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutLedgerEntriesInput = {
@@ -1425,6 +1468,7 @@ export type BranchUpdateWithoutLedgerEntriesInput = {
   sale?: Prisma.SaleUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutLedgerEntriesInput = {
@@ -1450,6 +1494,7 @@ export type BranchUncheckedUpdateWithoutLedgerEntriesInput = {
   sale?: Prisma.SaleUncheckedUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutSaleInput = {
@@ -1475,6 +1520,7 @@ export type BranchCreateWithoutSaleInput = {
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutSaleInput = {
@@ -1500,6 +1546,7 @@ export type BranchUncheckedCreateWithoutSaleInput = {
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutSaleInput = {
@@ -1541,6 +1588,7 @@ export type BranchUpdateWithoutSaleInput = {
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutSaleInput = {
@@ -1566,6 +1614,7 @@ export type BranchUncheckedUpdateWithoutSaleInput = {
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutExpensesInput = {
@@ -1591,6 +1640,7 @@ export type BranchCreateWithoutExpensesInput = {
   ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutBranchInput
   sale?: Prisma.SaleCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutExpensesInput = {
@@ -1616,6 +1666,7 @@ export type BranchUncheckedCreateWithoutExpensesInput = {
   ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutBranchInput
   sale?: Prisma.SaleUncheckedCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutExpensesInput = {
@@ -1657,6 +1708,7 @@ export type BranchUpdateWithoutExpensesInput = {
   ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutBranchNestedInput
   sale?: Prisma.SaleUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutExpensesInput = {
@@ -1682,6 +1734,7 @@ export type BranchUncheckedUpdateWithoutExpensesInput = {
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutBranchNestedInput
   sale?: Prisma.SaleUncheckedUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutSnapshotsInput = {
@@ -1707,6 +1760,7 @@ export type BranchCreateWithoutSnapshotsInput = {
   sale?: Prisma.SaleCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutSnapshotsInput = {
@@ -1732,6 +1786,7 @@ export type BranchUncheckedCreateWithoutSnapshotsInput = {
   sale?: Prisma.SaleUncheckedCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutSnapshotsInput = {
@@ -1773,6 +1828,7 @@ export type BranchUpdateWithoutSnapshotsInput = {
   sale?: Prisma.SaleUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutSnapshotsInput = {
@@ -1798,6 +1854,7 @@ export type BranchUncheckedUpdateWithoutSnapshotsInput = {
   sale?: Prisma.SaleUncheckedUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutAlertsInput = {
@@ -1823,6 +1880,7 @@ export type BranchCreateWithoutAlertsInput = {
   sale?: Prisma.SaleCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutAlertsInput = {
@@ -1848,6 +1906,7 @@ export type BranchUncheckedCreateWithoutAlertsInput = {
   sale?: Prisma.SaleUncheckedCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutAlertsInput = {
@@ -1889,6 +1948,7 @@ export type BranchUpdateWithoutAlertsInput = {
   sale?: Prisma.SaleUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutAlertsInput = {
@@ -1914,6 +1974,7 @@ export type BranchUncheckedUpdateWithoutAlertsInput = {
   sale?: Prisma.SaleUncheckedUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutEmployeesInput = {
@@ -1939,6 +2000,7 @@ export type BranchCreateWithoutEmployeesInput = {
   sale?: Prisma.SaleCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutEmployeesInput = {
@@ -1964,6 +2026,7 @@ export type BranchUncheckedCreateWithoutEmployeesInput = {
   sale?: Prisma.SaleUncheckedCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutEmployeesInput = {
@@ -2005,6 +2068,7 @@ export type BranchUpdateWithoutEmployeesInput = {
   sale?: Prisma.SaleUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutEmployeesInput = {
@@ -2030,6 +2094,7 @@ export type BranchUncheckedUpdateWithoutEmployeesInput = {
   sale?: Prisma.SaleUncheckedUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutEmployeeInvitationsInput = {
@@ -2055,6 +2120,7 @@ export type BranchCreateWithoutEmployeeInvitationsInput = {
   sale?: Prisma.SaleCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutEmployeeInvitationsInput = {
@@ -2080,6 +2146,7 @@ export type BranchUncheckedCreateWithoutEmployeeInvitationsInput = {
   sale?: Prisma.SaleUncheckedCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutEmployeeInvitationsInput = {
@@ -2121,6 +2188,7 @@ export type BranchUpdateWithoutEmployeeInvitationsInput = {
   sale?: Prisma.SaleUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutEmployeeInvitationsInput = {
@@ -2146,6 +2214,7 @@ export type BranchUncheckedUpdateWithoutEmployeeInvitationsInput = {
   sale?: Prisma.SaleUncheckedUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutEmployeeCompensationsInput = {
@@ -2171,6 +2240,7 @@ export type BranchCreateWithoutEmployeeCompensationsInput = {
   sale?: Prisma.SaleCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutEmployeeCompensationsInput = {
@@ -2196,6 +2266,7 @@ export type BranchUncheckedCreateWithoutEmployeeCompensationsInput = {
   sale?: Prisma.SaleUncheckedCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutEmployeeCompensationsInput = {
@@ -2237,6 +2308,7 @@ export type BranchUpdateWithoutEmployeeCompensationsInput = {
   sale?: Prisma.SaleUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutEmployeeCompensationsInput = {
@@ -2262,6 +2334,7 @@ export type BranchUncheckedUpdateWithoutEmployeeCompensationsInput = {
   sale?: Prisma.SaleUncheckedUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutEmployeeCompensationHistoryInput = {
@@ -2287,6 +2360,7 @@ export type BranchCreateWithoutEmployeeCompensationHistoryInput = {
   sale?: Prisma.SaleCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutEmployeeCompensationHistoryInput = {
@@ -2312,6 +2386,7 @@ export type BranchUncheckedCreateWithoutEmployeeCompensationHistoryInput = {
   sale?: Prisma.SaleUncheckedCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutEmployeeCompensationHistoryInput = {
@@ -2353,6 +2428,7 @@ export type BranchUpdateWithoutEmployeeCompensationHistoryInput = {
   sale?: Prisma.SaleUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutEmployeeCompensationHistoryInput = {
@@ -2378,6 +2454,7 @@ export type BranchUncheckedUpdateWithoutEmployeeCompensationHistoryInput = {
   sale?: Prisma.SaleUncheckedUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchCreateWithoutEmployeeRequestsInput = {
@@ -2403,6 +2480,7 @@ export type BranchCreateWithoutEmployeeRequestsInput = {
   sale?: Prisma.SaleCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBranchInput
 }
 
 export type BranchUncheckedCreateWithoutEmployeeRequestsInput = {
@@ -2428,6 +2506,7 @@ export type BranchUncheckedCreateWithoutEmployeeRequestsInput = {
   sale?: Prisma.SaleUncheckedCreateNestedManyWithoutBranchInput
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutBranchInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedCreateNestedManyWithoutBranchInput
+  billingDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBranchInput
 }
 
 export type BranchCreateOrConnectWithoutEmployeeRequestsInput = {
@@ -2469,6 +2548,7 @@ export type BranchUpdateWithoutEmployeeRequestsInput = {
   sale?: Prisma.SaleUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutEmployeeRequestsInput = {
@@ -2487,6 +2567,127 @@ export type BranchUncheckedUpdateWithoutEmployeeRequestsInput = {
   employeeInvitations?: Prisma.EmployeeInvitationUncheckedUpdateManyWithoutBranchNestedInput
   employeeCompensations?: Prisma.EmployeeCompensationUncheckedUpdateManyWithoutBranchNestedInput
   employeeCompensationHistory?: Prisma.EmployeeCompensationHistoryUncheckedUpdateManyWithoutBranchNestedInput
+  inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBranchNestedInput
+  snapshots?: Prisma.SnapshotUncheckedUpdateManyWithoutBranchNestedInput
+  alerts?: Prisma.AlertUncheckedUpdateManyWithoutBranchNestedInput
+  ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutBranchNestedInput
+  sale?: Prisma.SaleUncheckedUpdateManyWithoutBranchNestedInput
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutBranchNestedInput
+  billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBranchNestedInput
+}
+
+export type BranchCreateWithoutBillingDeviceInput = {
+  id: string
+  name: string
+  address?: string | null
+  phone?: string | null
+  isActive?: boolean
+  isDefault?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  business: Prisma.BusinessCreateNestedOneWithoutBranchesInput
+  users?: Prisma.UserCreateNestedManyWithoutBranchInput
+  products?: Prisma.ProductCreateNestedManyWithoutBranchInput
+  employees?: Prisma.EmployeeCreateNestedManyWithoutBranchInput
+  employeeInvitations?: Prisma.EmployeeInvitationCreateNestedManyWithoutBranchInput
+  employeeCompensations?: Prisma.EmployeeCompensationCreateNestedManyWithoutBranchInput
+  employeeCompensationHistory?: Prisma.EmployeeCompensationHistoryCreateNestedManyWithoutBranchInput
+  employeeRequests?: Prisma.EmployeeRequestCreateNestedManyWithoutBranchInput
+  inventories?: Prisma.InventoryCreateNestedManyWithoutBranchInput
+  snapshots?: Prisma.SnapshotCreateNestedManyWithoutBranchInput
+  alerts?: Prisma.AlertCreateNestedManyWithoutBranchInput
+  ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutBranchInput
+  sale?: Prisma.SaleCreateNestedManyWithoutBranchInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutBranchInput
+  billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseCreateNestedManyWithoutBranchInput
+}
+
+export type BranchUncheckedCreateWithoutBillingDeviceInput = {
+  id: string
+  businessId: string
+  name: string
+  address?: string | null
+  phone?: string | null
+  isActive?: boolean
+  isDefault?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutBranchInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutBranchInput
+  employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutBranchInput
+  employeeInvitations?: Prisma.EmployeeInvitationUncheckedCreateNestedManyWithoutBranchInput
+  employeeCompensations?: Prisma.EmployeeCompensationUncheckedCreateNestedManyWithoutBranchInput
+  employeeCompensationHistory?: Prisma.EmployeeCompensationHistoryUncheckedCreateNestedManyWithoutBranchInput
+  employeeRequests?: Prisma.EmployeeRequestUncheckedCreateNestedManyWithoutBranchInput
+  inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBranchInput
+  snapshots?: Prisma.SnapshotUncheckedCreateNestedManyWithoutBranchInput
+  alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutBranchInput
+  ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutBranchInput
+  sale?: Prisma.SaleUncheckedCreateNestedManyWithoutBranchInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutBranchInput
+  billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedCreateNestedManyWithoutBranchInput
+}
+
+export type BranchCreateOrConnectWithoutBillingDeviceInput = {
+  where: Prisma.BranchWhereUniqueInput
+  create: Prisma.XOR<Prisma.BranchCreateWithoutBillingDeviceInput, Prisma.BranchUncheckedCreateWithoutBillingDeviceInput>
+}
+
+export type BranchUpsertWithoutBillingDeviceInput = {
+  update: Prisma.XOR<Prisma.BranchUpdateWithoutBillingDeviceInput, Prisma.BranchUncheckedUpdateWithoutBillingDeviceInput>
+  create: Prisma.XOR<Prisma.BranchCreateWithoutBillingDeviceInput, Prisma.BranchUncheckedCreateWithoutBillingDeviceInput>
+  where?: Prisma.BranchWhereInput
+}
+
+export type BranchUpdateToOneWithWhereWithoutBillingDeviceInput = {
+  where?: Prisma.BranchWhereInput
+  data: Prisma.XOR<Prisma.BranchUpdateWithoutBillingDeviceInput, Prisma.BranchUncheckedUpdateWithoutBillingDeviceInput>
+}
+
+export type BranchUpdateWithoutBillingDeviceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  business?: Prisma.BusinessUpdateOneRequiredWithoutBranchesNestedInput
+  users?: Prisma.UserUpdateManyWithoutBranchNestedInput
+  products?: Prisma.ProductUpdateManyWithoutBranchNestedInput
+  employees?: Prisma.EmployeeUpdateManyWithoutBranchNestedInput
+  employeeInvitations?: Prisma.EmployeeInvitationUpdateManyWithoutBranchNestedInput
+  employeeCompensations?: Prisma.EmployeeCompensationUpdateManyWithoutBranchNestedInput
+  employeeCompensationHistory?: Prisma.EmployeeCompensationHistoryUpdateManyWithoutBranchNestedInput
+  employeeRequests?: Prisma.EmployeeRequestUpdateManyWithoutBranchNestedInput
+  inventories?: Prisma.InventoryUpdateManyWithoutBranchNestedInput
+  snapshots?: Prisma.SnapshotUpdateManyWithoutBranchNestedInput
+  alerts?: Prisma.AlertUpdateManyWithoutBranchNestedInput
+  ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutBranchNestedInput
+  sale?: Prisma.SaleUpdateManyWithoutBranchNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutBranchNestedInput
+  billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUpdateManyWithoutBranchNestedInput
+}
+
+export type BranchUncheckedUpdateWithoutBillingDeviceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutBranchNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutBranchNestedInput
+  employees?: Prisma.EmployeeUncheckedUpdateManyWithoutBranchNestedInput
+  employeeInvitations?: Prisma.EmployeeInvitationUncheckedUpdateManyWithoutBranchNestedInput
+  employeeCompensations?: Prisma.EmployeeCompensationUncheckedUpdateManyWithoutBranchNestedInput
+  employeeCompensationHistory?: Prisma.EmployeeCompensationHistoryUncheckedUpdateManyWithoutBranchNestedInput
+  employeeRequests?: Prisma.EmployeeRequestUncheckedUpdateManyWithoutBranchNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBranchNestedInput
   snapshots?: Prisma.SnapshotUncheckedUpdateManyWithoutBranchNestedInput
   alerts?: Prisma.AlertUncheckedUpdateManyWithoutBranchNestedInput
@@ -2530,6 +2731,7 @@ export type BranchUpdateWithoutBusinessInput = {
   sale?: Prisma.SaleUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateWithoutBusinessInput = {
@@ -2555,6 +2757,7 @@ export type BranchUncheckedUpdateWithoutBusinessInput = {
   sale?: Prisma.SaleUncheckedUpdateManyWithoutBranchNestedInput
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutBranchNestedInput
   billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedUpdateManyWithoutBranchNestedInput
+  billingDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBranchNestedInput
 }
 
 export type BranchUncheckedUpdateManyWithoutBusinessInput = {
@@ -2588,6 +2791,7 @@ export type BranchCountOutputType = {
   sale: number
   expenses: number
   billingSubscriptionLeases: number
+  billingDevice: number
 }
 
 export type BranchCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2605,6 +2809,7 @@ export type BranchCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   sale?: boolean | BranchCountOutputTypeCountSaleArgs
   expenses?: boolean | BranchCountOutputTypeCountExpensesArgs
   billingSubscriptionLeases?: boolean | BranchCountOutputTypeCountBillingSubscriptionLeasesArgs
+  billingDevice?: boolean | BranchCountOutputTypeCountBillingDeviceArgs
 }
 
 /**
@@ -2715,6 +2920,13 @@ export type BranchCountOutputTypeCountBillingSubscriptionLeasesArgs<ExtArgs exte
   where?: Prisma.BillingSubscriptionLeaseWhereInput
 }
 
+/**
+ * BranchCountOutputType without action
+ */
+export type BranchCountOutputTypeCountBillingDeviceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BillingDeviceWhereInput
+}
+
 
 export type BranchSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2741,6 +2953,7 @@ export type BranchSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   sale?: boolean | Prisma.Branch$saleArgs<ExtArgs>
   expenses?: boolean | Prisma.Branch$expensesArgs<ExtArgs>
   billingSubscriptionLeases?: boolean | Prisma.Branch$billingSubscriptionLeasesArgs<ExtArgs>
+  billingDevice?: boolean | Prisma.Branch$billingDeviceArgs<ExtArgs>
   _count?: boolean | Prisma.BranchCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["branch"]>
 
@@ -2799,6 +3012,7 @@ export type BranchInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   sale?: boolean | Prisma.Branch$saleArgs<ExtArgs>
   expenses?: boolean | Prisma.Branch$expensesArgs<ExtArgs>
   billingSubscriptionLeases?: boolean | Prisma.Branch$billingSubscriptionLeasesArgs<ExtArgs>
+  billingDevice?: boolean | Prisma.Branch$billingDeviceArgs<ExtArgs>
   _count?: boolean | Prisma.BranchCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BranchIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2826,6 +3040,7 @@ export type $BranchPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     sale: Prisma.$SalePayload<ExtArgs>[]
     expenses: Prisma.$ExpensePayload<ExtArgs>[]
     billingSubscriptionLeases: Prisma.$BillingSubscriptionLeasePayload<ExtArgs>[]
+    billingDevice: Prisma.$BillingDevicePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3246,6 +3461,7 @@ export interface Prisma__BranchClient<T, Null = never, ExtArgs extends runtime.T
   sale<T extends Prisma.Branch$saleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Branch$saleArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   expenses<T extends Prisma.Branch$expensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Branch$expensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   billingSubscriptionLeases<T extends Prisma.Branch$billingSubscriptionLeasesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Branch$billingSubscriptionLeasesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BillingSubscriptionLeasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  billingDevice<T extends Prisma.Branch$billingDeviceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Branch$billingDeviceArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BillingDevicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4018,6 +4234,30 @@ export type Branch$billingSubscriptionLeasesArgs<ExtArgs extends runtime.Types.E
   take?: number
   skip?: number
   distinct?: Prisma.BillingSubscriptionLeaseScalarFieldEnum | Prisma.BillingSubscriptionLeaseScalarFieldEnum[]
+}
+
+/**
+ * Branch.billingDevice
+ */
+export type Branch$billingDeviceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BillingDevice
+   */
+  select?: Prisma.BillingDeviceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BillingDevice
+   */
+  omit?: Prisma.BillingDeviceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BillingDeviceInclude<ExtArgs> | null
+  where?: Prisma.BillingDeviceWhereInput
+  orderBy?: Prisma.BillingDeviceOrderByWithRelationInput | Prisma.BillingDeviceOrderByWithRelationInput[]
+  cursor?: Prisma.BillingDeviceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BillingDeviceScalarFieldEnum | Prisma.BillingDeviceScalarFieldEnum[]
 }
 
 /**

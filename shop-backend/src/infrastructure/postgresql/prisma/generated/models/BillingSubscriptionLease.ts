@@ -303,6 +303,7 @@ export type BillingSubscriptionLeaseWhereInput = {
   business?: Prisma.XOR<Prisma.BusinessScalarRelationFilter, Prisma.BusinessWhereInput>
   subscription?: Prisma.XOR<Prisma.BillingSubscriptionScalarRelationFilter, Prisma.BillingSubscriptionWhereInput>
   branch?: Prisma.XOR<Prisma.BranchNullableScalarRelationFilter, Prisma.BranchWhereInput> | null
+  billingDevice?: Prisma.BillingDeviceListRelationFilter
 }
 
 export type BillingSubscriptionLeaseOrderByWithRelationInput = {
@@ -325,6 +326,7 @@ export type BillingSubscriptionLeaseOrderByWithRelationInput = {
   business?: Prisma.BusinessOrderByWithRelationInput
   subscription?: Prisma.BillingSubscriptionOrderByWithRelationInput
   branch?: Prisma.BranchOrderByWithRelationInput
+  billingDevice?: Prisma.BillingDeviceOrderByRelationAggregateInput
 }
 
 export type BillingSubscriptionLeaseWhereUniqueInput = Prisma.AtLeast<{
@@ -350,6 +352,7 @@ export type BillingSubscriptionLeaseWhereUniqueInput = Prisma.AtLeast<{
   business?: Prisma.XOR<Prisma.BusinessScalarRelationFilter, Prisma.BusinessWhereInput>
   subscription?: Prisma.XOR<Prisma.BillingSubscriptionScalarRelationFilter, Prisma.BillingSubscriptionWhereInput>
   branch?: Prisma.XOR<Prisma.BranchNullableScalarRelationFilter, Prisma.BranchWhereInput> | null
+  billingDevice?: Prisma.BillingDeviceListRelationFilter
 }, "id">
 
 export type BillingSubscriptionLeaseOrderByWithAggregationInput = {
@@ -415,6 +418,7 @@ export type BillingSubscriptionLeaseCreateInput = {
   business: Prisma.BusinessCreateNestedOneWithoutBillingSubscriptionLeasesInput
   subscription: Prisma.BillingSubscriptionCreateNestedOneWithoutLeasesInput
   branch?: Prisma.BranchCreateNestedOneWithoutBillingSubscriptionLeasesInput
+  billingDevice?: Prisma.BillingDeviceCreateNestedManyWithoutLeasesInput
 }
 
 export type BillingSubscriptionLeaseUncheckedCreateInput = {
@@ -434,6 +438,7 @@ export type BillingSubscriptionLeaseUncheckedCreateInput = {
   lastEventId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  billingDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutLeasesInput
 }
 
 export type BillingSubscriptionLeaseUpdateInput = {
@@ -453,6 +458,7 @@ export type BillingSubscriptionLeaseUpdateInput = {
   business?: Prisma.BusinessUpdateOneRequiredWithoutBillingSubscriptionLeasesNestedInput
   subscription?: Prisma.BillingSubscriptionUpdateOneRequiredWithoutLeasesNestedInput
   branch?: Prisma.BranchUpdateOneWithoutBillingSubscriptionLeasesNestedInput
+  billingDevice?: Prisma.BillingDeviceUpdateManyWithoutLeasesNestedInput
 }
 
 export type BillingSubscriptionLeaseUncheckedUpdateInput = {
@@ -472,6 +478,7 @@ export type BillingSubscriptionLeaseUncheckedUpdateInput = {
   lastEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  billingDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutLeasesNestedInput
 }
 
 export type BillingSubscriptionLeaseCreateManyInput = {
@@ -731,6 +738,44 @@ export type EnumBillingLeaseStatusFieldUpdateOperationsInput = {
   set?: $Enums.BillingLeaseStatus
 }
 
+export type BillingSubscriptionLeaseCreateNestedManyWithoutBillingDeviceInput = {
+  create?: Prisma.XOR<Prisma.BillingSubscriptionLeaseCreateWithoutBillingDeviceInput, Prisma.BillingSubscriptionLeaseUncheckedCreateWithoutBillingDeviceInput> | Prisma.BillingSubscriptionLeaseCreateWithoutBillingDeviceInput[] | Prisma.BillingSubscriptionLeaseUncheckedCreateWithoutBillingDeviceInput[]
+  connectOrCreate?: Prisma.BillingSubscriptionLeaseCreateOrConnectWithoutBillingDeviceInput | Prisma.BillingSubscriptionLeaseCreateOrConnectWithoutBillingDeviceInput[]
+  connect?: Prisma.BillingSubscriptionLeaseWhereUniqueInput | Prisma.BillingSubscriptionLeaseWhereUniqueInput[]
+}
+
+export type BillingSubscriptionLeaseUncheckedCreateNestedManyWithoutBillingDeviceInput = {
+  create?: Prisma.XOR<Prisma.BillingSubscriptionLeaseCreateWithoutBillingDeviceInput, Prisma.BillingSubscriptionLeaseUncheckedCreateWithoutBillingDeviceInput> | Prisma.BillingSubscriptionLeaseCreateWithoutBillingDeviceInput[] | Prisma.BillingSubscriptionLeaseUncheckedCreateWithoutBillingDeviceInput[]
+  connectOrCreate?: Prisma.BillingSubscriptionLeaseCreateOrConnectWithoutBillingDeviceInput | Prisma.BillingSubscriptionLeaseCreateOrConnectWithoutBillingDeviceInput[]
+  connect?: Prisma.BillingSubscriptionLeaseWhereUniqueInput | Prisma.BillingSubscriptionLeaseWhereUniqueInput[]
+}
+
+export type BillingSubscriptionLeaseUpdateManyWithoutBillingDeviceNestedInput = {
+  create?: Prisma.XOR<Prisma.BillingSubscriptionLeaseCreateWithoutBillingDeviceInput, Prisma.BillingSubscriptionLeaseUncheckedCreateWithoutBillingDeviceInput> | Prisma.BillingSubscriptionLeaseCreateWithoutBillingDeviceInput[] | Prisma.BillingSubscriptionLeaseUncheckedCreateWithoutBillingDeviceInput[]
+  connectOrCreate?: Prisma.BillingSubscriptionLeaseCreateOrConnectWithoutBillingDeviceInput | Prisma.BillingSubscriptionLeaseCreateOrConnectWithoutBillingDeviceInput[]
+  upsert?: Prisma.BillingSubscriptionLeaseUpsertWithWhereUniqueWithoutBillingDeviceInput | Prisma.BillingSubscriptionLeaseUpsertWithWhereUniqueWithoutBillingDeviceInput[]
+  set?: Prisma.BillingSubscriptionLeaseWhereUniqueInput | Prisma.BillingSubscriptionLeaseWhereUniqueInput[]
+  disconnect?: Prisma.BillingSubscriptionLeaseWhereUniqueInput | Prisma.BillingSubscriptionLeaseWhereUniqueInput[]
+  delete?: Prisma.BillingSubscriptionLeaseWhereUniqueInput | Prisma.BillingSubscriptionLeaseWhereUniqueInput[]
+  connect?: Prisma.BillingSubscriptionLeaseWhereUniqueInput | Prisma.BillingSubscriptionLeaseWhereUniqueInput[]
+  update?: Prisma.BillingSubscriptionLeaseUpdateWithWhereUniqueWithoutBillingDeviceInput | Prisma.BillingSubscriptionLeaseUpdateWithWhereUniqueWithoutBillingDeviceInput[]
+  updateMany?: Prisma.BillingSubscriptionLeaseUpdateManyWithWhereWithoutBillingDeviceInput | Prisma.BillingSubscriptionLeaseUpdateManyWithWhereWithoutBillingDeviceInput[]
+  deleteMany?: Prisma.BillingSubscriptionLeaseScalarWhereInput | Prisma.BillingSubscriptionLeaseScalarWhereInput[]
+}
+
+export type BillingSubscriptionLeaseUncheckedUpdateManyWithoutBillingDeviceNestedInput = {
+  create?: Prisma.XOR<Prisma.BillingSubscriptionLeaseCreateWithoutBillingDeviceInput, Prisma.BillingSubscriptionLeaseUncheckedCreateWithoutBillingDeviceInput> | Prisma.BillingSubscriptionLeaseCreateWithoutBillingDeviceInput[] | Prisma.BillingSubscriptionLeaseUncheckedCreateWithoutBillingDeviceInput[]
+  connectOrCreate?: Prisma.BillingSubscriptionLeaseCreateOrConnectWithoutBillingDeviceInput | Prisma.BillingSubscriptionLeaseCreateOrConnectWithoutBillingDeviceInput[]
+  upsert?: Prisma.BillingSubscriptionLeaseUpsertWithWhereUniqueWithoutBillingDeviceInput | Prisma.BillingSubscriptionLeaseUpsertWithWhereUniqueWithoutBillingDeviceInput[]
+  set?: Prisma.BillingSubscriptionLeaseWhereUniqueInput | Prisma.BillingSubscriptionLeaseWhereUniqueInput[]
+  disconnect?: Prisma.BillingSubscriptionLeaseWhereUniqueInput | Prisma.BillingSubscriptionLeaseWhereUniqueInput[]
+  delete?: Prisma.BillingSubscriptionLeaseWhereUniqueInput | Prisma.BillingSubscriptionLeaseWhereUniqueInput[]
+  connect?: Prisma.BillingSubscriptionLeaseWhereUniqueInput | Prisma.BillingSubscriptionLeaseWhereUniqueInput[]
+  update?: Prisma.BillingSubscriptionLeaseUpdateWithWhereUniqueWithoutBillingDeviceInput | Prisma.BillingSubscriptionLeaseUpdateWithWhereUniqueWithoutBillingDeviceInput[]
+  updateMany?: Prisma.BillingSubscriptionLeaseUpdateManyWithWhereWithoutBillingDeviceInput | Prisma.BillingSubscriptionLeaseUpdateManyWithWhereWithoutBillingDeviceInput[]
+  deleteMany?: Prisma.BillingSubscriptionLeaseScalarWhereInput | Prisma.BillingSubscriptionLeaseScalarWhereInput[]
+}
+
 export type BillingSubscriptionLeaseCreateWithoutBusinessInput = {
   id: string
   deviceId: string
@@ -747,6 +792,7 @@ export type BillingSubscriptionLeaseCreateWithoutBusinessInput = {
   updatedAt?: Date | string
   subscription: Prisma.BillingSubscriptionCreateNestedOneWithoutLeasesInput
   branch?: Prisma.BranchCreateNestedOneWithoutBillingSubscriptionLeasesInput
+  billingDevice?: Prisma.BillingDeviceCreateNestedManyWithoutLeasesInput
 }
 
 export type BillingSubscriptionLeaseUncheckedCreateWithoutBusinessInput = {
@@ -765,6 +811,7 @@ export type BillingSubscriptionLeaseUncheckedCreateWithoutBusinessInput = {
   lastEventId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  billingDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutLeasesInput
 }
 
 export type BillingSubscriptionLeaseCreateOrConnectWithoutBusinessInput = {
@@ -831,6 +878,7 @@ export type BillingSubscriptionLeaseCreateWithoutBranchInput = {
   updatedAt?: Date | string
   business: Prisma.BusinessCreateNestedOneWithoutBillingSubscriptionLeasesInput
   subscription: Prisma.BillingSubscriptionCreateNestedOneWithoutLeasesInput
+  billingDevice?: Prisma.BillingDeviceCreateNestedManyWithoutLeasesInput
 }
 
 export type BillingSubscriptionLeaseUncheckedCreateWithoutBranchInput = {
@@ -849,6 +897,7 @@ export type BillingSubscriptionLeaseUncheckedCreateWithoutBranchInput = {
   lastEventId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  billingDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutLeasesInput
 }
 
 export type BillingSubscriptionLeaseCreateOrConnectWithoutBranchInput = {
@@ -893,6 +942,7 @@ export type BillingSubscriptionLeaseCreateWithoutSubscriptionInput = {
   updatedAt?: Date | string
   business: Prisma.BusinessCreateNestedOneWithoutBillingSubscriptionLeasesInput
   branch?: Prisma.BranchCreateNestedOneWithoutBillingSubscriptionLeasesInput
+  billingDevice?: Prisma.BillingDeviceCreateNestedManyWithoutLeasesInput
 }
 
 export type BillingSubscriptionLeaseUncheckedCreateWithoutSubscriptionInput = {
@@ -911,6 +961,7 @@ export type BillingSubscriptionLeaseUncheckedCreateWithoutSubscriptionInput = {
   lastEventId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  billingDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutLeasesInput
 }
 
 export type BillingSubscriptionLeaseCreateOrConnectWithoutSubscriptionInput = {
@@ -937,6 +988,65 @@ export type BillingSubscriptionLeaseUpdateWithWhereUniqueWithoutSubscriptionInpu
 export type BillingSubscriptionLeaseUpdateManyWithWhereWithoutSubscriptionInput = {
   where: Prisma.BillingSubscriptionLeaseScalarWhereInput
   data: Prisma.XOR<Prisma.BillingSubscriptionLeaseUpdateManyMutationInput, Prisma.BillingSubscriptionLeaseUncheckedUpdateManyWithoutSubscriptionInput>
+}
+
+export type BillingSubscriptionLeaseCreateWithoutBillingDeviceInput = {
+  id: string
+  deviceId: string
+  issuedAt?: Date | string
+  expiresAt: Date | string
+  gracePeriodEnd?: Date | string | null
+  status?: $Enums.BillingLeaseStatus
+  entitlementSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  signedToken: string
+  revokedAt?: Date | string | null
+  aggregateVersion?: number
+  lastEventId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  business: Prisma.BusinessCreateNestedOneWithoutBillingSubscriptionLeasesInput
+  subscription: Prisma.BillingSubscriptionCreateNestedOneWithoutLeasesInput
+  branch?: Prisma.BranchCreateNestedOneWithoutBillingSubscriptionLeasesInput
+}
+
+export type BillingSubscriptionLeaseUncheckedCreateWithoutBillingDeviceInput = {
+  id: string
+  businessId: string
+  subscriptionId: string
+  branchId?: string | null
+  deviceId: string
+  issuedAt?: Date | string
+  expiresAt: Date | string
+  gracePeriodEnd?: Date | string | null
+  status?: $Enums.BillingLeaseStatus
+  entitlementSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  signedToken: string
+  revokedAt?: Date | string | null
+  aggregateVersion?: number
+  lastEventId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type BillingSubscriptionLeaseCreateOrConnectWithoutBillingDeviceInput = {
+  where: Prisma.BillingSubscriptionLeaseWhereUniqueInput
+  create: Prisma.XOR<Prisma.BillingSubscriptionLeaseCreateWithoutBillingDeviceInput, Prisma.BillingSubscriptionLeaseUncheckedCreateWithoutBillingDeviceInput>
+}
+
+export type BillingSubscriptionLeaseUpsertWithWhereUniqueWithoutBillingDeviceInput = {
+  where: Prisma.BillingSubscriptionLeaseWhereUniqueInput
+  update: Prisma.XOR<Prisma.BillingSubscriptionLeaseUpdateWithoutBillingDeviceInput, Prisma.BillingSubscriptionLeaseUncheckedUpdateWithoutBillingDeviceInput>
+  create: Prisma.XOR<Prisma.BillingSubscriptionLeaseCreateWithoutBillingDeviceInput, Prisma.BillingSubscriptionLeaseUncheckedCreateWithoutBillingDeviceInput>
+}
+
+export type BillingSubscriptionLeaseUpdateWithWhereUniqueWithoutBillingDeviceInput = {
+  where: Prisma.BillingSubscriptionLeaseWhereUniqueInput
+  data: Prisma.XOR<Prisma.BillingSubscriptionLeaseUpdateWithoutBillingDeviceInput, Prisma.BillingSubscriptionLeaseUncheckedUpdateWithoutBillingDeviceInput>
+}
+
+export type BillingSubscriptionLeaseUpdateManyWithWhereWithoutBillingDeviceInput = {
+  where: Prisma.BillingSubscriptionLeaseScalarWhereInput
+  data: Prisma.XOR<Prisma.BillingSubscriptionLeaseUpdateManyMutationInput, Prisma.BillingSubscriptionLeaseUncheckedUpdateManyWithoutBillingDeviceInput>
 }
 
 export type BillingSubscriptionLeaseCreateManyBusinessInput = {
@@ -973,6 +1083,7 @@ export type BillingSubscriptionLeaseUpdateWithoutBusinessInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subscription?: Prisma.BillingSubscriptionUpdateOneRequiredWithoutLeasesNestedInput
   branch?: Prisma.BranchUpdateOneWithoutBillingSubscriptionLeasesNestedInput
+  billingDevice?: Prisma.BillingDeviceUpdateManyWithoutLeasesNestedInput
 }
 
 export type BillingSubscriptionLeaseUncheckedUpdateWithoutBusinessInput = {
@@ -991,6 +1102,7 @@ export type BillingSubscriptionLeaseUncheckedUpdateWithoutBusinessInput = {
   lastEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  billingDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutLeasesNestedInput
 }
 
 export type BillingSubscriptionLeaseUncheckedUpdateManyWithoutBusinessInput = {
@@ -1045,6 +1157,7 @@ export type BillingSubscriptionLeaseUpdateWithoutBranchInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   business?: Prisma.BusinessUpdateOneRequiredWithoutBillingSubscriptionLeasesNestedInput
   subscription?: Prisma.BillingSubscriptionUpdateOneRequiredWithoutLeasesNestedInput
+  billingDevice?: Prisma.BillingDeviceUpdateManyWithoutLeasesNestedInput
 }
 
 export type BillingSubscriptionLeaseUncheckedUpdateWithoutBranchInput = {
@@ -1063,6 +1176,7 @@ export type BillingSubscriptionLeaseUncheckedUpdateWithoutBranchInput = {
   lastEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  billingDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutLeasesNestedInput
 }
 
 export type BillingSubscriptionLeaseUncheckedUpdateManyWithoutBranchInput = {
@@ -1117,6 +1231,7 @@ export type BillingSubscriptionLeaseUpdateWithoutSubscriptionInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   business?: Prisma.BusinessUpdateOneRequiredWithoutBillingSubscriptionLeasesNestedInput
   branch?: Prisma.BranchUpdateOneWithoutBillingSubscriptionLeasesNestedInput
+  billingDevice?: Prisma.BillingDeviceUpdateManyWithoutLeasesNestedInput
 }
 
 export type BillingSubscriptionLeaseUncheckedUpdateWithoutSubscriptionInput = {
@@ -1135,6 +1250,7 @@ export type BillingSubscriptionLeaseUncheckedUpdateWithoutSubscriptionInput = {
   lastEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  billingDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutLeasesNestedInput
 }
 
 export type BillingSubscriptionLeaseUncheckedUpdateManyWithoutSubscriptionInput = {
@@ -1155,6 +1271,92 @@ export type BillingSubscriptionLeaseUncheckedUpdateManyWithoutSubscriptionInput 
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type BillingSubscriptionLeaseUpdateWithoutBillingDeviceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  deviceId?: Prisma.StringFieldUpdateOperationsInput | string
+  issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  gracePeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumBillingLeaseStatusFieldUpdateOperationsInput | $Enums.BillingLeaseStatus
+  entitlementSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  signedToken?: Prisma.StringFieldUpdateOperationsInput | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aggregateVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  business?: Prisma.BusinessUpdateOneRequiredWithoutBillingSubscriptionLeasesNestedInput
+  subscription?: Prisma.BillingSubscriptionUpdateOneRequiredWithoutLeasesNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutBillingSubscriptionLeasesNestedInput
+}
+
+export type BillingSubscriptionLeaseUncheckedUpdateWithoutBillingDeviceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deviceId?: Prisma.StringFieldUpdateOperationsInput | string
+  issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  gracePeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumBillingLeaseStatusFieldUpdateOperationsInput | $Enums.BillingLeaseStatus
+  entitlementSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  signedToken?: Prisma.StringFieldUpdateOperationsInput | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aggregateVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type BillingSubscriptionLeaseUncheckedUpdateManyWithoutBillingDeviceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  subscriptionId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deviceId?: Prisma.StringFieldUpdateOperationsInput | string
+  issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  gracePeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumBillingLeaseStatusFieldUpdateOperationsInput | $Enums.BillingLeaseStatus
+  entitlementSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  signedToken?: Prisma.StringFieldUpdateOperationsInput | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aggregateVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+
+/**
+ * Count Type BillingSubscriptionLeaseCountOutputType
+ */
+
+export type BillingSubscriptionLeaseCountOutputType = {
+  billingDevice: number
+}
+
+export type BillingSubscriptionLeaseCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  billingDevice?: boolean | BillingSubscriptionLeaseCountOutputTypeCountBillingDeviceArgs
+}
+
+/**
+ * BillingSubscriptionLeaseCountOutputType without action
+ */
+export type BillingSubscriptionLeaseCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BillingSubscriptionLeaseCountOutputType
+   */
+  select?: Prisma.BillingSubscriptionLeaseCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * BillingSubscriptionLeaseCountOutputType without action
+ */
+export type BillingSubscriptionLeaseCountOutputTypeCountBillingDeviceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BillingDeviceWhereInput
+}
 
 
 export type BillingSubscriptionLeaseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1177,6 +1379,8 @@ export type BillingSubscriptionLeaseSelect<ExtArgs extends runtime.Types.Extensi
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
   subscription?: boolean | Prisma.BillingSubscriptionDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.BillingSubscriptionLease$branchArgs<ExtArgs>
+  billingDevice?: boolean | Prisma.BillingSubscriptionLease$billingDeviceArgs<ExtArgs>
+  _count?: boolean | Prisma.BillingSubscriptionLeaseCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["billingSubscriptionLease"]>
 
 export type BillingSubscriptionLeaseSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1247,6 +1451,8 @@ export type BillingSubscriptionLeaseInclude<ExtArgs extends runtime.Types.Extens
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
   subscription?: boolean | Prisma.BillingSubscriptionDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.BillingSubscriptionLease$branchArgs<ExtArgs>
+  billingDevice?: boolean | Prisma.BillingSubscriptionLease$billingDeviceArgs<ExtArgs>
+  _count?: boolean | Prisma.BillingSubscriptionLeaseCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BillingSubscriptionLeaseIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
@@ -1265,6 +1471,7 @@ export type $BillingSubscriptionLeasePayload<ExtArgs extends runtime.Types.Exten
     business: Prisma.$BusinessPayload<ExtArgs>
     subscription: Prisma.$BillingSubscriptionPayload<ExtArgs>
     branch: Prisma.$BranchPayload<ExtArgs> | null
+    billingDevice: Prisma.$BillingDevicePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1680,6 +1887,7 @@ export interface Prisma__BillingSubscriptionLeaseClient<T, Null = never, ExtArgs
   business<T extends Prisma.BusinessDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BusinessDefaultArgs<ExtArgs>>): Prisma.Prisma__BusinessClient<runtime.Types.Result.GetResult<Prisma.$BusinessPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   subscription<T extends Prisma.BillingSubscriptionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BillingSubscriptionDefaultArgs<ExtArgs>>): Prisma.Prisma__BillingSubscriptionClient<runtime.Types.Result.GetResult<Prisma.$BillingSubscriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   branch<T extends Prisma.BillingSubscriptionLease$branchArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BillingSubscriptionLease$branchArgs<ExtArgs>>): Prisma.Prisma__BranchClient<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  billingDevice<T extends Prisma.BillingSubscriptionLease$billingDeviceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BillingSubscriptionLease$billingDeviceArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BillingDevicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2142,6 +2350,30 @@ export type BillingSubscriptionLease$branchArgs<ExtArgs extends runtime.Types.Ex
    */
   include?: Prisma.BranchInclude<ExtArgs> | null
   where?: Prisma.BranchWhereInput
+}
+
+/**
+ * BillingSubscriptionLease.billingDevice
+ */
+export type BillingSubscriptionLease$billingDeviceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BillingDevice
+   */
+  select?: Prisma.BillingDeviceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BillingDevice
+   */
+  omit?: Prisma.BillingDeviceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BillingDeviceInclude<ExtArgs> | null
+  where?: Prisma.BillingDeviceWhereInput
+  orderBy?: Prisma.BillingDeviceOrderByWithRelationInput | Prisma.BillingDeviceOrderByWithRelationInput[]
+  cursor?: Prisma.BillingDeviceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BillingDeviceScalarFieldEnum | Prisma.BillingDeviceScalarFieldEnum[]
 }
 
 /**

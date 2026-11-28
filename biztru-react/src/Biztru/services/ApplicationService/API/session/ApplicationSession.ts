@@ -133,11 +133,14 @@ export class SessionApi {
                 "Branch referenced by user does not exist"
             )
         }
+
+        const deviceId = (await this.repositories.executionContext.getCurrentContext()).deviceId
         return {
             status: "authenticated",
             user,
             business,
             branch,
+            deviceId
         };
     }
 }

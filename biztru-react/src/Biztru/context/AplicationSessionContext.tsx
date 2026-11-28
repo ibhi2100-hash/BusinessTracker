@@ -26,6 +26,8 @@ export interface ApplicationSessionState {
     business: Business | null;
 
     branch: Branch | null;
+
+    deviceId?: string
 }
 
 

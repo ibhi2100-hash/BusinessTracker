@@ -1,6 +1,6 @@
 import { ClientBootstrapper } from "../../../../offline/bootstrap/ClientBootstrapper"; 
 import { BusinessBootstrapper } from "../../../../offline/bootstrap/BusinessBootstrap"; 
-
+import type { BillingBackendClient } from "../API/billing/billingplanApi";
 import { BootPipeline } from "./BootPipeline";
 
 import type {
@@ -21,15 +21,17 @@ import { CreateApplicationTask } from "./task/CreateApplicationTask";
 export class BootManager {
     private readonly clientBootstrapper: ClientBootstrapper;
     private readonly businessBootstrapper: BusinessBootstrapper;
+    private readonly backendClient: BillingBackendClient
     constructor(
 
         clientBootstrapper: ClientBootstrapper,
 
-        businessBootstrapper:   BusinessBootstrapper
-
+        businessBootstrapper:   BusinessBootstrapper,
+        backendClient : BillingBackendClient
     ) {
         this.clientBootstrapper = clientBootstrapper;
         this.businessBootstrapper = businessBootstrapper;
+        this.backendClient = backendClient
     }
 
     async boot(
@@ -128,7 +130,9 @@ export class BootManager {
 
             new DetermineStartupTask(),
 
-            new CreateApplicationTask()
+            new CreateApplicationTask(
+                this.backendClient
+            )
 
         ];
 

@@ -458,7 +458,9 @@ export const ModelName = {
   PlatformIncident: 'PlatformIncident',
   PlatformJobExecution: 'PlatformJobExecution',
   PlatformMfaCredential: 'PlatformMfaCredential',
-  PlatformLoginAttempt: 'PlatformLoginAttempt'
+  PlatformLoginAttempt: 'PlatformLoginAttempt',
+  BillingDevice: 'BillingDevice',
+  BillingSyncState: 'BillingSyncState'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -474,7 +476,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "business" | "branch" | "user" | "session" | "passwordResetToken" | "billingPlan" | "billingPlanVersion" | "billingSubscription" | "billingSubscriptionRequest" | "billingEntitlement" | "billingEntitlementOverride" | "billingInvoice" | "billingInvoiceItem" | "billingPayment" | "billingPaymentAttempt" | "billingPaymentAllocation" | "billingRefund" | "billingProviderAccount" | "billingProviderCustomer" | "billingProviderSubscription" | "billingProviderWebhookEvent" | "billingProviderOperation" | "billingEvent" | "billingOutbox" | "billingCommandIdempotency" | "billingSubscriptionLease" | "billingAuditLog" | "product" | "aggregate" | "inventory" | "processedSyncEvent" | "businessEventStream" | "event" | "deviceClock" | "ledgerEntry" | "sale" | "expense" | "outboxEvent" | "snapshot" | "alert" | "outbox" | "employee" | "employeeInvitation" | "employeeCompensation" | "employeeCompensationHistory" | "employeeRequest" | "employeeNotification" | "invitationDelivery" | "deviceSyncCheckpoint" | "platformUser" | "platformRole" | "platformPermission" | "platformUserRole" | "platformRolePermission" | "platformSession" | "platformInvitation" | "platformAuditLog" | "supportTicket" | "supportMessage" | "supportAttachment" | "supportTicketEvent" | "supportAccessGrant" | "platformTenantProjection" | "platformDailyMetric" | "platformRevenueDaily" | "platformProjectionCheckpoint" | "platformProcessedEvent" | "billingEntitlementDefinition" | "platformSetting" | "platformFeatureFlag" | "platformFeatureFlagOverride" | "platformIncident" | "platformJobExecution" | "platformMfaCredential" | "platformLoginAttempt"
+    modelProps: "business" | "branch" | "user" | "session" | "passwordResetToken" | "billingPlan" | "billingPlanVersion" | "billingSubscription" | "billingSubscriptionRequest" | "billingEntitlement" | "billingEntitlementOverride" | "billingInvoice" | "billingInvoiceItem" | "billingPayment" | "billingPaymentAttempt" | "billingPaymentAllocation" | "billingRefund" | "billingProviderAccount" | "billingProviderCustomer" | "billingProviderSubscription" | "billingProviderWebhookEvent" | "billingProviderOperation" | "billingEvent" | "billingOutbox" | "billingCommandIdempotency" | "billingSubscriptionLease" | "billingAuditLog" | "product" | "aggregate" | "inventory" | "processedSyncEvent" | "businessEventStream" | "event" | "deviceClock" | "ledgerEntry" | "sale" | "expense" | "outboxEvent" | "snapshot" | "alert" | "outbox" | "employee" | "employeeInvitation" | "employeeCompensation" | "employeeCompensationHistory" | "employeeRequest" | "employeeNotification" | "invitationDelivery" | "deviceSyncCheckpoint" | "platformUser" | "platformRole" | "platformPermission" | "platformUserRole" | "platformRolePermission" | "platformSession" | "platformInvitation" | "platformAuditLog" | "supportTicket" | "supportMessage" | "supportAttachment" | "supportTicketEvent" | "supportAccessGrant" | "platformTenantProjection" | "platformDailyMetric" | "platformRevenueDaily" | "platformProjectionCheckpoint" | "platformProcessedEvent" | "billingEntitlementDefinition" | "platformSetting" | "platformFeatureFlag" | "platformFeatureFlagOverride" | "platformIncident" | "platformJobExecution" | "platformMfaCredential" | "platformLoginAttempt" | "billingDevice" | "billingSyncState"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -6028,6 +6030,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    BillingDevice: {
+      payload: Prisma.$BillingDevicePayload<ExtArgs>
+      fields: Prisma.BillingDeviceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BillingDeviceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingDevicePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BillingDeviceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingDevicePayload>
+        }
+        findFirst: {
+          args: Prisma.BillingDeviceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingDevicePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BillingDeviceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingDevicePayload>
+        }
+        findMany: {
+          args: Prisma.BillingDeviceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingDevicePayload>[]
+        }
+        create: {
+          args: Prisma.BillingDeviceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingDevicePayload>
+        }
+        createMany: {
+          args: Prisma.BillingDeviceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BillingDeviceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingDevicePayload>[]
+        }
+        delete: {
+          args: Prisma.BillingDeviceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingDevicePayload>
+        }
+        update: {
+          args: Prisma.BillingDeviceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingDevicePayload>
+        }
+        deleteMany: {
+          args: Prisma.BillingDeviceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BillingDeviceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BillingDeviceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingDevicePayload>[]
+        }
+        upsert: {
+          args: Prisma.BillingDeviceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingDevicePayload>
+        }
+        aggregate: {
+          args: Prisma.BillingDeviceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBillingDevice>
+        }
+        groupBy: {
+          args: Prisma.BillingDeviceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BillingDeviceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BillingDeviceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BillingDeviceCountAggregateOutputType> | number
+        }
+      }
+    }
+    BillingSyncState: {
+      payload: Prisma.$BillingSyncStatePayload<ExtArgs>
+      fields: Prisma.BillingSyncStateFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BillingSyncStateFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingSyncStatePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BillingSyncStateFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingSyncStatePayload>
+        }
+        findFirst: {
+          args: Prisma.BillingSyncStateFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingSyncStatePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BillingSyncStateFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingSyncStatePayload>
+        }
+        findMany: {
+          args: Prisma.BillingSyncStateFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingSyncStatePayload>[]
+        }
+        create: {
+          args: Prisma.BillingSyncStateCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingSyncStatePayload>
+        }
+        createMany: {
+          args: Prisma.BillingSyncStateCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BillingSyncStateCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingSyncStatePayload>[]
+        }
+        delete: {
+          args: Prisma.BillingSyncStateDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingSyncStatePayload>
+        }
+        update: {
+          args: Prisma.BillingSyncStateUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingSyncStatePayload>
+        }
+        deleteMany: {
+          args: Prisma.BillingSyncStateDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BillingSyncStateUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BillingSyncStateUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingSyncStatePayload>[]
+        }
+        upsert: {
+          args: Prisma.BillingSyncStateUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillingSyncStatePayload>
+        }
+        aggregate: {
+          args: Prisma.BillingSyncStateAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBillingSyncState>
+        }
+        groupBy: {
+          args: Prisma.BillingSyncStateGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BillingSyncStateGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BillingSyncStateCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BillingSyncStateCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -7391,6 +7541,34 @@ export const PlatformLoginAttemptScalarFieldEnum = {
 export type PlatformLoginAttemptScalarFieldEnum = (typeof PlatformLoginAttemptScalarFieldEnum)[keyof typeof PlatformLoginAttemptScalarFieldEnum]
 
 
+export const BillingDeviceScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  branchId: 'branchId',
+  name: 'name',
+  fingerprint: 'fingerprint',
+  status: 'status',
+  registeredBy: 'registeredBy',
+  lastSeenAt: 'lastSeenAt',
+  lastSyncAt: 'lastSyncAt',
+  revokedAt: 'revokedAt',
+  revokedReason: 'revokedReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BillingDeviceScalarFieldEnum = (typeof BillingDeviceScalarFieldEnum)[keyof typeof BillingDeviceScalarFieldEnum]
+
+
+export const BillingSyncStateScalarFieldEnum = {
+  businessId: 'businessId',
+  revision: 'revision',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BillingSyncStateScalarFieldEnum = (typeof BillingSyncStateScalarFieldEnum)[keyof typeof BillingSyncStateScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -8165,6 +8343,20 @@ export type EnumPlatformIncidentStatusFieldRefInput<$PrismaModel> = FieldRefInpu
 export type ListEnumPlatformIncidentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PlatformIncidentStatus[]'>
     
 
+
+/**
+ * Reference to a field of type 'BillingDeviceStatus'
+ */
+export type EnumBillingDeviceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BillingDeviceStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'BillingDeviceStatus[]'
+ */
+export type ListEnumBillingDeviceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BillingDeviceStatus[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -8350,6 +8542,8 @@ export type GlobalOmitConfig = {
   platformJobExecution?: Prisma.PlatformJobExecutionOmit
   platformMfaCredential?: Prisma.PlatformMfaCredentialOmit
   platformLoginAttempt?: Prisma.PlatformLoginAttemptOmit
+  billingDevice?: Prisma.BillingDeviceOmit
+  billingSyncState?: Prisma.BillingSyncStateOmit
 }
 
 /* Types for Logging */

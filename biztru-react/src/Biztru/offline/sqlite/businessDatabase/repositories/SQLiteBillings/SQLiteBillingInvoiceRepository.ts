@@ -101,11 +101,5 @@ export class LocalBillingInvoiceMapper {
     if (!record.id || !record.businessId) throw new Error("Billing projection requires id and businessId.");
     if (!Number.isSafeInteger(record.aggregateVersion) || record.aggregateVersion < 0) throw new Error("Invalid aggregateVersion.");
     if (!Number.isSafeInteger(record.createdAt) || !Number.isSafeInteger(record.updatedAt)) throw new Error("Invalid billing projection timestamps.");
-    if (!Number.isSafeInteger(record.subtotalMinor) || record.subtotalMinor < 0) throw new Error("Invalid subtotalMinor.");
-    if (!Number.isSafeInteger(record.taxMinor) || record.taxMinor < 0) throw new Error("Invalid taxMinor.");
-    if (!Number.isSafeInteger(record.discountMinor) || record.discountMinor < 0) throw new Error("Invalid discountMinor.");
-    if (!Number.isSafeInteger(record.totalMinor) || record.totalMinor < 0) throw new Error("Invalid totalMinor.");
-    if (!Number.isSafeInteger(record.amountPaidMinor) || record.amountPaidMinor < 0) throw new Error("Invalid amountPaidMinor.");
-    if (!Number.isSafeInteger(record.amountDueMinor) || record.amountDueMinor < 0) throw new Error("Invalid amountDueMinor.");
   }
 }

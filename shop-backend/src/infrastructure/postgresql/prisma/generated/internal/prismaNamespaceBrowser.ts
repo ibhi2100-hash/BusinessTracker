@@ -125,7 +125,9 @@ export const ModelName = {
   PlatformIncident: 'PlatformIncident',
   PlatformJobExecution: 'PlatformJobExecution',
   PlatformMfaCredential: 'PlatformMfaCredential',
-  PlatformLoginAttempt: 'PlatformLoginAttempt'
+  PlatformLoginAttempt: 'PlatformLoginAttempt',
+  BillingDevice: 'BillingDevice',
+  BillingSyncState: 'BillingSyncState'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1466,6 +1468,34 @@ export const PlatformLoginAttemptScalarFieldEnum = {
 } as const
 
 export type PlatformLoginAttemptScalarFieldEnum = (typeof PlatformLoginAttemptScalarFieldEnum)[keyof typeof PlatformLoginAttemptScalarFieldEnum]
+
+
+export const BillingDeviceScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  branchId: 'branchId',
+  name: 'name',
+  fingerprint: 'fingerprint',
+  status: 'status',
+  registeredBy: 'registeredBy',
+  lastSeenAt: 'lastSeenAt',
+  lastSyncAt: 'lastSyncAt',
+  revokedAt: 'revokedAt',
+  revokedReason: 'revokedReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BillingDeviceScalarFieldEnum = (typeof BillingDeviceScalarFieldEnum)[keyof typeof BillingDeviceScalarFieldEnum]
+
+
+export const BillingSyncStateScalarFieldEnum = {
+  businessId: 'businessId',
+  revision: 'revision',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BillingSyncStateScalarFieldEnum = (typeof BillingSyncStateScalarFieldEnum)[keyof typeof BillingSyncStateScalarFieldEnum]
 
 
 export const SortOrder = {

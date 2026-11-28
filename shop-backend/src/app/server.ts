@@ -252,6 +252,8 @@ async function startServer(): Promise<void> {
         businessModule.router
     );
 
+    
+
     app.use(
         "/employee-invitations",
         employeeInvitationRouter
@@ -293,6 +295,16 @@ async function startServer(): Promise<void> {
         "/platform/billing",
         platformModule.router.subscription
     );
+
+    app.use(
+        "/business/billing",
+        platformModule.router.billingSync
+    )
+    app.use(
+        "/business/billing",
+        platformModule.router.billingDevice
+
+    )
 
     // ------------------------------------------
     // NOT FOUND

@@ -1,4 +1,5 @@
 
+import type { BusinessApplication } from "../../../../Composer/BusinessApplicationComposer";
 import type { BusinessManager } from "../../../../Composer/BusinessManager";
 import type { BusinessRepositoryRegistry } from "../../../../offline/sqlite/businessDatabase/repositories/RepositoryRegistry";
 import type { SQLiteStatementOperation } from "../../../../storage/statement/worker/WorkerProtocol";
@@ -280,15 +281,27 @@ function shouldApplyAggregate(
 export class SQLiteBillingLocalGateway
   implements BillingLocalGateway
 {
-  private readonly repositories: BusinessRepositoryRegistry;
-  private readonly executeTransaction: TransactionManager;
+  private readonly manager: BusinessManager
+  constructor(manager: BusinessManager) {
+        this.manager = manager
+  }
 
-  constructor(options: {
-    repositories: BusinessRepositoryRegistry;
-    executeTransaction: TransactionManager;
-  }) {
-    this.repositories = options.repositories;
-    this.executeTransaction = options.executeTransaction;
+  private async getBusiness(): Promise<BusinessApplication> {
+    const app = await this.manager.current();
+    if(!app){
+        throw new Error(
+            "Business Application not found"
+        );
+    }
+    return app
+  }
+
+  private async getRepositories(): Promise<BusinessRepositoryRegistry>{
+    return (await this.getBusiness()).storage.repositories;
+  }
+
+  private async  getTransactionManager(): Promise<TransactionManager>{
+    return (await this.getBusiness()).runtime.transactionManager
   }
 
   /* =====================================================
@@ -303,14 +316,15 @@ export class SQLiteBillingLocalGateway
    * BillingApi is responsible for fetching the snapshot.
    */
   async applySnapshot(
-    app: BusinessApp,
+    app: BusinessApplication | undefined,
     snapshot: BillingSyncSnapshot
   ): Promise<void> {
-    const businessId = app.businessId;
+   
 
-    if (!businessId) {
-      throw new Error("Business ID is missing");
+     if (!app) {
+        throw new Error("No active business application.");
     }
+    const businessId = app.businessId;
 
     assertSnapshot(
       snapshot,
@@ -318,6 +332,10 @@ export class SQLiteBillingLocalGateway
       snapshot.deviceId,
       snapshot.branchId ?? undefined
     );
+
+    const repositories = app.storage.repositories;
+    const transactionManager = app.runtime.transactionManager;
+
 
 
     const operations: SQLiteStatementOperation[] = [];
@@ -328,7 +346,7 @@ export class SQLiteBillingLocalGateway
 
     for (const plan of snapshot.plans) {
       operations.push(
-        this.repositories.billingPlans.upsertOperation(plan)
+        repositories.billingPlans.upsertOperation(plan)
       );
     }
 
@@ -338,7 +356,7 @@ export class SQLiteBillingLocalGateway
 
     for (const version of snapshot.planVersions) {
       operations.push(
-        this.repositories.billingPlanVersion.insertOperation(
+        repositories.billingPlanVersion.insertOperation(
           normalizePlanVersion(version)
         )
       );
@@ -350,7 +368,7 @@ export class SQLiteBillingLocalGateway
 
     if (snapshot.subscription) {
       operations.push(
-        this.repositories.billingSubscription.upsertOperation(
+        repositories.billingSubscription.upsertOperation(
           snapshot.subscription
         )
       );
@@ -362,7 +380,7 @@ export class SQLiteBillingLocalGateway
 
     for (const entitlement of snapshot.entitlements) {
       operations.push(
-        this.repositories.entitlement.upsertOperation(
+        repositories.entitlement.upsertOperation(
           entitlement
         )
       );
@@ -374,7 +392,7 @@ export class SQLiteBillingLocalGateway
 
     for (const override of snapshot.overrides) {
       operations.push(
-        this.repositories.entitlementOverrides.upsertOperation(
+        repositories.entitlementOverrides.upsertOperation(
           override
         )
       );
@@ -386,7 +404,7 @@ export class SQLiteBillingLocalGateway
 
     for (const invoice of snapshot.invoices) {
       operations.push(
-        this.repositories.billingInvoice.upsertOperation(
+        repositories.billingInvoice.upsertOperation(
           invoice
         )
       );
@@ -398,7 +416,7 @@ export class SQLiteBillingLocalGateway
 
     for (const payment of snapshot.payments) {
       operations.push(
-        this.repositories.billingPayments.upsertOperation(
+        repositories.billingPayments.upsertOperation(
           payment
         )
       );
@@ -410,7 +428,7 @@ export class SQLiteBillingLocalGateway
 
     for (const request of snapshot.requests) {
       operations.push(
-        this.repositories.billingRequest.upsertOperation(
+        repositories.billingRequest.upsertOperation(
           request
         )
       );
@@ -422,7 +440,7 @@ export class SQLiteBillingLocalGateway
 
     for (const lease of snapshot.leases) {
       operations.push(
-        this.repositories.billinglease.upsertOperation(
+        repositories.billinglease.upsertOperation(
           lease
         )
       );
@@ -436,7 +454,7 @@ export class SQLiteBillingLocalGateway
       return;
     }
 
-    await this.executeTransaction.run(operations);
+    await transactionManager.run(operations);
   }
 
   /* =====================================================
@@ -446,7 +464,14 @@ export class SQLiteBillingLocalGateway
   async getSubscription(
     businessId: string
   ): Promise<BillingSubscriptionRecord | null> {
-    return this.repositories.billingSubscription.findCurrentByBusiness(
+    const app = this.manager.current();
+    if(!app){
+        throw new Error(
+            "App is not Initialized"
+        )
+    }
+
+    return app.storage.repositories.billingSubscription.findCurrentByBusiness(
       businessId
     );
   }
@@ -454,7 +479,14 @@ export class SQLiteBillingLocalGateway
   async getSubscriptionHistory(
     businessId: string
   ): Promise<BillingSubscriptionRecord[]> {
-    return this.repositories.billingSubscription.findHistoryByBusiness(
+    const app = this.manager.current();
+    if(!app){
+        throw new Error(
+            "App is not Initialized"
+        )
+    }
+
+    return app.storage.repositories.billingSubscription.findHistoryByBusiness(
       businessId
     );
   }
@@ -466,7 +498,14 @@ export class SQLiteBillingLocalGateway
   async getEntitlements(
     businessId: string
   ): Promise<BillingEntitlementRecord[]> {
-    return this.repositories.entitlement.findByBusiness(
+    const app = this.manager.current();
+    if(!app){
+        throw new Error(
+            "App is not Initialized"
+        )
+    }
+
+    return app.storage.repositories.entitlement.findByBusiness(
       businessId
     );
   }
@@ -475,7 +514,14 @@ export class SQLiteBillingLocalGateway
     businessId: string,
     entitlementKey: string
   ): Promise<BillingEntitlementRecord | null> {
-    return this.repositories.entitlement.findByBusinessAndKey(
+    const app = this.manager.current();
+    if(!app){
+        throw new Error(
+            "App is not Initialized"
+        )
+    }
+
+    return app.storage.repositories.entitlement.findByBusinessAndKey(
       businessId,
       entitlementKey
     );
@@ -486,15 +532,29 @@ export class SQLiteBillingLocalGateway
   ===================================================== */
 
   async getInvoices(
-    filters: BillingLocalFilters
+    businessId: string
   ): Promise<BillingInvoiceRecord[]> {
-    return this.repositories.billingInvoice.findByBusiness(filters);
+    const app = this.manager.current();
+    if(!app){
+        throw new Error(
+            "App is not Initialized"
+        )
+    }
+
+    return app.storage.repositories.billingInvoice.findByBusiness(businessId);
   }
 
   async getInvoice(
     invoiceId: string
   ): Promise<BillingInvoiceRecord | null> {
-    return this.repositories.billingInvoice.findById(invoiceId);
+    const app = this.manager.current();
+    if(!app){
+        throw new Error(
+            "App is not Initialized"
+        )
+    }
+
+    return app.storage.repositories.billingInvoice.findById(invoiceId);
   }
 
   /* =====================================================
@@ -502,15 +562,29 @@ export class SQLiteBillingLocalGateway
   ===================================================== */
 
   async getPayments(
-    filters: BillingLocalFilters
+    businessId: string
   ): Promise<BillingPaymentRecord[]> {
-    return this.repositories.billingPayments.findByBusiness(filters);
+    const app = this.manager.current();
+    if(!app){
+        throw new Error(
+            "App is not Initialized"
+        )
+    }
+
+    return app.storage.repositories.billingPayments.findByBusiness(businessId);
   }
 
   async getPayment(
     paymentId: string
   ): Promise<BillingPaymentRecord | null> {
-    return this.repositories.billingPayments.findById(paymentId);
+    const app = this.manager.current();
+    if(!app){
+        throw new Error(
+            "App is not Initialized"
+        )
+    }
+
+    return app.storage.repositories.billingPayments.findById(paymentId);
   }
 
   /* =====================================================
@@ -520,7 +594,14 @@ export class SQLiteBillingLocalGateway
   async getSubscriptionRequests(
     businessId: string
   ): Promise<BillingSubscriptionRequestRecord[]> {
-    return this.repositories.billingRequest.findByBusiness(
+    const app = this.manager.current();
+    if(!app){
+        throw new Error(
+            "App is not Initialized"
+        )
+    }
+
+    return app.storage.repositories.billingRequest.findByBusiness(
       businessId
     );
   }
@@ -531,26 +612,34 @@ export class SQLiteBillingLocalGateway
 
   async getLeases(
     businessId: string,
-    branchId?: string,
-    deviceId?: string
   ): Promise<BillingLeaseRecord[]> {
-    return this.repositories.billinglease.findByBusiness(
+    const app = this.manager.current();
+    if(!app){
+        throw new Error(
+            "App is not Initialized"
+        )
+    }
+
+    return app.storage.repositories.billinglease.findByBusiness(
       businessId,
-      branchId,
-      deviceId
     );
   }
 
   async getCurrentLease(
     businessId: string,
-    branchId: string,
-    deviceId: string
+    now: number
   ): Promise<BillingLeaseRecord | null> {
-    return this.repositories.billinglease.findActiveByBusiness(
-      businessId,
-      branchId,
-      deviceId
-    );
+        const app = this.manager.current();
+        if(!app){
+            throw new Error(
+                "App is not Initialized"
+            )
+        }
+
+        return app.storage.repositories.billinglease.findActiveByBusiness(
+            businessId,
+            now
+        );
   }
 
   /* =====================================================
@@ -558,14 +647,27 @@ export class SQLiteBillingLocalGateway
   ===================================================== */
 
   async getPlans(): Promise<BillingPlanRecord[]> {
-    return this.repositories.billingPlans.getAll();
+    const app = this.manager.current();
+    if(!app){
+        throw new Error(
+            "App is not Initialized"
+        )
+    }
+
+    return app.storage.repositories.billingPlans.getAll();
   }
 
   async getPlanVersions(
     planId: string
   ): Promise<BillingPlanVersionRecord[]> {
-    const records =
-      await this.repositories.billingPlans.findById(
+    const app = this.manager.current();
+    if(!app){
+        throw new Error(
+            "App is not Initialized"
+        )
+    }
+
+    const records = await app.storage.repositories.billingPlanVersion.findPublishedByPlan(
         planId
       );
 
@@ -585,7 +687,7 @@ export class SQLiteBillingLocalGateway
       maxStaff: record.maxStaff,
       maxBranch: record.maxBranch,
       maxProduct: record.maxProduct,
-      features: JSON.parse(record.featuresJson || "{}"),
+      features: record.features || "{}",
       publishedAt: record.publishedAt,
       createdAt: record.createdAt,
     }));

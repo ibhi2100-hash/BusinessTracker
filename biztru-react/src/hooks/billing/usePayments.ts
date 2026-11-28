@@ -1,13 +1,10 @@
 
 import { useCallback } from "react";
 
-import { useApplication } from "../Biztru/services/ApplicationService/ApplicationContext";
-import { useLiveQuery } from "./useLiveQuery";
+import { useApplication } from "../../Biztru/services/ApplicationService/ApplicationContext"; 
+import { useLiveQuery } from "../useLiveQuery"; 
 
-import type {
-  BillingPaymentRecord,
-} from "../billing/api/billingplanApi";
-
+import type { BillingPaymentRecord } from "../../Biztru/services/ApplicationService/API/billing/billingplanApi"; 
 export function useLiveBillingPayments(
   businessId: string | null,
   status?: string

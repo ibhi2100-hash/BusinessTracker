@@ -1,21 +1,13 @@
 
 import { useCallback } from "react";
 
-import { useApplication } from "../Biztru/services/ApplicationService/ApplicationContext";
-import { useLiveQuery } from "./useLiveQuery";
+import { useApplication } from "../../Biztru/services/ApplicationService/ApplicationContext"; 
+import { useLiveQuery } from "../useLiveQuery"; 
 
-import type {
-  BillingInvoiceRecord,
-} from "../billing/api/billingplanApi";
+import type { BillingInvoiceRecord } from "../../Biztru/services/ApplicationService/API/billing/billingplanApi"; 
 
 export function useLiveBillingInvoices(
-  businessId: string | null,
-  options?: {
-    status?: string;
-    from?: number;
-    to?: number;
-    limit?: number;
-  }
+  businessId: string | null
 ) {
   const app = useApplication();
 
@@ -23,21 +15,11 @@ export function useLiveBillingInvoices(
     async (): Promise<BillingInvoiceRecord[]> => {
       if (!businessId) return [];
 
-      return app.billing.getInvoices({
-        status: options?.status,
-        from: options?.from,
-        to: options?.to,
-        limit: options?.limit ?? 100,
-        offset: 0,
-      });
+      return app.billing.getInvoices();
     },
     [
       app,
-      businessId,
-      options?.status,
-      options?.from,
-      options?.to,
-      options?.limit,
+      businessId
     ]
   );
 
@@ -46,11 +28,7 @@ export function useLiveBillingInvoices(
       "billing",
       "invoices",
       businessId ?? "no-business",
-      options?.status ?? "all",
-      String(options?.from ?? ""),
-      String(options?.to ?? ""),
-      String(options?.limit ?? 100),
-    ],
+      ],
     query,
     []
   );

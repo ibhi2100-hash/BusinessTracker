@@ -55,6 +55,8 @@ import {
 import type {
     ApplicationSessionState,
 } from "../../context/AplicationSessionContext";
+import { BillingSyncLifecycle } from "../../../components/providers/BillingSyncLifecycle";
+import { FetchBillingBackendClient } from "./API/billing/BillingBackendClient";
 
 
 interface Props {
@@ -409,11 +411,16 @@ export function ApplicationProvider({
                  * 1. CREATE BOOT MANAGER
                  * ----------------------------------------------------
                  */
+                const backendClient =
+                    new FetchBillingBackendClient(
+                        import.meta.env.VITE_API_URL
+                    );
 
                 const manager =
                     new BootManager(
                         new ClientBootstrapper(),
-                        new BusinessBootstrapper()
+                        new BusinessBootstrapper(),
+                        backendClient
                     );
 
 
@@ -760,6 +767,13 @@ export function ApplicationProvider({
                         application.syncService
                     }
                 >
+                    <BillingSyncLifecycle
+                        billingSync={application.billingSync}
+
+                        branchId={session.branch?.id!}
+
+                        deviceId={session.deviceId!}
+                        />
 
                     {children}
 

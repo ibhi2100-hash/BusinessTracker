@@ -416,3 +416,13 @@ export type PlatformMfaCredential = Prisma.PlatformMfaCredentialModel
  * 
  */
 export type PlatformLoginAttempt = Prisma.PlatformLoginAttemptModel
+/**
+ * Model BillingDevice
+ * 
+ */
+export type BillingDevice = Prisma.BillingDeviceModel
+/**
+ * Model BillingSyncState
+ * 
+ */
+export type BillingSyncState = Prisma.BillingSyncStateModel

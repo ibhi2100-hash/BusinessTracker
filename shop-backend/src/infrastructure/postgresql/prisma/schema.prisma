@@ -347,7 +347,12 @@ enum PlatformIncidentSeverity {
   CRITICAL
 }
 
-
+enum BillingDeviceStatus {
+  PENDING
+  ACTIVE
+  REVOKED
+  BLOCKED
+}
 /////**** MODELS ****/////
 
 model Business {
@@ -406,6 +411,9 @@ billingAuditLogs           BillingAuditLog[]
 supportTicket              SupportTicket[]
 platformTenantsProjection  PlatformTenantProjection[]
 deviceSyncCheckpoints      DeviceSyncCheckpoint[]
+billindDevice              BillingDevice[]
+billingSyncState           BillingSyncState[]
+
 
   @@index([userId])
 }
@@ -442,6 +450,7 @@ model Branch {
   sale          Sale[]
   expenses      Expense[]
   billingSubscriptionLeases BillingSubscriptionLease[]
+  billingDevice BillingDevice[]
   
 
   @@unique([businessId, name])
@@ -1203,6 +1212,8 @@ model BillingSubscriptionLease {
   subscription BillingSubscription @relation( fields: [subscriptionId], references: [id], onDelete: Restrict)
 
   branch Branch? @relation( fields: [branchId], references: [id], onDelete: Restrict)
+
+  billingDevice           BillingDevice[]
 
   @@index([businessId, status])
   @@index([businessId, branchId, deviceId])
@@ -2669,3 +2680,45 @@ model PlatformLoginAttempt {
   @@index([successful, attemptedAt])
 }
 
+model BillingDevice {
+  id          String @id
+  businessId  String
+  branchId    String?
+
+  name        String
+  fingerprint String
+
+  status BillingDeviceStatus @default(PENDING)
+
+  registeredBy String?
+
+  lastSeenAt DateTime?
+  lastSyncAt DateTime?
+
+  revokedAt DateTime?
+  revokedReason String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  branch Branch? @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  leases BillingSubscriptionLease[]
+
+  @@unique([businessId, id])
+  @@unique([businessId, fingerprint])
+  @@index([businessId, status])
+  @@index([branchId])
+}
+
+model BillingSyncState {
+  businessId String @id
+
+  // Incremented whenever authoritative billing state changes.
+  revision BigInt @default(1)
+
+  updatedAt DateTime @updatedAt
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+}

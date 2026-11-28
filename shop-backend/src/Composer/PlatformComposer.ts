@@ -16,7 +16,7 @@ import { createPlatformTenantRoutes } from
 import { createPlatformAnalyticsRoutes } from
     "../routes/platform/platform-analytics.routes.js";
 
-import { createBillingPlansRoutes } from
+import { createBillingPlansRoutes, createBusinessBillingPlanRoutes } from
     "../routes/billing/billingPlansRoute.js";
 
 import { PlatformRepositoryRegistry } from
@@ -40,6 +40,8 @@ import { BillingServiceRegistry } from
 import { BillingControllerRegistry } from
     "../modules/billing/billingControllerRegistry.js";
 import { createBillingSubscriptionRoutes } from "../routes/billing/billingSubscriptionRoutes.js";
+import { createBillingSyncRoute } from "../routes/business/billing-sync.route.js";
+import { createBillingDeviceRoute } from "../routes/business/billing-device.route.js";
 
 // ------------------------------------------
 // DEPENDENCIES
@@ -62,6 +64,11 @@ export interface PlatformRouters {
     // Commercial / Billing
     plans: Router;
     subscription: Router;
+
+    //Business Billings;
+    billingSync: Router;
+    billingDevice: Router;
+    businessRouter: Router
 }
 
 // ------------------------------------------
@@ -215,6 +222,22 @@ export class PlatformComposer {
                 authenticatePlatform
             )
 
+        const businessRouter = 
+            createBusinessBillingPlanRoutes(
+                billingControllers.billingPlanController,
+                authenticatePlatform
+            )
+            
+        const billingSync =
+            createBillingSyncRoute(
+                billingControllers.billingSyncController
+            );
+
+        const billingDevice = 
+            createBillingDeviceRoute(
+                billingControllers.billingDeviceController
+            )
+
         // ------------------------------------------
         // RETURN PLATFORM MODULE
         // ------------------------------------------
@@ -226,7 +249,11 @@ export class PlatformComposer {
                 tenant: tenantRoutes,
                 analytics: analyticsRoutes,
                 plans: plansRoutes,
-                subscription: subscriptionRoutes
+                subscription: subscriptionRoutes,
+
+                businessRouter: businessRouter,
+                billingDevice: billingDevice,
+                billingSync: billingSync
             },
 
             services,

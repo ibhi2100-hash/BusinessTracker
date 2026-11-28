@@ -5,8 +5,6 @@ import {
   Wallet,
   TrendingUp,
   AlertCircle,
-  CheckCircle2,
-  Clock,
   Layers,
 } from "lucide-react";
 
@@ -88,7 +86,7 @@ export default function CommercialManagementPage() {
               <p className="text-xs text-white/45">
                 {metric.label}
               </p>
-              <GlassIcon icon={metric.icon} size="md" variant="success" />
+              <GlassIcon children={metric.icon} size="md" variant="success" />
             </div>
             <p className="mt-4 text-xl font-bold text-white">
               {metric.value}

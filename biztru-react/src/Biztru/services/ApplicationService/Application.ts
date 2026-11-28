@@ -19,6 +19,7 @@ import { EmployeeApi } from "./API/employee/EmployeeApi";
 import { BusinessDashboardApi } from "./API/dashboard/BusinessDashboardApi"
 import { BillingApi, type BillingBackendClient } from "./API/billing/billingplanApi";
 import { SQLiteBillingLocalGateway } from "./API/billing/adapter";
+import { BillingSyncService } from "./API/billing/BillingSyncService";
 
 export class Application {
     readonly onboarding: OnboardingApi;
@@ -41,6 +42,7 @@ export class Application {
     readonly employee: EmployeeApi
     readonly manager: BusinessManager
     readonly billing: BillingApi;
+    readonly billingSync: BillingSyncService;
    
     constructor(
         client: ApplicationContext,
@@ -133,6 +135,11 @@ export class Application {
                 manager,
                 backendClient,
                 billingsGate
+            )
+
+        this.billingSync =
+            new BillingSyncService(
+                this.billing
             )
 
         this.session = 

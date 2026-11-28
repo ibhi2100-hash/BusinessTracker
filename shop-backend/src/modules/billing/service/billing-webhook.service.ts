@@ -1,12 +1,8 @@
-import {
-  BillingProvider,
-  BillingWebhookStatus,
-  Prisma,
-  PrismaClient,
-} from "../../generated/client";
 
+import { BillingProvider, BillingWebhookStatus } from "../../../infrastructure/postgresql/prisma/generated/enums.js";
 import { BillingProviderRegistry } from "../providers/billing-provider.interface";
-
+import { Prisma } from "../../../infrastructure/postgresql/prisma/generated/client.js";
+import { prisma } from "../../../infrastructure/postgresql/prismaClient.js";
 interface ReceiveWebhookInput {
   provider: BillingProvider;
   signature?: string;
@@ -16,7 +12,6 @@ interface ReceiveWebhookInput {
 
 export class BillingWebhookService {
   constructor(
-    private readonly prisma: PrismaClient,
     private readonly registry: BillingProviderRegistry,
   ) {}
 
@@ -40,8 +35,9 @@ export class BillingWebhookService {
     const payload = verification.payload as Prisma.InputJsonValue;
 
     try {
-      return await this.prisma.billingProviderWebhookEvent.create({
+      return await prisma.billingProviderWebhookEvent.create({
         data: {
+          id: crypto.randomUUID(),
           provider: input.provider,
           providerEventId: verification.eventId,
           eventType: verification.eventType,
@@ -57,7 +53,7 @@ export class BillingWebhookService {
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === "P2002"
       ) {
-        return this.prisma.billingProviderWebhookEvent.findUnique({
+        return prisma.billingProviderWebhookEvent.findUnique({
           where: {
             provider_providerEventId: {
               provider: input.provider,
@@ -72,7 +68,7 @@ export class BillingWebhookService {
   }
 
   async process(eventId: string) {
-    const event = await this.prisma.billingProviderWebhookEvent.findUnique({
+    const event = await prisma.billingProviderWebhookEvent.findUnique({
       where: { id: eventId },
     });
 
@@ -85,7 +81,7 @@ export class BillingWebhookService {
       return event;
     }
 
-    const claimed = await this.prisma.billingProviderWebhookEvent.updateMany({
+    const claimed = await prisma.billingProviderWebhookEvent.updateMany({
       where: {
         id: event.id,
         status: {
@@ -102,7 +98,7 @@ export class BillingWebhookService {
     });
 
     if (claimed.count === 0) {
-      return this.prisma.billingProviderWebhookEvent.findUnique({
+      return prisma.billingProviderWebhookEvent.findUnique({
         where: { id: event.id },
       });
     }
@@ -121,7 +117,7 @@ export class BillingWebhookService {
           throw new Error("Paystack success event has no payment reference");
         }
 
-        const payment = await this.prisma.billingPayment.findFirst({
+        const payment = await prisma.billingPayment.findFirst({
           where: {
             provider: BillingProvider.PAYSTACK,
             providerReference: reference,
@@ -144,7 +140,7 @@ export class BillingWebhookService {
           throw new Error("Provider verification did not match local payment");
         }
 
-        await this.prisma.$transaction(async (tx) => {
+        await prisma.$transaction(async (tx) => {
           const current = await tx.billingPayment.findUniqueOrThrow({
             where: { id: payment.id },
           });
@@ -182,7 +178,7 @@ export class BillingWebhookService {
         });
       } else {
         // Unknown or currently unsupported event types are retained for audit.
-        await this.prisma.billingProviderWebhookEvent.update({
+        await prisma.billingProviderWebhookEvent.update({
           where: { id: event.id },
           data: {
             status: BillingWebhookStatus.IGNORED,
@@ -191,11 +187,11 @@ export class BillingWebhookService {
         });
       }
 
-      return this.prisma.billingProviderWebhookEvent.findUnique({
+      return prisma.billingProviderWebhookEvent.findUnique({
         where: { id: event.id },
       });
     } catch (error) {
-      await this.prisma.billingProviderWebhookEvent.update({
+      await prisma.billingProviderWebhookEvent.update({
         where: { id: event.id },
         data: {
           status: BillingWebhookStatus.FAILED,
@@ -209,7 +205,7 @@ export class BillingWebhookService {
   }
 
   async retryFailed(limit = 50) {
-    const failed = await this.prisma.billingProviderWebhookEvent.findMany({
+    const failed = await prisma.billingProviderWebhookEvent.findMany({
       where: {
         status: {
           in: [

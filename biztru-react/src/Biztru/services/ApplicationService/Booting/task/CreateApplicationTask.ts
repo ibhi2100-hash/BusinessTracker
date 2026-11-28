@@ -1,21 +1,45 @@
 import { Application } from "../../Application";
-import type{ BootContext, BootTask } from "../BootStage";
+import { SQLiteBillingLocalGateway } from "../../API/billing/adapter";
 
-export class CreateApplicationTask 
-implements BootTask {
+import type {
+    BillingBackendClient
+} from "../../API/billing/billingplanApi";
 
-    readonly id: string = "application.create";
+import type {
+    BootContext,
+    BootTask
+} from "../BootStage";
 
-    readonly title: string = "Building Application";
+export class CreateApplicationTask implements BootTask {
+    readonly id = "application.create";
+    readonly title = "Building Application";
+    readonly weight = 10;
 
-    readonly weight: number = 10;
+    private readonly backendClient: BillingBackendClient;
 
-    async execute(context: BootContext): Promise<void> {
-        context.output.application = 
-            new Application(
-                context.infrastructure.client!,
-                context.runtime.businessManager!
-            )
+    constructor(backendClient: BillingBackendClient) {
+        this.backendClient = backendClient;
     }
 
+    async execute(context: BootContext): Promise<void> {
+        const client = context.infrastructure.client;
+        const manager = context.runtime.businessManager;
+
+        if (!client || !manager) {
+            throw new Error(
+                "Application bootstrap dependencies are missing."
+            );
+        }
+
+        const billingLocal = new SQLiteBillingLocalGateway(
+            manager
+        );
+
+        context.output.application = new Application(
+            client,
+            manager,
+            billingLocal,
+            this.backendClient
+        );
+    }
 }

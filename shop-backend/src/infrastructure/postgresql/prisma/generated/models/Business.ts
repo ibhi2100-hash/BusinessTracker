@@ -255,6 +255,8 @@ export type BusinessWhereInput = {
   supportTicket?: Prisma.SupportTicketListRelationFilter
   platformTenantsProjection?: Prisma.PlatformTenantProjectionListRelationFilter
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointListRelationFilter
+  billindDevice?: Prisma.BillingDeviceListRelationFilter
+  billingSyncState?: Prisma.BillingSyncStateListRelationFilter
 }
 
 export type BusinessOrderByWithRelationInput = {
@@ -301,6 +303,8 @@ export type BusinessOrderByWithRelationInput = {
   supportTicket?: Prisma.SupportTicketOrderByRelationAggregateInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionOrderByRelationAggregateInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointOrderByRelationAggregateInput
+  billindDevice?: Prisma.BillingDeviceOrderByRelationAggregateInput
+  billingSyncState?: Prisma.BillingSyncStateOrderByRelationAggregateInput
 }
 
 export type BusinessWhereUniqueInput = Prisma.AtLeast<{
@@ -350,6 +354,8 @@ export type BusinessWhereUniqueInput = Prisma.AtLeast<{
   supportTicket?: Prisma.SupportTicketListRelationFilter
   platformTenantsProjection?: Prisma.PlatformTenantProjectionListRelationFilter
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointListRelationFilter
+  billindDevice?: Prisma.BillingDeviceListRelationFilter
+  billingSyncState?: Prisma.BillingSyncStateListRelationFilter
 }, "id">
 
 export type BusinessOrderByWithAggregationInput = {
@@ -427,6 +433,8 @@ export type BusinessCreateInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateInput = {
@@ -472,6 +480,8 @@ export type BusinessUncheckedCreateInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUpdateInput = {
@@ -517,6 +527,8 @@ export type BusinessUpdateInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateInput = {
@@ -562,6 +574,8 @@ export type BusinessUncheckedUpdateInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateManyInput = {
@@ -1181,6 +1195,34 @@ export type BusinessUpdateOneRequiredWithoutPlatformTenantsProjectionNestedInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.BusinessUpdateToOneWithWhereWithoutPlatformTenantsProjectionInput, Prisma.BusinessUpdateWithoutPlatformTenantsProjectionInput>, Prisma.BusinessUncheckedUpdateWithoutPlatformTenantsProjectionInput>
 }
 
+export type BusinessCreateNestedOneWithoutBillindDeviceInput = {
+  create?: Prisma.XOR<Prisma.BusinessCreateWithoutBillindDeviceInput, Prisma.BusinessUncheckedCreateWithoutBillindDeviceInput>
+  connectOrCreate?: Prisma.BusinessCreateOrConnectWithoutBillindDeviceInput
+  connect?: Prisma.BusinessWhereUniqueInput
+}
+
+export type BusinessUpdateOneRequiredWithoutBillindDeviceNestedInput = {
+  create?: Prisma.XOR<Prisma.BusinessCreateWithoutBillindDeviceInput, Prisma.BusinessUncheckedCreateWithoutBillindDeviceInput>
+  connectOrCreate?: Prisma.BusinessCreateOrConnectWithoutBillindDeviceInput
+  upsert?: Prisma.BusinessUpsertWithoutBillindDeviceInput
+  connect?: Prisma.BusinessWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BusinessUpdateToOneWithWhereWithoutBillindDeviceInput, Prisma.BusinessUpdateWithoutBillindDeviceInput>, Prisma.BusinessUncheckedUpdateWithoutBillindDeviceInput>
+}
+
+export type BusinessCreateNestedOneWithoutBillingSyncStateInput = {
+  create?: Prisma.XOR<Prisma.BusinessCreateWithoutBillingSyncStateInput, Prisma.BusinessUncheckedCreateWithoutBillingSyncStateInput>
+  connectOrCreate?: Prisma.BusinessCreateOrConnectWithoutBillingSyncStateInput
+  connect?: Prisma.BusinessWhereUniqueInput
+}
+
+export type BusinessUpdateOneRequiredWithoutBillingSyncStateNestedInput = {
+  create?: Prisma.XOR<Prisma.BusinessCreateWithoutBillingSyncStateInput, Prisma.BusinessUncheckedCreateWithoutBillingSyncStateInput>
+  connectOrCreate?: Prisma.BusinessCreateOrConnectWithoutBillingSyncStateInput
+  upsert?: Prisma.BusinessUpsertWithoutBillingSyncStateInput
+  connect?: Prisma.BusinessWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BusinessUpdateToOneWithWhereWithoutBillingSyncStateInput, Prisma.BusinessUpdateWithoutBillingSyncStateInput>, Prisma.BusinessUncheckedUpdateWithoutBillingSyncStateInput>
+}
+
 export type BusinessCreateWithoutBranchesInput = {
   id: string
   name: string
@@ -1223,6 +1265,8 @@ export type BusinessCreateWithoutBranchesInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutBranchesInput = {
@@ -1267,6 +1311,8 @@ export type BusinessUncheckedCreateWithoutBranchesInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutBranchesInput = {
@@ -1327,6 +1373,8 @@ export type BusinessUpdateWithoutBranchesInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutBranchesInput = {
@@ -1371,6 +1419,8 @@ export type BusinessUncheckedUpdateWithoutBranchesInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutUsersInput = {
@@ -1415,6 +1465,8 @@ export type BusinessCreateWithoutUsersInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutUsersInput = {
@@ -1459,6 +1511,8 @@ export type BusinessUncheckedCreateWithoutUsersInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutUsersInput = {
@@ -1508,6 +1562,8 @@ export type BusinessCreateWithoutOwnerInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutOwnerInput = {
@@ -1552,6 +1608,8 @@ export type BusinessUncheckedCreateWithoutOwnerInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutOwnerInput = {
@@ -1617,6 +1675,8 @@ export type BusinessUpdateWithoutUsersInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutUsersInput = {
@@ -1661,6 +1721,8 @@ export type BusinessUncheckedUpdateWithoutUsersInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUpsertWithWhereUniqueWithoutOwnerInput = {
@@ -1737,6 +1799,8 @@ export type BusinessCreateWithoutBillingSubscriptionsInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutBillingSubscriptionsInput = {
@@ -1781,6 +1845,8 @@ export type BusinessUncheckedCreateWithoutBillingSubscriptionsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutBillingSubscriptionsInput = {
@@ -1841,6 +1907,8 @@ export type BusinessUpdateWithoutBillingSubscriptionsInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutBillingSubscriptionsInput = {
@@ -1885,6 +1953,8 @@ export type BusinessUncheckedUpdateWithoutBillingSubscriptionsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutBillingSubscriptionRequestsInput = {
@@ -1929,6 +1999,8 @@ export type BusinessCreateWithoutBillingSubscriptionRequestsInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutBillingSubscriptionRequestsInput = {
@@ -1973,6 +2045,8 @@ export type BusinessUncheckedCreateWithoutBillingSubscriptionRequestsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutBillingSubscriptionRequestsInput = {
@@ -2033,6 +2107,8 @@ export type BusinessUpdateWithoutBillingSubscriptionRequestsInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutBillingSubscriptionRequestsInput = {
@@ -2077,6 +2153,8 @@ export type BusinessUncheckedUpdateWithoutBillingSubscriptionRequestsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutBillingEntitlementsInput = {
@@ -2121,6 +2199,8 @@ export type BusinessCreateWithoutBillingEntitlementsInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutBillingEntitlementsInput = {
@@ -2165,6 +2245,8 @@ export type BusinessUncheckedCreateWithoutBillingEntitlementsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutBillingEntitlementsInput = {
@@ -2225,6 +2307,8 @@ export type BusinessUpdateWithoutBillingEntitlementsInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutBillingEntitlementsInput = {
@@ -2269,6 +2353,8 @@ export type BusinessUncheckedUpdateWithoutBillingEntitlementsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutBillingEntitlementOverridesInput = {
@@ -2313,6 +2399,8 @@ export type BusinessCreateWithoutBillingEntitlementOverridesInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutBillingEntitlementOverridesInput = {
@@ -2357,6 +2445,8 @@ export type BusinessUncheckedCreateWithoutBillingEntitlementOverridesInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutBillingEntitlementOverridesInput = {
@@ -2417,6 +2507,8 @@ export type BusinessUpdateWithoutBillingEntitlementOverridesInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutBillingEntitlementOverridesInput = {
@@ -2461,6 +2553,8 @@ export type BusinessUncheckedUpdateWithoutBillingEntitlementOverridesInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutBillingInvoicesInput = {
@@ -2505,6 +2599,8 @@ export type BusinessCreateWithoutBillingInvoicesInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutBillingInvoicesInput = {
@@ -2549,6 +2645,8 @@ export type BusinessUncheckedCreateWithoutBillingInvoicesInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutBillingInvoicesInput = {
@@ -2609,6 +2707,8 @@ export type BusinessUpdateWithoutBillingInvoicesInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutBillingInvoicesInput = {
@@ -2653,6 +2753,8 @@ export type BusinessUncheckedUpdateWithoutBillingInvoicesInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutBillingPaymentsInput = {
@@ -2697,6 +2799,8 @@ export type BusinessCreateWithoutBillingPaymentsInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutBillingPaymentsInput = {
@@ -2741,6 +2845,8 @@ export type BusinessUncheckedCreateWithoutBillingPaymentsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutBillingPaymentsInput = {
@@ -2801,6 +2907,8 @@ export type BusinessUpdateWithoutBillingPaymentsInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutBillingPaymentsInput = {
@@ -2845,6 +2953,8 @@ export type BusinessUncheckedUpdateWithoutBillingPaymentsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutBillingPaymentAttemptsInput = {
@@ -2889,6 +2999,8 @@ export type BusinessCreateWithoutBillingPaymentAttemptsInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutBillingPaymentAttemptsInput = {
@@ -2933,6 +3045,8 @@ export type BusinessUncheckedCreateWithoutBillingPaymentAttemptsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutBillingPaymentAttemptsInput = {
@@ -2993,6 +3107,8 @@ export type BusinessUpdateWithoutBillingPaymentAttemptsInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutBillingPaymentAttemptsInput = {
@@ -3037,6 +3153,8 @@ export type BusinessUncheckedUpdateWithoutBillingPaymentAttemptsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutBillingPaymentAllocationsInput = {
@@ -3081,6 +3199,8 @@ export type BusinessCreateWithoutBillingPaymentAllocationsInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutBillingPaymentAllocationsInput = {
@@ -3125,6 +3245,8 @@ export type BusinessUncheckedCreateWithoutBillingPaymentAllocationsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutBillingPaymentAllocationsInput = {
@@ -3185,6 +3307,8 @@ export type BusinessUpdateWithoutBillingPaymentAllocationsInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutBillingPaymentAllocationsInput = {
@@ -3229,6 +3353,8 @@ export type BusinessUncheckedUpdateWithoutBillingPaymentAllocationsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutBillingRefundsInput = {
@@ -3273,6 +3399,8 @@ export type BusinessCreateWithoutBillingRefundsInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutBillingRefundsInput = {
@@ -3317,6 +3445,8 @@ export type BusinessUncheckedCreateWithoutBillingRefundsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutBillingRefundsInput = {
@@ -3377,6 +3507,8 @@ export type BusinessUpdateWithoutBillingRefundsInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutBillingRefundsInput = {
@@ -3421,6 +3553,8 @@ export type BusinessUncheckedUpdateWithoutBillingRefundsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutBillingProviderCustomersInput = {
@@ -3465,6 +3599,8 @@ export type BusinessCreateWithoutBillingProviderCustomersInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutBillingProviderCustomersInput = {
@@ -3509,6 +3645,8 @@ export type BusinessUncheckedCreateWithoutBillingProviderCustomersInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutBillingProviderCustomersInput = {
@@ -3569,6 +3707,8 @@ export type BusinessUpdateWithoutBillingProviderCustomersInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutBillingProviderCustomersInput = {
@@ -3613,6 +3753,8 @@ export type BusinessUncheckedUpdateWithoutBillingProviderCustomersInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutBillingEventsInput = {
@@ -3657,6 +3799,8 @@ export type BusinessCreateWithoutBillingEventsInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutBillingEventsInput = {
@@ -3701,6 +3845,8 @@ export type BusinessUncheckedCreateWithoutBillingEventsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutBillingEventsInput = {
@@ -3761,6 +3907,8 @@ export type BusinessUpdateWithoutBillingEventsInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutBillingEventsInput = {
@@ -3805,6 +3953,8 @@ export type BusinessUncheckedUpdateWithoutBillingEventsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutBillingSubscriptionLeasesInput = {
@@ -3849,6 +3999,8 @@ export type BusinessCreateWithoutBillingSubscriptionLeasesInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutBillingSubscriptionLeasesInput = {
@@ -3893,6 +4045,8 @@ export type BusinessUncheckedCreateWithoutBillingSubscriptionLeasesInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutBillingSubscriptionLeasesInput = {
@@ -3953,6 +4107,8 @@ export type BusinessUpdateWithoutBillingSubscriptionLeasesInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutBillingSubscriptionLeasesInput = {
@@ -3997,6 +4153,8 @@ export type BusinessUncheckedUpdateWithoutBillingSubscriptionLeasesInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutBillingAuditLogsInput = {
@@ -4041,6 +4199,8 @@ export type BusinessCreateWithoutBillingAuditLogsInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutBillingAuditLogsInput = {
@@ -4085,6 +4245,8 @@ export type BusinessUncheckedCreateWithoutBillingAuditLogsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutBillingAuditLogsInput = {
@@ -4145,6 +4307,8 @@ export type BusinessUpdateWithoutBillingAuditLogsInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutBillingAuditLogsInput = {
@@ -4189,6 +4353,8 @@ export type BusinessUncheckedUpdateWithoutBillingAuditLogsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutProductsInput = {
@@ -4233,6 +4399,8 @@ export type BusinessCreateWithoutProductsInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutProductsInput = {
@@ -4277,6 +4445,8 @@ export type BusinessUncheckedCreateWithoutProductsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutProductsInput = {
@@ -4337,6 +4507,8 @@ export type BusinessUpdateWithoutProductsInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutProductsInput = {
@@ -4381,6 +4553,8 @@ export type BusinessUncheckedUpdateWithoutProductsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutInventoriesInput = {
@@ -4425,6 +4599,8 @@ export type BusinessCreateWithoutInventoriesInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutInventoriesInput = {
@@ -4469,6 +4645,8 @@ export type BusinessUncheckedCreateWithoutInventoriesInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutInventoriesInput = {
@@ -4529,6 +4707,8 @@ export type BusinessUpdateWithoutInventoriesInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutInventoriesInput = {
@@ -4573,6 +4753,8 @@ export type BusinessUncheckedUpdateWithoutInventoriesInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutEventsInput = {
@@ -4617,6 +4799,8 @@ export type BusinessCreateWithoutEventsInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutEventsInput = {
@@ -4661,6 +4845,8 @@ export type BusinessUncheckedCreateWithoutEventsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutEventsInput = {
@@ -4721,6 +4907,8 @@ export type BusinessUpdateWithoutEventsInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutEventsInput = {
@@ -4765,6 +4953,8 @@ export type BusinessUncheckedUpdateWithoutEventsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutLedgerEntriesInput = {
@@ -4809,6 +4999,8 @@ export type BusinessCreateWithoutLedgerEntriesInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutLedgerEntriesInput = {
@@ -4853,6 +5045,8 @@ export type BusinessUncheckedCreateWithoutLedgerEntriesInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutLedgerEntriesInput = {
@@ -4913,6 +5107,8 @@ export type BusinessUpdateWithoutLedgerEntriesInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutLedgerEntriesInput = {
@@ -4957,6 +5153,8 @@ export type BusinessUncheckedUpdateWithoutLedgerEntriesInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutSaleInput = {
@@ -5001,6 +5199,8 @@ export type BusinessCreateWithoutSaleInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutSaleInput = {
@@ -5045,6 +5245,8 @@ export type BusinessUncheckedCreateWithoutSaleInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutSaleInput = {
@@ -5105,6 +5307,8 @@ export type BusinessUpdateWithoutSaleInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutSaleInput = {
@@ -5149,6 +5353,8 @@ export type BusinessUncheckedUpdateWithoutSaleInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutExpenseInput = {
@@ -5193,6 +5399,8 @@ export type BusinessCreateWithoutExpenseInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutExpenseInput = {
@@ -5237,6 +5445,8 @@ export type BusinessUncheckedCreateWithoutExpenseInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutExpenseInput = {
@@ -5297,6 +5507,8 @@ export type BusinessUpdateWithoutExpenseInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutExpenseInput = {
@@ -5341,6 +5553,8 @@ export type BusinessUncheckedUpdateWithoutExpenseInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutSnapshotsInput = {
@@ -5385,6 +5599,8 @@ export type BusinessCreateWithoutSnapshotsInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutSnapshotsInput = {
@@ -5429,6 +5645,8 @@ export type BusinessUncheckedCreateWithoutSnapshotsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutSnapshotsInput = {
@@ -5489,6 +5707,8 @@ export type BusinessUpdateWithoutSnapshotsInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutSnapshotsInput = {
@@ -5533,6 +5753,8 @@ export type BusinessUncheckedUpdateWithoutSnapshotsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutAlertsInput = {
@@ -5577,6 +5799,8 @@ export type BusinessCreateWithoutAlertsInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutAlertsInput = {
@@ -5621,6 +5845,8 @@ export type BusinessUncheckedCreateWithoutAlertsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutAlertsInput = {
@@ -5681,6 +5907,8 @@ export type BusinessUpdateWithoutAlertsInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutAlertsInput = {
@@ -5725,6 +5953,8 @@ export type BusinessUncheckedUpdateWithoutAlertsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutEmployeesInput = {
@@ -5769,6 +5999,8 @@ export type BusinessCreateWithoutEmployeesInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutEmployeesInput = {
@@ -5813,6 +6045,8 @@ export type BusinessUncheckedCreateWithoutEmployeesInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutEmployeesInput = {
@@ -5873,6 +6107,8 @@ export type BusinessUpdateWithoutEmployeesInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutEmployeesInput = {
@@ -5917,6 +6153,8 @@ export type BusinessUncheckedUpdateWithoutEmployeesInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutEmployeeInvitationsInput = {
@@ -5961,6 +6199,8 @@ export type BusinessCreateWithoutEmployeeInvitationsInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutEmployeeInvitationsInput = {
@@ -6005,6 +6245,8 @@ export type BusinessUncheckedCreateWithoutEmployeeInvitationsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutEmployeeInvitationsInput = {
@@ -6065,6 +6307,8 @@ export type BusinessUpdateWithoutEmployeeInvitationsInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutEmployeeInvitationsInput = {
@@ -6109,6 +6353,8 @@ export type BusinessUncheckedUpdateWithoutEmployeeInvitationsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutEmployeeCompensationsInput = {
@@ -6153,6 +6399,8 @@ export type BusinessCreateWithoutEmployeeCompensationsInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutEmployeeCompensationsInput = {
@@ -6197,6 +6445,8 @@ export type BusinessUncheckedCreateWithoutEmployeeCompensationsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutEmployeeCompensationsInput = {
@@ -6257,6 +6507,8 @@ export type BusinessUpdateWithoutEmployeeCompensationsInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutEmployeeCompensationsInput = {
@@ -6301,6 +6553,8 @@ export type BusinessUncheckedUpdateWithoutEmployeeCompensationsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutEmployeeCompensationHistoryInput = {
@@ -6345,6 +6599,8 @@ export type BusinessCreateWithoutEmployeeCompensationHistoryInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutEmployeeCompensationHistoryInput = {
@@ -6389,6 +6645,8 @@ export type BusinessUncheckedCreateWithoutEmployeeCompensationHistoryInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutEmployeeCompensationHistoryInput = {
@@ -6449,6 +6707,8 @@ export type BusinessUpdateWithoutEmployeeCompensationHistoryInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutEmployeeCompensationHistoryInput = {
@@ -6493,6 +6753,8 @@ export type BusinessUncheckedUpdateWithoutEmployeeCompensationHistoryInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutEmployeeRequestsInput = {
@@ -6537,6 +6799,8 @@ export type BusinessCreateWithoutEmployeeRequestsInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutEmployeeRequestsInput = {
@@ -6581,6 +6845,8 @@ export type BusinessUncheckedCreateWithoutEmployeeRequestsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutEmployeeRequestsInput = {
@@ -6641,6 +6907,8 @@ export type BusinessUpdateWithoutEmployeeRequestsInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutEmployeeRequestsInput = {
@@ -6685,6 +6953,8 @@ export type BusinessUncheckedUpdateWithoutEmployeeRequestsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutEmployeeNotificationsInput = {
@@ -6729,6 +6999,8 @@ export type BusinessCreateWithoutEmployeeNotificationsInput = {
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutEmployeeNotificationsInput = {
@@ -6773,6 +7045,8 @@ export type BusinessUncheckedCreateWithoutEmployeeNotificationsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutEmployeeNotificationsInput = {
@@ -6833,6 +7107,8 @@ export type BusinessUpdateWithoutEmployeeNotificationsInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutEmployeeNotificationsInput = {
@@ -6877,6 +7153,8 @@ export type BusinessUncheckedUpdateWithoutEmployeeNotificationsInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutDeviceSyncCheckpointsInput = {
@@ -6921,6 +7199,8 @@ export type BusinessCreateWithoutDeviceSyncCheckpointsInput = {
   billingAuditLogs?: Prisma.BillingAuditLogCreateNestedManyWithoutBusinessInput
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutDeviceSyncCheckpointsInput = {
@@ -6965,6 +7245,8 @@ export type BusinessUncheckedCreateWithoutDeviceSyncCheckpointsInput = {
   billingAuditLogs?: Prisma.BillingAuditLogUncheckedCreateNestedManyWithoutBusinessInput
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutDeviceSyncCheckpointsInput = {
@@ -7025,6 +7307,8 @@ export type BusinessUpdateWithoutDeviceSyncCheckpointsInput = {
   billingAuditLogs?: Prisma.BillingAuditLogUpdateManyWithoutBusinessNestedInput
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutDeviceSyncCheckpointsInput = {
@@ -7069,6 +7353,8 @@ export type BusinessUncheckedUpdateWithoutDeviceSyncCheckpointsInput = {
   billingAuditLogs?: Prisma.BillingAuditLogUncheckedUpdateManyWithoutBusinessNestedInput
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutSupportTicketInput = {
@@ -7113,6 +7399,8 @@ export type BusinessCreateWithoutSupportTicketInput = {
   billingAuditLogs?: Prisma.BillingAuditLogCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutSupportTicketInput = {
@@ -7157,6 +7445,8 @@ export type BusinessUncheckedCreateWithoutSupportTicketInput = {
   billingAuditLogs?: Prisma.BillingAuditLogUncheckedCreateNestedManyWithoutBusinessInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutSupportTicketInput = {
@@ -7217,6 +7507,8 @@ export type BusinessUpdateWithoutSupportTicketInput = {
   billingAuditLogs?: Prisma.BillingAuditLogUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutSupportTicketInput = {
@@ -7261,6 +7553,8 @@ export type BusinessUncheckedUpdateWithoutSupportTicketInput = {
   billingAuditLogs?: Prisma.BillingAuditLogUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutPlatformTenantsProjectionInput = {
@@ -7305,6 +7599,8 @@ export type BusinessCreateWithoutPlatformTenantsProjectionInput = {
   billingAuditLogs?: Prisma.BillingAuditLogCreateNestedManyWithoutBusinessInput
   supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutPlatformTenantsProjectionInput = {
@@ -7349,6 +7645,8 @@ export type BusinessUncheckedCreateWithoutPlatformTenantsProjectionInput = {
   billingAuditLogs?: Prisma.BillingAuditLogUncheckedCreateNestedManyWithoutBusinessInput
   supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutPlatformTenantsProjectionInput = {
@@ -7409,6 +7707,8 @@ export type BusinessUpdateWithoutPlatformTenantsProjectionInput = {
   billingAuditLogs?: Prisma.BillingAuditLogUpdateManyWithoutBusinessNestedInput
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutPlatformTenantsProjectionInput = {
@@ -7453,6 +7753,408 @@ export type BusinessUncheckedUpdateWithoutPlatformTenantsProjectionInput = {
   billingAuditLogs?: Prisma.BillingAuditLogUncheckedUpdateManyWithoutBusinessNestedInput
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
+}
+
+export type BusinessCreateWithoutBillindDeviceInput = {
+  id: string
+  name: string
+  address?: string | null
+  isOnboarding?: boolean
+  onboardingCompleted?: boolean
+  status?: $Enums.BusinessStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activatedAt?: Date | string | null
+  owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
+  branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
+  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
+  users?: Prisma.UserCreateNestedManyWithoutBusinessInput
+  products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
+  inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
+  snapshots?: Prisma.SnapshotCreateNestedManyWithoutBusinessInput
+  alerts?: Prisma.AlertCreateNestedManyWithoutBusinessInput
+  ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutBusinessInput
+  sale?: Prisma.SaleCreateNestedManyWithoutBusinessInput
+  expense?: Prisma.ExpenseCreateNestedManyWithoutBusinessInput
+  employees?: Prisma.EmployeeCreateNestedManyWithoutBusinessInput
+  employeeInvitations?: Prisma.EmployeeInvitationCreateNestedManyWithoutBusinessInput
+  employeeCompensations?: Prisma.EmployeeCompensationCreateNestedManyWithoutBusinessInput
+  employeeCompensationHistory?: Prisma.EmployeeCompensationHistoryCreateNestedManyWithoutBusinessInput
+  employeeRequests?: Prisma.EmployeeRequestCreateNestedManyWithoutBusinessInput
+  employeeNotifications?: Prisma.EmployeeNotificationCreateNestedManyWithoutBusinessInput
+  billingSubscriptions?: Prisma.BillingSubscriptionCreateNestedManyWithoutBusinessInput
+  billingSubscriptionRequests?: Prisma.BillingSubscriptionRequestCreateNestedManyWithoutBusinessInput
+  billingEntitlements?: Prisma.BillingEntitlementCreateNestedManyWithoutBusinessInput
+  billingEntitlementOverrides?: Prisma.BillingEntitlementOverrideCreateNestedManyWithoutBusinessInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutBusinessInput
+  billingPayments?: Prisma.BillingPaymentCreateNestedManyWithoutBusinessInput
+  billingPaymentAttempts?: Prisma.BillingPaymentAttemptCreateNestedManyWithoutBusinessInput
+  billingPaymentAllocations?: Prisma.BillingPaymentAllocationCreateNestedManyWithoutBusinessInput
+  billingRefunds?: Prisma.BillingRefundCreateNestedManyWithoutBusinessInput
+  billingProviderCustomers?: Prisma.BillingProviderCustomerCreateNestedManyWithoutBusinessInput
+  billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseCreateNestedManyWithoutBusinessInput
+  billingEvents?: Prisma.BillingEventCreateNestedManyWithoutBusinessInput
+  billingAuditLogs?: Prisma.BillingAuditLogCreateNestedManyWithoutBusinessInput
+  supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
+  platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
+  deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
+}
+
+export type BusinessUncheckedCreateWithoutBillindDeviceInput = {
+  id: string
+  name: string
+  userId?: string | null
+  address?: string | null
+  isOnboarding?: boolean
+  onboardingCompleted?: boolean
+  status?: $Enums.BusinessStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activatedAt?: Date | string | null
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
+  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
+  inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
+  snapshots?: Prisma.SnapshotUncheckedCreateNestedManyWithoutBusinessInput
+  alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutBusinessInput
+  ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutBusinessInput
+  sale?: Prisma.SaleUncheckedCreateNestedManyWithoutBusinessInput
+  expense?: Prisma.ExpenseUncheckedCreateNestedManyWithoutBusinessInput
+  employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutBusinessInput
+  employeeInvitations?: Prisma.EmployeeInvitationUncheckedCreateNestedManyWithoutBusinessInput
+  employeeCompensations?: Prisma.EmployeeCompensationUncheckedCreateNestedManyWithoutBusinessInput
+  employeeCompensationHistory?: Prisma.EmployeeCompensationHistoryUncheckedCreateNestedManyWithoutBusinessInput
+  employeeRequests?: Prisma.EmployeeRequestUncheckedCreateNestedManyWithoutBusinessInput
+  employeeNotifications?: Prisma.EmployeeNotificationUncheckedCreateNestedManyWithoutBusinessInput
+  billingSubscriptions?: Prisma.BillingSubscriptionUncheckedCreateNestedManyWithoutBusinessInput
+  billingSubscriptionRequests?: Prisma.BillingSubscriptionRequestUncheckedCreateNestedManyWithoutBusinessInput
+  billingEntitlements?: Prisma.BillingEntitlementUncheckedCreateNestedManyWithoutBusinessInput
+  billingEntitlementOverrides?: Prisma.BillingEntitlementOverrideUncheckedCreateNestedManyWithoutBusinessInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutBusinessInput
+  billingPayments?: Prisma.BillingPaymentUncheckedCreateNestedManyWithoutBusinessInput
+  billingPaymentAttempts?: Prisma.BillingPaymentAttemptUncheckedCreateNestedManyWithoutBusinessInput
+  billingPaymentAllocations?: Prisma.BillingPaymentAllocationUncheckedCreateNestedManyWithoutBusinessInput
+  billingRefunds?: Prisma.BillingRefundUncheckedCreateNestedManyWithoutBusinessInput
+  billingProviderCustomers?: Prisma.BillingProviderCustomerUncheckedCreateNestedManyWithoutBusinessInput
+  billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedCreateNestedManyWithoutBusinessInput
+  billingEvents?: Prisma.BillingEventUncheckedCreateNestedManyWithoutBusinessInput
+  billingAuditLogs?: Prisma.BillingAuditLogUncheckedCreateNestedManyWithoutBusinessInput
+  supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
+  platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
+  deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
+}
+
+export type BusinessCreateOrConnectWithoutBillindDeviceInput = {
+  where: Prisma.BusinessWhereUniqueInput
+  create: Prisma.XOR<Prisma.BusinessCreateWithoutBillindDeviceInput, Prisma.BusinessUncheckedCreateWithoutBillindDeviceInput>
+}
+
+export type BusinessUpsertWithoutBillindDeviceInput = {
+  update: Prisma.XOR<Prisma.BusinessUpdateWithoutBillindDeviceInput, Prisma.BusinessUncheckedUpdateWithoutBillindDeviceInput>
+  create: Prisma.XOR<Prisma.BusinessCreateWithoutBillindDeviceInput, Prisma.BusinessUncheckedCreateWithoutBillindDeviceInput>
+  where?: Prisma.BusinessWhereInput
+}
+
+export type BusinessUpdateToOneWithWhereWithoutBillindDeviceInput = {
+  where?: Prisma.BusinessWhereInput
+  data: Prisma.XOR<Prisma.BusinessUpdateWithoutBillindDeviceInput, Prisma.BusinessUncheckedUpdateWithoutBillindDeviceInput>
+}
+
+export type BusinessUpdateWithoutBillindDeviceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isOnboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboardingCompleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumBusinessStatusFieldUpdateOperationsInput | $Enums.BusinessStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
+  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
+  users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
+  products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
+  inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
+  snapshots?: Prisma.SnapshotUpdateManyWithoutBusinessNestedInput
+  alerts?: Prisma.AlertUpdateManyWithoutBusinessNestedInput
+  ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutBusinessNestedInput
+  sale?: Prisma.SaleUpdateManyWithoutBusinessNestedInput
+  expense?: Prisma.ExpenseUpdateManyWithoutBusinessNestedInput
+  employees?: Prisma.EmployeeUpdateManyWithoutBusinessNestedInput
+  employeeInvitations?: Prisma.EmployeeInvitationUpdateManyWithoutBusinessNestedInput
+  employeeCompensations?: Prisma.EmployeeCompensationUpdateManyWithoutBusinessNestedInput
+  employeeCompensationHistory?: Prisma.EmployeeCompensationHistoryUpdateManyWithoutBusinessNestedInput
+  employeeRequests?: Prisma.EmployeeRequestUpdateManyWithoutBusinessNestedInput
+  employeeNotifications?: Prisma.EmployeeNotificationUpdateManyWithoutBusinessNestedInput
+  billingSubscriptions?: Prisma.BillingSubscriptionUpdateManyWithoutBusinessNestedInput
+  billingSubscriptionRequests?: Prisma.BillingSubscriptionRequestUpdateManyWithoutBusinessNestedInput
+  billingEntitlements?: Prisma.BillingEntitlementUpdateManyWithoutBusinessNestedInput
+  billingEntitlementOverrides?: Prisma.BillingEntitlementOverrideUpdateManyWithoutBusinessNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutBusinessNestedInput
+  billingPayments?: Prisma.BillingPaymentUpdateManyWithoutBusinessNestedInput
+  billingPaymentAttempts?: Prisma.BillingPaymentAttemptUpdateManyWithoutBusinessNestedInput
+  billingPaymentAllocations?: Prisma.BillingPaymentAllocationUpdateManyWithoutBusinessNestedInput
+  billingRefunds?: Prisma.BillingRefundUpdateManyWithoutBusinessNestedInput
+  billingProviderCustomers?: Prisma.BillingProviderCustomerUpdateManyWithoutBusinessNestedInput
+  billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUpdateManyWithoutBusinessNestedInput
+  billingEvents?: Prisma.BillingEventUpdateManyWithoutBusinessNestedInput
+  billingAuditLogs?: Prisma.BillingAuditLogUpdateManyWithoutBusinessNestedInput
+  supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
+  platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
+  deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
+}
+
+export type BusinessUncheckedUpdateWithoutBillindDeviceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isOnboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboardingCompleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumBusinessStatusFieldUpdateOperationsInput | $Enums.BusinessStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
+  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
+  inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
+  snapshots?: Prisma.SnapshotUncheckedUpdateManyWithoutBusinessNestedInput
+  alerts?: Prisma.AlertUncheckedUpdateManyWithoutBusinessNestedInput
+  ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutBusinessNestedInput
+  sale?: Prisma.SaleUncheckedUpdateManyWithoutBusinessNestedInput
+  expense?: Prisma.ExpenseUncheckedUpdateManyWithoutBusinessNestedInput
+  employees?: Prisma.EmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+  employeeInvitations?: Prisma.EmployeeInvitationUncheckedUpdateManyWithoutBusinessNestedInput
+  employeeCompensations?: Prisma.EmployeeCompensationUncheckedUpdateManyWithoutBusinessNestedInput
+  employeeCompensationHistory?: Prisma.EmployeeCompensationHistoryUncheckedUpdateManyWithoutBusinessNestedInput
+  employeeRequests?: Prisma.EmployeeRequestUncheckedUpdateManyWithoutBusinessNestedInput
+  employeeNotifications?: Prisma.EmployeeNotificationUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSubscriptions?: Prisma.BillingSubscriptionUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSubscriptionRequests?: Prisma.BillingSubscriptionRequestUncheckedUpdateManyWithoutBusinessNestedInput
+  billingEntitlements?: Prisma.BillingEntitlementUncheckedUpdateManyWithoutBusinessNestedInput
+  billingEntitlementOverrides?: Prisma.BillingEntitlementOverrideUncheckedUpdateManyWithoutBusinessNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingPayments?: Prisma.BillingPaymentUncheckedUpdateManyWithoutBusinessNestedInput
+  billingPaymentAttempts?: Prisma.BillingPaymentAttemptUncheckedUpdateManyWithoutBusinessNestedInput
+  billingPaymentAllocations?: Prisma.BillingPaymentAllocationUncheckedUpdateManyWithoutBusinessNestedInput
+  billingRefunds?: Prisma.BillingRefundUncheckedUpdateManyWithoutBusinessNestedInput
+  billingProviderCustomers?: Prisma.BillingProviderCustomerUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedUpdateManyWithoutBusinessNestedInput
+  billingEvents?: Prisma.BillingEventUncheckedUpdateManyWithoutBusinessNestedInput
+  billingAuditLogs?: Prisma.BillingAuditLogUncheckedUpdateManyWithoutBusinessNestedInput
+  supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
+  platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
+  deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
+}
+
+export type BusinessCreateWithoutBillingSyncStateInput = {
+  id: string
+  name: string
+  address?: string | null
+  isOnboarding?: boolean
+  onboardingCompleted?: boolean
+  status?: $Enums.BusinessStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activatedAt?: Date | string | null
+  owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
+  branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
+  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
+  users?: Prisma.UserCreateNestedManyWithoutBusinessInput
+  products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
+  inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
+  snapshots?: Prisma.SnapshotCreateNestedManyWithoutBusinessInput
+  alerts?: Prisma.AlertCreateNestedManyWithoutBusinessInput
+  ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutBusinessInput
+  sale?: Prisma.SaleCreateNestedManyWithoutBusinessInput
+  expense?: Prisma.ExpenseCreateNestedManyWithoutBusinessInput
+  employees?: Prisma.EmployeeCreateNestedManyWithoutBusinessInput
+  employeeInvitations?: Prisma.EmployeeInvitationCreateNestedManyWithoutBusinessInput
+  employeeCompensations?: Prisma.EmployeeCompensationCreateNestedManyWithoutBusinessInput
+  employeeCompensationHistory?: Prisma.EmployeeCompensationHistoryCreateNestedManyWithoutBusinessInput
+  employeeRequests?: Prisma.EmployeeRequestCreateNestedManyWithoutBusinessInput
+  employeeNotifications?: Prisma.EmployeeNotificationCreateNestedManyWithoutBusinessInput
+  billingSubscriptions?: Prisma.BillingSubscriptionCreateNestedManyWithoutBusinessInput
+  billingSubscriptionRequests?: Prisma.BillingSubscriptionRequestCreateNestedManyWithoutBusinessInput
+  billingEntitlements?: Prisma.BillingEntitlementCreateNestedManyWithoutBusinessInput
+  billingEntitlementOverrides?: Prisma.BillingEntitlementOverrideCreateNestedManyWithoutBusinessInput
+  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutBusinessInput
+  billingPayments?: Prisma.BillingPaymentCreateNestedManyWithoutBusinessInput
+  billingPaymentAttempts?: Prisma.BillingPaymentAttemptCreateNestedManyWithoutBusinessInput
+  billingPaymentAllocations?: Prisma.BillingPaymentAllocationCreateNestedManyWithoutBusinessInput
+  billingRefunds?: Prisma.BillingRefundCreateNestedManyWithoutBusinessInput
+  billingProviderCustomers?: Prisma.BillingProviderCustomerCreateNestedManyWithoutBusinessInput
+  billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseCreateNestedManyWithoutBusinessInput
+  billingEvents?: Prisma.BillingEventCreateNestedManyWithoutBusinessInput
+  billingAuditLogs?: Prisma.BillingAuditLogCreateNestedManyWithoutBusinessInput
+  supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
+  platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
+  deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
+}
+
+export type BusinessUncheckedCreateWithoutBillingSyncStateInput = {
+  id: string
+  name: string
+  userId?: string | null
+  address?: string | null
+  isOnboarding?: boolean
+  onboardingCompleted?: boolean
+  status?: $Enums.BusinessStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activatedAt?: Date | string | null
+  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
+  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
+  inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
+  snapshots?: Prisma.SnapshotUncheckedCreateNestedManyWithoutBusinessInput
+  alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutBusinessInput
+  ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutBusinessInput
+  sale?: Prisma.SaleUncheckedCreateNestedManyWithoutBusinessInput
+  expense?: Prisma.ExpenseUncheckedCreateNestedManyWithoutBusinessInput
+  employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutBusinessInput
+  employeeInvitations?: Prisma.EmployeeInvitationUncheckedCreateNestedManyWithoutBusinessInput
+  employeeCompensations?: Prisma.EmployeeCompensationUncheckedCreateNestedManyWithoutBusinessInput
+  employeeCompensationHistory?: Prisma.EmployeeCompensationHistoryUncheckedCreateNestedManyWithoutBusinessInput
+  employeeRequests?: Prisma.EmployeeRequestUncheckedCreateNestedManyWithoutBusinessInput
+  employeeNotifications?: Prisma.EmployeeNotificationUncheckedCreateNestedManyWithoutBusinessInput
+  billingSubscriptions?: Prisma.BillingSubscriptionUncheckedCreateNestedManyWithoutBusinessInput
+  billingSubscriptionRequests?: Prisma.BillingSubscriptionRequestUncheckedCreateNestedManyWithoutBusinessInput
+  billingEntitlements?: Prisma.BillingEntitlementUncheckedCreateNestedManyWithoutBusinessInput
+  billingEntitlementOverrides?: Prisma.BillingEntitlementOverrideUncheckedCreateNestedManyWithoutBusinessInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutBusinessInput
+  billingPayments?: Prisma.BillingPaymentUncheckedCreateNestedManyWithoutBusinessInput
+  billingPaymentAttempts?: Prisma.BillingPaymentAttemptUncheckedCreateNestedManyWithoutBusinessInput
+  billingPaymentAllocations?: Prisma.BillingPaymentAllocationUncheckedCreateNestedManyWithoutBusinessInput
+  billingRefunds?: Prisma.BillingRefundUncheckedCreateNestedManyWithoutBusinessInput
+  billingProviderCustomers?: Prisma.BillingProviderCustomerUncheckedCreateNestedManyWithoutBusinessInput
+  billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedCreateNestedManyWithoutBusinessInput
+  billingEvents?: Prisma.BillingEventUncheckedCreateNestedManyWithoutBusinessInput
+  billingAuditLogs?: Prisma.BillingAuditLogUncheckedCreateNestedManyWithoutBusinessInput
+  supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
+  platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
+  deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
+  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
+}
+
+export type BusinessCreateOrConnectWithoutBillingSyncStateInput = {
+  where: Prisma.BusinessWhereUniqueInput
+  create: Prisma.XOR<Prisma.BusinessCreateWithoutBillingSyncStateInput, Prisma.BusinessUncheckedCreateWithoutBillingSyncStateInput>
+}
+
+export type BusinessUpsertWithoutBillingSyncStateInput = {
+  update: Prisma.XOR<Prisma.BusinessUpdateWithoutBillingSyncStateInput, Prisma.BusinessUncheckedUpdateWithoutBillingSyncStateInput>
+  create: Prisma.XOR<Prisma.BusinessCreateWithoutBillingSyncStateInput, Prisma.BusinessUncheckedCreateWithoutBillingSyncStateInput>
+  where?: Prisma.BusinessWhereInput
+}
+
+export type BusinessUpdateToOneWithWhereWithoutBillingSyncStateInput = {
+  where?: Prisma.BusinessWhereInput
+  data: Prisma.XOR<Prisma.BusinessUpdateWithoutBillingSyncStateInput, Prisma.BusinessUncheckedUpdateWithoutBillingSyncStateInput>
+}
+
+export type BusinessUpdateWithoutBillingSyncStateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isOnboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboardingCompleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumBusinessStatusFieldUpdateOperationsInput | $Enums.BusinessStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
+  branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
+  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
+  users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
+  products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
+  inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
+  snapshots?: Prisma.SnapshotUpdateManyWithoutBusinessNestedInput
+  alerts?: Prisma.AlertUpdateManyWithoutBusinessNestedInput
+  ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutBusinessNestedInput
+  sale?: Prisma.SaleUpdateManyWithoutBusinessNestedInput
+  expense?: Prisma.ExpenseUpdateManyWithoutBusinessNestedInput
+  employees?: Prisma.EmployeeUpdateManyWithoutBusinessNestedInput
+  employeeInvitations?: Prisma.EmployeeInvitationUpdateManyWithoutBusinessNestedInput
+  employeeCompensations?: Prisma.EmployeeCompensationUpdateManyWithoutBusinessNestedInput
+  employeeCompensationHistory?: Prisma.EmployeeCompensationHistoryUpdateManyWithoutBusinessNestedInput
+  employeeRequests?: Prisma.EmployeeRequestUpdateManyWithoutBusinessNestedInput
+  employeeNotifications?: Prisma.EmployeeNotificationUpdateManyWithoutBusinessNestedInput
+  billingSubscriptions?: Prisma.BillingSubscriptionUpdateManyWithoutBusinessNestedInput
+  billingSubscriptionRequests?: Prisma.BillingSubscriptionRequestUpdateManyWithoutBusinessNestedInput
+  billingEntitlements?: Prisma.BillingEntitlementUpdateManyWithoutBusinessNestedInput
+  billingEntitlementOverrides?: Prisma.BillingEntitlementOverrideUpdateManyWithoutBusinessNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutBusinessNestedInput
+  billingPayments?: Prisma.BillingPaymentUpdateManyWithoutBusinessNestedInput
+  billingPaymentAttempts?: Prisma.BillingPaymentAttemptUpdateManyWithoutBusinessNestedInput
+  billingPaymentAllocations?: Prisma.BillingPaymentAllocationUpdateManyWithoutBusinessNestedInput
+  billingRefunds?: Prisma.BillingRefundUpdateManyWithoutBusinessNestedInput
+  billingProviderCustomers?: Prisma.BillingProviderCustomerUpdateManyWithoutBusinessNestedInput
+  billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUpdateManyWithoutBusinessNestedInput
+  billingEvents?: Prisma.BillingEventUpdateManyWithoutBusinessNestedInput
+  billingAuditLogs?: Prisma.BillingAuditLogUpdateManyWithoutBusinessNestedInput
+  supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
+  platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
+  deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+}
+
+export type BusinessUncheckedUpdateWithoutBillingSyncStateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isOnboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboardingCompleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumBusinessStatusFieldUpdateOperationsInput | $Enums.BusinessStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
+  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
+  inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
+  snapshots?: Prisma.SnapshotUncheckedUpdateManyWithoutBusinessNestedInput
+  alerts?: Prisma.AlertUncheckedUpdateManyWithoutBusinessNestedInput
+  ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutBusinessNestedInput
+  sale?: Prisma.SaleUncheckedUpdateManyWithoutBusinessNestedInput
+  expense?: Prisma.ExpenseUncheckedUpdateManyWithoutBusinessNestedInput
+  employees?: Prisma.EmployeeUncheckedUpdateManyWithoutBusinessNestedInput
+  employeeInvitations?: Prisma.EmployeeInvitationUncheckedUpdateManyWithoutBusinessNestedInput
+  employeeCompensations?: Prisma.EmployeeCompensationUncheckedUpdateManyWithoutBusinessNestedInput
+  employeeCompensationHistory?: Prisma.EmployeeCompensationHistoryUncheckedUpdateManyWithoutBusinessNestedInput
+  employeeRequests?: Prisma.EmployeeRequestUncheckedUpdateManyWithoutBusinessNestedInput
+  employeeNotifications?: Prisma.EmployeeNotificationUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSubscriptions?: Prisma.BillingSubscriptionUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSubscriptionRequests?: Prisma.BillingSubscriptionRequestUncheckedUpdateManyWithoutBusinessNestedInput
+  billingEntitlements?: Prisma.BillingEntitlementUncheckedUpdateManyWithoutBusinessNestedInput
+  billingEntitlementOverrides?: Prisma.BillingEntitlementOverrideUncheckedUpdateManyWithoutBusinessNestedInput
+  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingPayments?: Prisma.BillingPaymentUncheckedUpdateManyWithoutBusinessNestedInput
+  billingPaymentAttempts?: Prisma.BillingPaymentAttemptUncheckedUpdateManyWithoutBusinessNestedInput
+  billingPaymentAllocations?: Prisma.BillingPaymentAllocationUncheckedUpdateManyWithoutBusinessNestedInput
+  billingRefunds?: Prisma.BillingRefundUncheckedUpdateManyWithoutBusinessNestedInput
+  billingProviderCustomers?: Prisma.BillingProviderCustomerUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedUpdateManyWithoutBusinessNestedInput
+  billingEvents?: Prisma.BillingEventUncheckedUpdateManyWithoutBusinessNestedInput
+  billingAuditLogs?: Prisma.BillingAuditLogUncheckedUpdateManyWithoutBusinessNestedInput
+  supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
+  platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
+  deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateManyOwnerInput = {
@@ -7509,6 +8211,8 @@ export type BusinessUpdateWithoutOwnerInput = {
   supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutOwnerInput = {
@@ -7553,6 +8257,8 @@ export type BusinessUncheckedUpdateWithoutOwnerInput = {
   supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
   platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
   deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
+  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
+  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateManyWithoutOwnerInput = {
@@ -7605,6 +8311,8 @@ export type BusinessCountOutputType = {
   supportTicket: number
   platformTenantsProjection: number
   deviceSyncCheckpoints: number
+  billindDevice: number
+  billingSyncState: number
 }
 
 export type BusinessCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -7640,6 +8348,8 @@ export type BusinessCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   supportTicket?: boolean | BusinessCountOutputTypeCountSupportTicketArgs
   platformTenantsProjection?: boolean | BusinessCountOutputTypeCountPlatformTenantsProjectionArgs
   deviceSyncCheckpoints?: boolean | BusinessCountOutputTypeCountDeviceSyncCheckpointsArgs
+  billindDevice?: boolean | BusinessCountOutputTypeCountBillindDeviceArgs
+  billingSyncState?: boolean | BusinessCountOutputTypeCountBillingSyncStateArgs
 }
 
 /**
@@ -7876,6 +8586,20 @@ export type BusinessCountOutputTypeCountDeviceSyncCheckpointsArgs<ExtArgs extend
   where?: Prisma.DeviceSyncCheckpointWhereInput
 }
 
+/**
+ * BusinessCountOutputType without action
+ */
+export type BusinessCountOutputTypeCountBillindDeviceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BillingDeviceWhereInput
+}
+
+/**
+ * BusinessCountOutputType without action
+ */
+export type BusinessCountOutputTypeCountBillingSyncStateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BillingSyncStateWhereInput
+}
+
 
 export type BusinessSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -7921,6 +8645,8 @@ export type BusinessSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   supportTicket?: boolean | Prisma.Business$supportTicketArgs<ExtArgs>
   platformTenantsProjection?: boolean | Prisma.Business$platformTenantsProjectionArgs<ExtArgs>
   deviceSyncCheckpoints?: boolean | Prisma.Business$deviceSyncCheckpointsArgs<ExtArgs>
+  billindDevice?: boolean | Prisma.Business$billindDeviceArgs<ExtArgs>
+  billingSyncState?: boolean | Prisma.Business$billingSyncStateArgs<ExtArgs>
   _count?: boolean | Prisma.BusinessCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["business"]>
 
@@ -8000,6 +8726,8 @@ export type BusinessInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   supportTicket?: boolean | Prisma.Business$supportTicketArgs<ExtArgs>
   platformTenantsProjection?: boolean | Prisma.Business$platformTenantsProjectionArgs<ExtArgs>
   deviceSyncCheckpoints?: boolean | Prisma.Business$deviceSyncCheckpointsArgs<ExtArgs>
+  billindDevice?: boolean | Prisma.Business$billindDeviceArgs<ExtArgs>
+  billingSyncState?: boolean | Prisma.Business$billingSyncStateArgs<ExtArgs>
   _count?: boolean | Prisma.BusinessCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BusinessIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -8045,6 +8773,8 @@ export type $BusinessPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     supportTicket: Prisma.$SupportTicketPayload<ExtArgs>[]
     platformTenantsProjection: Prisma.$PlatformTenantProjectionPayload<ExtArgs>[]
     deviceSyncCheckpoints: Prisma.$DeviceSyncCheckpointPayload<ExtArgs>[]
+    billindDevice: Prisma.$BillingDevicePayload<ExtArgs>[]
+    billingSyncState: Prisma.$BillingSyncStatePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -8484,6 +9214,8 @@ export interface Prisma__BusinessClient<T, Null = never, ExtArgs extends runtime
   supportTicket<T extends Prisma.Business$supportTicketArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Business$supportTicketArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupportTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   platformTenantsProjection<T extends Prisma.Business$platformTenantsProjectionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Business$platformTenantsProjectionArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlatformTenantProjectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   deviceSyncCheckpoints<T extends Prisma.Business$deviceSyncCheckpointsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Business$deviceSyncCheckpointsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DeviceSyncCheckpointPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  billindDevice<T extends Prisma.Business$billindDeviceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Business$billindDeviceArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BillingDevicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  billingSyncState<T extends Prisma.Business$billingSyncStateArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Business$billingSyncStateArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BillingSyncStatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -9708,6 +10440,54 @@ export type Business$deviceSyncCheckpointsArgs<ExtArgs extends runtime.Types.Ext
   take?: number
   skip?: number
   distinct?: Prisma.DeviceSyncCheckpointScalarFieldEnum | Prisma.DeviceSyncCheckpointScalarFieldEnum[]
+}
+
+/**
+ * Business.billindDevice
+ */
+export type Business$billindDeviceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BillingDevice
+   */
+  select?: Prisma.BillingDeviceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BillingDevice
+   */
+  omit?: Prisma.BillingDeviceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BillingDeviceInclude<ExtArgs> | null
+  where?: Prisma.BillingDeviceWhereInput
+  orderBy?: Prisma.BillingDeviceOrderByWithRelationInput | Prisma.BillingDeviceOrderByWithRelationInput[]
+  cursor?: Prisma.BillingDeviceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BillingDeviceScalarFieldEnum | Prisma.BillingDeviceScalarFieldEnum[]
+}
+
+/**
+ * Business.billingSyncState
+ */
+export type Business$billingSyncStateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BillingSyncState
+   */
+  select?: Prisma.BillingSyncStateSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BillingSyncState
+   */
+  omit?: Prisma.BillingSyncStateOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BillingSyncStateInclude<ExtArgs> | null
+  where?: Prisma.BillingSyncStateWhereInput
+  orderBy?: Prisma.BillingSyncStateOrderByWithRelationInput | Prisma.BillingSyncStateOrderByWithRelationInput[]
+  cursor?: Prisma.BillingSyncStateWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BillingSyncStateScalarFieldEnum | Prisma.BillingSyncStateScalarFieldEnum[]
 }
 
 /**
