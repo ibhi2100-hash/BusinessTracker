@@ -7,17 +7,69 @@ import {
   CheckCircle2,
   XCircle,
   Clock,
+  AlertCircle,
+  LoaderCircle,
 } from "lucide-react";
 
 import { GlassCard } from "../../../components/ui/GlassCard";
 import { GlassButton } from "../../../components/ui/GlassButton";
 
-import { billingFinancialApi } from "../../../services/business/billing/billing-financial.api";
+import { useApplication } from "../../../Biztru/services/ApplicationService/ApplicationContext";
 
-import type { BusinessPayment } from "../../../types/billing/billing-financial.types";
+import type {
+  BillingPaymentRecord,
+} from "../../../Biztru/services/ApplicationService/API/billing/billingplanApi";
+
+function formatMoney(amountMinor: string, currency: string) {
+  return new Intl.NumberFormat("en-NG", {
+    style: "currency",
+    currency,
+  }).format(Number(amountMinor) / 100);
+}
+
+function formatDate(timestamp: number | null) {
+  if (timestamp === null) return "—";
+
+  return new Date(timestamp).toLocaleString("en-NG", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
+function PaymentStatus({ status }: { status: string }) {
+  const normalized = status.toUpperCase();
+
+  if (normalized === "SUCCEEDED" || normalized === "SUCCESSFUL" ||
+      normalized === "CONFIRMED") {
+    return (
+      <div className="flex items-center gap-2 text-emerald-400">
+        <CheckCircle2 size={18} />
+        {status}
+      </div>
+    );
+  }
+
+  if (normalized === "FAILED" || normalized === "REVERSED") {
+    return (
+      <div className="flex items-center gap-2 text-red-400">
+        <XCircle size={18} />
+        {status}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-2 text-amber-400">
+      <Clock size={18} />
+      {status}
+    </div>
+  );
+}
 
 export default function BusinessPaymentsPage() {
-  const [payments, setPayments] = useState<BusinessPayment[]>([]);
+  const app = useApplication();
+
+  const [payments, setPayments] = useState<BillingPaymentRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -25,48 +77,44 @@ export default function BusinessPaymentsPage() {
     try {
       setLoading(true);
       setError("");
-      setPayments(await billingFinancialApi.payments());
+
+      setPayments(await app.billing.getPayments({}));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to load payments");
+      setError(
+        err instanceof Error ? err.message : "Unable to load payments"
+      );
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [app]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  const statusIcon = (status: string) => {
-    if (status === "SUCCESSFUL") {
-      return <CheckCircle2 className="text-emerald-400" size={18} />;
-    }
-
-    if (status === "FAILED") {
-      return <XCircle className="text-red-400" size={18} />;
-    }
-
-    return <Clock className="text-amber-400" size={18} />;
-  };
-
   return (
     <div className="space-y-6 pb-10">
-      <div className="flex justify-between items-center gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold">Payment History</h1>
-          <p className="text-sm text-gray-400 mt-2">
+          <p className="mt-2 text-sm text-gray-400">
             View transactions recorded against your business account.
           </p>
         </div>
 
-        <GlassButton variant="secondary" onClick={load} disabled={loading}>
+        <GlassButton
+          variant="secondary"
+          onClick={() => void load()}
+          disabled={loading}
+        >
           <RefreshCw size={16} className="mr-2" />
           Refresh
         </GlassButton>
       </div>
 
       {error && (
-        <div className="rounded-xl bg-red-500/10 text-red-400 p-4 text-sm">
+        <div className="flex gap-3 rounded-xl bg-red-500/10 p-4 text-sm text-red-400">
+          <AlertCircle size={18} className="shrink-0" />
           {error}
         </div>
       )}
@@ -77,12 +125,13 @@ export default function BusinessPaymentsPage() {
           <h2 className="font-semibold">Transactions</h2>
         </div>
 
-        <div className="overflow-x-auto mt-5">
-          <table className="w-full min-w-[650px] text-sm text-left">
-            <thead className="text-gray-500 text-xs border-b border-white/10">
+        <div className="mt-5 overflow-x-auto">
+          <table className="w-full min-w-[700px] text-left text-sm">
+            <thead className="border-b border-white/10 text-xs text-gray-500">
               <tr>
-                <th className="py-4">Reference</th>
+                <th className="py-4">Provider reference</th>
                 <th>Provider</th>
+                <th>Method</th>
                 <th>Amount</th>
                 <th>Status</th>
                 <th>Date</th>
@@ -92,13 +141,13 @@ export default function BusinessPaymentsPage() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={5} className="text-center py-12 text-gray-400">
-                    Loading payments...
+                  <td colSpan={6} className="py-12 text-center">
+                    <LoaderCircle className="mx-auto animate-spin text-teal-400" />
                   </td>
                 </tr>
               ) : payments.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="text-center py-12 text-gray-500">
+                  <td colSpan={6} className="py-12 text-center text-gray-500">
                     No payment records available.
                   </td>
                 </tr>
@@ -106,27 +155,26 @@ export default function BusinessPaymentsPage() {
                 payments.map((payment) => (
                   <tr key={payment.id} className="border-b border-white/5">
                     <td className="py-5 font-mono text-xs">
-                      {payment.reference}
+                      {payment.providerReference ?? payment.id}
                     </td>
 
-                    <td>{payment.provider}</td>
+                    <td>{payment.provider ?? "—"}</td>
+                    <td>{payment.method ?? "—"}</td>
 
                     <td className="font-semibold">
-                      {new Intl.NumberFormat("en-NG", {
-                        style: "currency",
-                        currency: payment.currency,
-                      }).format(Number(payment.amountMinor) / 100)}
+                      {formatMoney(payment.amountMinor, payment.currency)}
                     </td>
 
                     <td>
-                      <div className="flex items-center gap-2">
-                        {statusIcon(payment.status)}
-                        {payment.status}
-                      </div>
+                      <PaymentStatus status={payment.status} />
                     </td>
 
                     <td>
-                      {new Date(payment.createdAt).toLocaleDateString()}
+                      {formatDate(
+                        payment.confirmedAt ??
+                        payment.initiatedAt ??
+                        payment.createdAt
+                      )}
                     </td>
                   </tr>
                 ))

@@ -8,9 +8,14 @@ import {
   BillingDeviceService,
 } from "../service/billing-device.service.js";
 
+/* -------------------------------------------------------------------------- */
+/* AUTH CONTEXT                                                               */
+/* -------------------------------------------------------------------------- */
+
 type AuthContext = {
   userId: string;
   businessId: string;
+  branchId: string | null;
 };
 
 export class BillingDeviceController {
@@ -18,14 +23,22 @@ export class BillingDeviceController {
     private readonly billingDeviceService: BillingDeviceService
   ) {}
 
-  private getAuth(res: Response): AuthContext {
-    const auth = res.locals.auth as AuthContext | undefined;
+  /* ---------------------------------------------------------------------- */
+  /* AUTHENTICATION                                                          */
+  /* ---------------------------------------------------------------------- */
 
-    if (!auth?.userId || !auth?.businessId) {
+  private getAuth(req: Request): AuthContext {
+    const user = req.user;
+
+    if (!user?.id || !user?.businessId) {
       throw new Error("Business authentication required.");
     }
 
-    return auth;
+    return {
+      userId: user.id,
+      businessId: user.businessId,
+      branchId: user.branchId ?? null,
+    };
   }
 
   /* ---------------------------------------------------------------------- */
@@ -40,14 +53,13 @@ export class BillingDeviceController {
     res: Response
   ): Promise<Response> {
     try {
-      const auth = this.getAuth(res);
+      const auth = this.getAuth(req);
 
       const {
         deviceId,
         fingerprint,
         name,
-        branchId,
-      } = req.body;
+      } = req.body ?? {};
 
       if (
         typeof fingerprint !== "string" ||
@@ -56,6 +68,7 @@ export class BillingDeviceController {
         !name.trim()
       ) {
         return res.status(400).json({
+          success: false,
           message: "Device fingerprint and name are required.",
         });
       }
@@ -68,17 +81,8 @@ export class BillingDeviceController {
         )
       ) {
         return res.status(400).json({
+          success: false,
           message: "Invalid device ID.",
-        });
-      }
-
-      if (
-        branchId !== undefined &&
-        branchId !== null &&
-        typeof branchId !== "string"
-      ) {
-        return res.status(400).json({
-          message: "Invalid branch ID.",
         });
       }
 
@@ -87,12 +91,13 @@ export class BillingDeviceController {
           businessId: auth.businessId,
           userId: auth.userId,
           deviceId,
-          fingerprint,
-          name,
-          branchId: branchId ?? null,
+          fingerprint: fingerprint.trim(),
+          name: name.trim(),
+          branchId: auth.branchId,
         });
 
       return res.status(201).json({
+        success: true,
         message: "Device registered successfully.",
         device,
       });
@@ -113,7 +118,7 @@ export class BillingDeviceController {
     res: Response
   ): Promise<Response> {
     try {
-      const auth = this.getAuth(res);
+      const auth = this.getAuth(req);
 
       const devices =
         await this.billingDeviceService.getBusinessDevices(
@@ -121,6 +126,7 @@ export class BillingDeviceController {
         );
 
       return res.status(200).json({
+        success: true,
         devices,
       });
     } catch (error) {
@@ -140,7 +146,7 @@ export class BillingDeviceController {
     res: Response
   ): Promise<Response> {
     try {
-      const auth = this.getAuth(res);
+      const auth = this.getAuth(req);
       const deviceId = req.params.deviceId;
 
       if (
@@ -148,6 +154,7 @@ export class BillingDeviceController {
         !deviceId.trim()
       ) {
         return res.status(400).json({
+          success: false,
           message: "Invalid device ID.",
         });
       }
@@ -159,6 +166,7 @@ export class BillingDeviceController {
         );
 
       return res.status(200).json({
+        success: true,
         device,
       });
     } catch (error) {
@@ -172,15 +180,13 @@ export class BillingDeviceController {
 
   /**
    * POST /business/billing/devices/:deviceId/lease
-   *
-   * Issues a lease for an eligible device.
    */
   async issueLease(
     req: Request,
     res: Response
   ): Promise<Response> {
     try {
-      const auth = this.getAuth(res);
+      const auth = this.getAuth(req);
       const deviceId = req.params.deviceId;
 
       if (
@@ -188,6 +194,7 @@ export class BillingDeviceController {
         !deviceId.trim()
       ) {
         return res.status(400).json({
+          success: false,
           message: "Invalid device ID.",
         });
       }
@@ -199,6 +206,7 @@ export class BillingDeviceController {
         );
 
       return res.status(201).json({
+        success: true,
         message: "Device lease issued successfully.",
         ...result,
       });
@@ -219,7 +227,7 @@ export class BillingDeviceController {
     res: Response
   ): Promise<Response> {
     try {
-      const auth = this.getAuth(res);
+      const auth = this.getAuth(req);
       const deviceId = req.params.deviceId;
 
       if (
@@ -227,6 +235,7 @@ export class BillingDeviceController {
         !deviceId.trim()
       ) {
         return res.status(400).json({
+          success: false,
           message: "Invalid device ID.",
         });
       }
@@ -238,6 +247,7 @@ export class BillingDeviceController {
         );
 
       return res.status(200).json({
+        success: true,
         message: "Device lease renewed successfully.",
         ...result,
       });
@@ -258,10 +268,9 @@ export class BillingDeviceController {
     res: Response
   ): Promise<Response> {
     try {
-      const auth = this.getAuth(res);
+      const auth = this.getAuth(req);
       const deviceId = req.params.deviceId;
-
-      const { reason } = req.body;
+      const { reason } = req.body ?? {};
 
       if (
         typeof deviceId !== "string" ||
@@ -270,6 +279,7 @@ export class BillingDeviceController {
         !reason.trim()
       ) {
         return res.status(400).json({
+          success: false,
           message: "Device ID and revocation reason are required.",
         });
       }
@@ -278,10 +288,11 @@ export class BillingDeviceController {
         await this.billingDeviceService.revokeDevice(
           auth.businessId,
           deviceId,
-          reason
+          reason.trim()
         );
 
       return res.status(200).json({
+        success: true,
         message: "Device revoked successfully.",
         ...result,
       });
@@ -302,10 +313,9 @@ export class BillingDeviceController {
     res: Response
   ): Promise<Response> {
     try {
-      const auth = this.getAuth(res);
+      const auth = this.getAuth(req);
       const deviceId = req.params.deviceId;
-
-      const { reason } = req.body;
+      const { reason } = req.body ?? {};
 
       if (
         typeof deviceId !== "string" ||
@@ -314,6 +324,7 @@ export class BillingDeviceController {
         !reason.trim()
       ) {
         return res.status(400).json({
+          success: false,
           message: "Device ID and blocking reason are required.",
         });
       }
@@ -322,10 +333,11 @@ export class BillingDeviceController {
         await this.billingDeviceService.blockDevice(
           auth.businessId,
           deviceId,
-          reason
+          reason.trim()
         );
 
       return res.status(200).json({
+        success: true,
         message: "Device blocked successfully.",
         ...result,
       });
@@ -333,6 +345,10 @@ export class BillingDeviceController {
       return this.handleError(res, error);
     }
   }
+
+  /* ---------------------------------------------------------------------- */
+  /* ERROR HANDLING                                                          */
+  /* ---------------------------------------------------------------------- */
 
   private handleError(
     res: Response,
@@ -343,14 +359,45 @@ export class BillingDeviceController {
         ? error.message
         : "Device operation failed.";
 
-    const status =
-      message.includes("not found") ? 404 :
-      message.includes("not active") ||
-      message.includes("revoked") ||
-      message.includes("blocked") ? 403 :
-      message.includes("authentication") ? 401 :
-      400;
+    const normalizedMessage = message.toLowerCase();
 
-    return res.status(status).json({ message });
+    let status = 500;
+
+    if (
+      normalizedMessage.includes("authentication required") ||
+      normalizedMessage.includes("unauthorized")
+    ) {
+      status = 401;
+    } else if (
+      normalizedMessage.includes("not found")
+    ) {
+      status = 404;
+    } else if (
+      normalizedMessage.includes("not active") ||
+      normalizedMessage.includes("revoked") ||
+      normalizedMessage.includes("blocked") ||
+      normalizedMessage.includes("forbidden")
+    ) {
+      status = 403;
+    } else if (
+      normalizedMessage.includes("required") ||
+      normalizedMessage.includes("invalid") ||
+      normalizedMessage.includes("already exists") ||
+      normalizedMessage.includes("must ")
+    ) {
+      status = 400;
+    }
+
+    if (status === 500) {
+      console.error("[BILLING DEVICE CONTROLLER ERROR]", error);
+    }
+
+    return res.status(status).json({
+      success: false,
+      message:
+        status === 500
+          ? "An internal error occurred during the device operation."
+          : message,
+    });
   }
 }

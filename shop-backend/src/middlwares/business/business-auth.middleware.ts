@@ -30,19 +30,48 @@ export const authenticateBusiness: RequestHandler = async (
     // 1. Verify bearer token
     // --------------------------------------------------
 
-    const authorization = req.headers.authorization;
+    
+   const requestId = req.headers["x-client-request-id"];
+const authorization = req.headers.authorization;
 
-    if (!authorization) {
-      return res.status(401).json({
-        success: false,
-        message: "Business authentication required",
-      });
-    }
+console.log("[BUSINESS AUTH HEADER DEBUG]", {
+  requestId,
+  method: req.method,
+  originalUrl: req.originalUrl,
+  headerPresent: Boolean(authorization),
+  headerLength: authorization?.length ?? 0,
+  scheme: authorization?.trim().split(/\s+/)[0] ?? null,
+  partsCount: authorization?.trim().split(/\s+/).length ?? 0,
+});
 
-    const parts = authorization.trim().split(/\s+/);
+if (!authorization) {
+  return res.status(401).json({
+    success: false,
+    message: "Business authentication required",
+    source: "authenticateBusiness",
+    diagnostic: "MISSING_AUTHORIZATION_HEADER",
+    requestId: requestId ?? null,
+  });
+}
+
+const match = authorization.trim().match(/^Bearer\s+(\S+)$/i);
+
+if (!match) {
+  return res.status(401).json({
+    success: false,
+    message: "Invalid authorization header",
+    source: "authenticateBusiness",
+    diagnostic: "INVALID_AUTHORIZATION_FORMAT",
+    requestId: requestId ?? null,
+  });
+}
+
+const accessToken = match[1];
+
+    const parts = authorization?.trim().split(/\s+/);
 
     if (
-      parts.length !== 2 ||
+      parts?.length !== 2 ||
       parts[0] !== "Bearer" ||
       !parts[1]
     ) {
@@ -58,6 +87,7 @@ export const authenticateBusiness: RequestHandler = async (
 
     try {
       decoded = tokenService.verifyAccessToken(parts[1]);
+    
     } catch {
       return res.status(401).json({
         success: false,
@@ -221,6 +251,12 @@ export const authenticateBusiness: RequestHandler = async (
       branchId: branch.id,
       role: user.role as "ADMIN" | "STAFF",
     };
+
+    console.log("[BUSINESS AUTH] AUTHENTICATION SUCCESS", {
+      userId: user.id,
+      businessId: business.id,
+      branchId: branch.id,
+    });
 
     return next();
 

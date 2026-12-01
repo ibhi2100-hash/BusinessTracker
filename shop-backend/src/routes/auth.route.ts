@@ -39,6 +39,12 @@ router.post(
   authController.logout.bind(authController)
 );
 
+router.post(
+  "/business-context/activate",
+  authMiddleware,
+  authController.activateBusinessContext.bind(authController)
+);
+
 
 router.get("/me", authMiddleware, authController.me.bind(authController));
 

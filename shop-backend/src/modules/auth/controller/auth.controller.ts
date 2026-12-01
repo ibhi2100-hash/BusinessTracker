@@ -234,6 +234,38 @@ export class AuthController {
     }
   }
 
+  async activateBusinessContext(
+    req: Request,
+    res: Response
+  ): Promise<Response> {
+    try {
+      const userId = req.user?.id;
+
+      if (!userId) {
+        return res.status(401).json({
+          success: false,
+          message: "Authentication required.",
+        });
+      }
+
+      const result =
+        await this.authService.activateBusinessContext(userId);
+
+      return res.status(200).json({
+        success: true,
+        ...result,
+      });
+
+    } catch (error) {
+      return res.status(409).json({
+        success: false,
+        message:
+          error instanceof Error
+            ? error.message
+            : "Unable to activate business context.",
+      });
+    }
+  }
   private safeUser(user: any) {
     if (!user) return null;
 

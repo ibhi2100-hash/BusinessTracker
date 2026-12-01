@@ -57,6 +57,7 @@ import type {
 } from "../../context/AplicationSessionContext";
 import { BillingSyncLifecycle } from "../../../components/providers/BillingSyncLifecycle";
 import { FetchBillingBackendClient } from "./API/billing/BillingBackendClient";
+import { authSession } from "../refreshService";
 
 
 interface Props {
@@ -496,6 +497,13 @@ export function ApplicationProvider({
                  *       ↓
                  * ApplicationSessionState
                  */
+                const accessToken = await authSession.initialize();
+
+                if (!accessToken) {
+                    console.warn(
+                        "[ApplicationProvider] No authenticated session available."
+                    );
+                }
 
                 const restoredSession =
                     await app.session.restore();

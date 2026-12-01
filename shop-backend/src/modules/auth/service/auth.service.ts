@@ -164,34 +164,33 @@ async registerBusinessOwner(dto: RegisterDto) {
   };
 }
 
-async refreshSession(
-  refreshToken: string
-) {
+async refreshSession(refreshToken: string) {
+  // Validate and rotate the refresh token.
+  const session = await this.sessionService.refresh(
+    refreshToken
+  );
 
-  const session =
-    await this.sessionService.refresh(
-      refreshToken
-    );
+  // Reload authoritative database state.
+  const context = await this.getCurrentUser(
+    session.user.id
+  );
 
-  const context =
-    await this.getCurrentUser(
-      session.user.id
-    );
+  // Issue a token using the latest business context.
+  const access = await this.issueAccessToken(
+    session.user.id
+  );
 
   return {
-    ...session,
+    user: context.user,
+    business: context.business,
+    activeBranch: context.activeBranch,
+    branches: context.branches,
 
-    user:
-      context.user,
+    accessToken: access.token,
+    accessExpiresIn: access.expiresIn,
 
-    business:
-      context.business,
-
-    activeBranch:
-      context.activeBranch,
-
-    branches:
-      context.branches,
+    refreshToken: session.refreshToken,
+    refreshExpiresIn: session.refreshExpiresIn,
   };
 }
 async logout(
@@ -201,4 +200,66 @@ async logout(
     refreshToken
   );
 }
+
+  async activateBusinessContext(userId: string) {
+    const context = await this.getCurrentUser(userId);
+
+    const { user, business, activeBranch } = context;
+
+    if (!user.businessId || !business) {
+      throw new Error(
+        "Business registration is still processing."
+      );
+    }
+
+    if (!activeBranch) {
+      throw new Error(
+        "Initial business branch is not yet available."
+      );
+    }
+
+    if (activeBranch.businessId !== user.businessId) {
+      throw new Error(
+        "Invalid business branch context."
+      );
+    }
+
+    const access = this.tokenService.generateBusinessAccessToken({
+      userId: user.id,
+      email: user.email,
+      role: user.role,
+      businessId: user.businessId,
+      branchId: activeBranch.id,
+    });
+
+    return {
+      accessToken: access.token,
+      accessExpiresIn: access.expiresIn,
+      user,
+      business,
+      activeBranch,
+    };
+  }
+
+  private async issueAccessToken(userId: string) {
+    const context = await this.getCurrentUser(userId);
+
+    const { user, business, activeBranch } = context;
+
+    if (!user.businessId || !business || !activeBranch) {
+      return this.tokenService.generateAccessToken({
+        userId: user.id,
+        email: user.email,
+        role: user.role,
+      });
+    }
+
+    return this.tokenService.generateAccessToken({
+      userId: user.id,
+      email: user.email,
+      role: user.role,
+      businessId: user.businessId,
+      branchId: activeBranch.id,
+    });
+  }
 }

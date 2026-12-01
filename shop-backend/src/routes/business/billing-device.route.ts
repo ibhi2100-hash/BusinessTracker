@@ -11,43 +11,43 @@ export function createBillingDeviceRoute(
 
 
     router.post(
-        "/register",
+        "/devices/register",
         authenticateBusiness,
         controller.register.bind(controller)
     );
 
     router.get(
-        "/",
+        "/devices/",
         authenticateBusiness,
         controller.list.bind(controller)
     );
 
     router.get(
-        "/:deviceId",
+        "/devices/:deviceId",
         authenticateBusiness,
         controller.get.bind(controller)
     );
 
     router.post(
-        "/:deviceId/lease",
+        "/devices/:deviceId/lease",
         authenticateBusiness,
         controller.issueLease.bind(controller)
     );
 
     router.post(
-        "/:deviceId/lease/renew",
+        "/devices/:deviceId/lease/renew",
         authenticateBusiness,
         controller.renewLease.bind(controller)
     );
 
     router.post(
-        "/:deviceId/revoke",
+        "/devices/:deviceId/revoke",
         authenticateBusiness,
         controller.revoke.bind(controller)
     );
 
     router.post(
-        "/:deviceId/block",
+        "/devices/:deviceId/block",
         authenticateBusiness,
         controller.block.bind(controller)
     );

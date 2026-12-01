@@ -15,14 +15,40 @@ import {
   prisma,
 } from "../../../infrastructure/postgresql/prismaClient.js";
 
+/* =========================================================
+   CONFIGURATION
+========================================================= */
+
 const LEASE_DURATION_DAYS = 7;
 
-type RegisterDeviceInput = {
+const LEASE_DURATION_MS =
+  LEASE_DURATION_DAYS * 24 * 60 * 60 * 1000;
+
+/* =========================================================
+   INPUT TYPES
+========================================================= */
+
+export type RegisterDeviceInput = {
   businessId: string;
   userId: string;
+
+  /**
+   * Optional client-generated or previously persisted ID.
+   * If omitted, the backend generates a UUID.
+   */
   deviceId?: string;
-  fingerprint: string;
+
+  /**
+   * Optional installation fingerprint.
+   * It is supplementary metadata, not the primary identity.
+   */
+  fingerprint?: string | null;
+
+  /**
+   * Human-readable device name.
+   */
   name: string;
+
   branchId?: string | null;
 };
 
@@ -30,12 +56,17 @@ type LeasePayload = {
   leaseId: string;
   businessId: string;
   subscriptionId: string;
+  branchId: string | null;
   deviceId: string;
   issuedAt: number;
   expiresAt: number;
   gracePeriodEnd: number | null;
   entitlements: Record<string, unknown>;
 };
+
+/* =========================================================
+   SERVICE
+========================================================= */
 
 export class BillingDeviceService {
   private readonly signingSecret: string;
@@ -52,9 +83,59 @@ export class BillingDeviceService {
     this.signingSecret = secret;
   }
 
-  /* ---------------------------------------------------------------------- */
-  /* SIGNING                                                                 */
-  /* ---------------------------------------------------------------------- */
+  /* =====================================================
+     VALIDATION HELPERS
+  ===================================================== */
+
+  private validateRequiredString(
+    value: string | null | undefined,
+    fieldName: string
+  ): string {
+    const normalized = value?.trim();
+
+    if (!normalized) {
+      throw new Error(`${fieldName} is required.`);
+    }
+
+    return normalized;
+  }
+
+  private validateDeviceName(name: string): string {
+    const normalized = this.validateRequiredString(
+      name,
+      "Device name"
+    );
+
+    if (normalized.length > 120) {
+      throw new Error(
+        "Device name cannot exceed 120 characters."
+      );
+    }
+
+    return normalized;
+  }
+
+  private validateFingerprint(
+    fingerprint?: string | null
+  ): string | null {
+    const normalized = fingerprint?.trim();
+
+    if (!normalized) {
+      return null;
+    }
+
+    if (normalized.length > 512) {
+      throw new Error(
+        "Device fingerprint cannot exceed 512 characters."
+      );
+    }
+
+    return normalized;
+  }
+
+  /* =====================================================
+     SIGNING
+  ===================================================== */
 
   private sign(payload: LeasePayload): string {
     const encoded = Buffer.from(
@@ -72,14 +153,16 @@ export class BillingDeviceService {
   }
 
   /**
-   * Verify a lease token on the backend.
+   * Verifies a signed lease token.
    *
-   * Local applications should also verify the signature
-   * using an appropriate verification key.
-   *
-   * Prefer asymmetric signing for distributed clients.
+   * This method is intended for backend verification.
+   * Do not distribute BILLING_LEASE_SECRET to frontend clients.
    */
   verifyToken(token: string): LeasePayload {
+    if (!token || typeof token !== "string") {
+      throw new Error("Lease token is required.");
+    }
+
     const parts = token.split(".");
 
     if (parts.length !== 2) {
@@ -87,6 +170,10 @@ export class BillingDeviceService {
     }
 
     const [encoded, suppliedSignature] = parts;
+
+    if (!encoded || !suppliedSignature) {
+      throw new Error("Invalid lease token.");
+    }
 
     const expectedSignature = createHmac(
       "sha256",
@@ -112,9 +199,29 @@ export class BillingDeviceService {
       throw new Error("Invalid lease signature.");
     }
 
-    const payload = JSON.parse(
-      Buffer.from(encoded, "base64url").toString("utf8")
-    ) as LeasePayload;
+    let payload: LeasePayload;
+
+    try {
+      payload = JSON.parse(
+        Buffer.from(encoded, "base64url").toString("utf8")
+      ) as LeasePayload;
+    } catch {
+      throw new Error("Invalid lease payload.");
+    }
+
+    if (
+      !payload ||
+      typeof payload.leaseId !== "string" ||
+      typeof payload.businessId !== "string" ||
+      typeof payload.subscriptionId !== "string" ||
+      typeof payload.deviceId !== "string" ||
+      typeof payload.issuedAt !== "number" ||
+      typeof payload.expiresAt !== "number" ||
+      typeof payload.entitlements !== "object" ||
+      payload.entitlements === null
+    ) {
+      throw new Error("Invalid lease payload.");
+    }
 
     if (payload.expiresAt <= Date.now()) {
       throw new Error("Device lease has expired.");
@@ -123,39 +230,65 @@ export class BillingDeviceService {
     return payload;
   }
 
-  /* ---------------------------------------------------------------------- */
-  /* REGISTER DEVICE                                                         */
-  /* ---------------------------------------------------------------------- */
+  /* =====================================================
+     REGISTER DEVICE
+  ===================================================== */
 
+  /**
+   * Registers a device for a business.
+   *
+   * Identity priority:
+   *
+   * 1. Existing deviceId within the business.
+   * 2. Existing fingerprint within the business, if supplied.
+   * 3. Create a new device.
+   *
+   * Fingerprints are optional.
+   *
+   * The returned device.id is always the canonical backend ID.
+   */
   async registerDevice(input: RegisterDeviceInput) {
-    const {
-      businessId,
-      userId,
-      fingerprint,
-      name,
-      branchId,
-    } = input;
+    const businessId = this.validateRequiredString(
+      input.businessId,
+      "Business ID"
+    );
 
-    if (!businessId || !userId) {
-      throw new Error("Business identity is required.");
-    }
+    const userId = this.validateRequiredString(
+      input.userId,
+      "User ID"
+    );
 
-    if (!fingerprint?.trim()) {
-      throw new Error("Device fingerprint is required.");
-    }
+    const name = this.validateDeviceName(input.name);
 
-    if (!name?.trim()) {
-      throw new Error("Device name is required.");
-    }
+    const fingerprint = this.validateFingerprint(
+      input.fingerprint
+    );
+
+    const requestedDeviceId = input.deviceId?.trim() || null;
+
+    const branchId = input.branchId?.trim() || null;
 
     return prisma.$transaction(async (tx) => {
+      /* -------------------------------------------------
+         STEP 1: VERIFY BUSINESS
+      ------------------------------------------------- */
+
       const business = await tx.business.findUnique({
-        where: { id: businessId },
+        where: {
+          id: businessId,
+        },
+        select: {
+          id: true,
+        },
       });
 
       if (!business) {
         throw new Error("Business not found.");
       }
+
+      /* -------------------------------------------------
+         STEP 2: VERIFY BRANCH
+      ------------------------------------------------- */
 
       if (branchId) {
         const branch = await tx.branch.findFirst({
@@ -163,6 +296,9 @@ export class BillingDeviceService {
             id: branchId,
             businessId,
             isActive: true,
+          },
+          select: {
+            id: true,
           },
         });
 
@@ -173,37 +309,125 @@ export class BillingDeviceService {
         }
       }
 
-      const existing = await tx.billingDevice.findUnique({
-        where: {
-          businessId_fingerprint: {
+      /* -------------------------------------------------
+         STEP 3: FIND BY DEVICE ID
+      ------------------------------------------------- */
+
+      let existing = requestedDeviceId
+        ? await tx.billingDevice.findFirst({
+            where: {
+              id: requestedDeviceId,
+              businessId,
+            },
+          })
+        : null;
+
+      /* -------------------------------------------------
+         STEP 4: FIND BY OPTIONAL FINGERPRINT
+      ------------------------------------------------- */
+
+      if (!existing && fingerprint) {
+        existing = await tx.billingDevice.findFirst({
+          where: {
             businessId,
-            fingerprint: fingerprint.trim(),
+            fingerprint,
           },
-        },
-      });
+        });
+      }
+
+      /* -------------------------------------------------
+         STEP 5: HANDLE EXISTING DEVICE
+      ------------------------------------------------- */
 
       if (existing) {
         if (
-          existing.status === BillingDeviceStatus.REVOKED ||
-          existing.status === BillingDeviceStatus.BLOCKED
+          existing.status === BillingDeviceStatus.REVOKED
         ) {
           throw new Error(
-            "This device has been revoked or blocked."
+            "This device has been revoked and cannot be registered again."
           );
         }
 
-        return existing;
+        if (
+          existing.status === BillingDeviceStatus.BLOCKED
+        ) {
+          throw new Error(
+            "This device has been blocked and cannot be registered again."
+          );
+        }
+
+        /*
+         * If the device ID matched, reject a supplied
+         * fingerprint that conflicts with the stored one.
+         *
+         * This prevents a client from silently changing
+         * the fingerprint associated with an existing ID.
+         */
+        if (
+          requestedDeviceId &&
+          existing.id === requestedDeviceId &&
+          fingerprint &&
+          existing.fingerprint &&
+          existing.fingerprint !== fingerprint
+        ) {
+          throw new Error(
+            "Device identity conflict: the supplied fingerprint does not match this device."
+          );
+        }
+
+        /*
+         * Do not silently move a device between branches.
+         *
+         * An explicit branch reassignment workflow should
+         * be implemented separately if required.
+         */
+        if (
+          existing.branchId &&
+          branchId &&
+          existing.branchId !== branchId
+        ) {
+          throw new Error(
+            "This device is already assigned to another branch."
+          );
+        }
+
+        const now = new Date();
+
+        /*
+         * Update last-seen information.
+         *
+         * Assign a branch only if the device previously
+         * had no branch and the request supplies one.
+         *
+         * Do not replace an existing fingerprint with null.
+         */
+        const updated = await tx.billingDevice.update({
+          where: {
+            id: existing.id,
+          },
+          data: {
+            name,
+            branchId: existing.branchId ?? branchId,
+            lastSeenAt: now,
+          },
+        });
+
+        return updated;
       }
 
-      const deviceId = input.deviceId ?? randomUUID();
+      /* -------------------------------------------------
+         STEP 6: CREATE NEW DEVICE
+      ------------------------------------------------- */
+
+      const deviceId = requestedDeviceId ?? randomUUID();
 
       const device = await tx.billingDevice.create({
         data: {
           id: deviceId,
           businessId,
-          branchId: branchId ?? null,
-          name: name.trim(),
-          fingerprint: fingerprint.trim(),
+          branchId,
+          name,
+          fingerprint,
           registeredBy: userId,
           status: BillingDeviceStatus.ACTIVE,
           lastSeenAt: new Date(),
@@ -214,17 +438,21 @@ export class BillingDeviceService {
     });
   }
 
-  /* ---------------------------------------------------------------------- */
-  /* LIST DEVICES                                                            */
-  /* ---------------------------------------------------------------------- */
+  /* =====================================================
+     LIST BUSINESS DEVICES
+  ===================================================== */
 
   async getBusinessDevices(businessId: string) {
-    if (!businessId) {
-      throw new Error("Business ID is required.");
-    }
+    const normalizedBusinessId =
+      this.validateRequiredString(
+        businessId,
+        "Business ID"
+      );
 
     return prisma.billingDevice.findMany({
-      where: { businessId },
+      where: {
+        businessId: normalizedBusinessId,
+      },
 
       orderBy: {
         createdAt: "desc",
@@ -255,18 +483,30 @@ export class BillingDeviceService {
     });
   }
 
-  /* ---------------------------------------------------------------------- */
-  /* GET DEVICE                                                              */
-  /* ---------------------------------------------------------------------- */
+  /* =====================================================
+     GET SINGLE DEVICE
+  ===================================================== */
 
   async getDevice(
     businessId: string,
     deviceId: string
   ) {
+    const normalizedBusinessId =
+      this.validateRequiredString(
+        businessId,
+        "Business ID"
+      );
+
+    const normalizedDeviceId =
+      this.validateRequiredString(
+        deviceId,
+        "Device ID"
+      );
+
     const device = await prisma.billingDevice.findFirst({
       where: {
-        id: deviceId,
-        businessId,
+        id: normalizedDeviceId,
+        businessId: normalizedBusinessId,
       },
 
       include: {
@@ -287,21 +527,49 @@ export class BillingDeviceService {
     return device;
   }
 
-  /* ---------------------------------------------------------------------- */
-  /* ISSUE LEASE                                                             */
-  /* ---------------------------------------------------------------------- */
+  /* =====================================================
+     ISSUE LEASE
+  ===================================================== */
 
+  /**
+   * Issues a new lease for an active registered device.
+   *
+   * A device can only receive a lease if:
+   *
+   * - It belongs to the authenticated business.
+   * - It is ACTIVE.
+   * - The business has an eligible subscription.
+   * - The subscription has not expired beyond grace.
+   *
+   * Previous active leases for the same device are superseded.
+   */
   async issueLease(
     businessId: string,
     deviceId: string
   ) {
+    const normalizedBusinessId =
+      this.validateRequiredString(
+        businessId,
+        "Business ID"
+      );
+
+    const normalizedDeviceId =
+      this.validateRequiredString(
+        deviceId,
+        "Device ID"
+      );
+
     return prisma.$transaction(async (tx) => {
       const now = new Date();
 
+      /* -------------------------------------------------
+         STEP 1: VERIFY DEVICE
+      ------------------------------------------------- */
+
       const device = await tx.billingDevice.findFirst({
         where: {
-          id: deviceId,
-          businessId,
+          id: normalizedDeviceId,
+          businessId: normalizedBusinessId,
           status: BillingDeviceStatus.ACTIVE,
         },
       });
@@ -312,10 +580,14 @@ export class BillingDeviceService {
         );
       }
 
+      /* -------------------------------------------------
+         STEP 2: FIND ELIGIBLE SUBSCRIPTION
+      ------------------------------------------------- */
+
       const subscription =
         await tx.billingSubscription.findFirst({
           where: {
-            businessId,
+            businessId: normalizedBusinessId,
             status: {
               in: [
                 BillingSubscriptionStatus.ACTIVE,
@@ -344,17 +616,23 @@ export class BillingDeviceService {
         );
       }
 
+      /* -------------------------------------------------
+         STEP 3: VALIDATE SUBSCRIPTION PERIOD
+      ------------------------------------------------- */
+
       if (
         subscription.currentPeriodEnd &&
-        now > subscription.currentPeriodEnd &&
-        !(
-          subscription.gracePeriodEnd &&
-          now <= subscription.gracePeriodEnd
-        )
+        now > subscription.currentPeriodEnd
       ) {
-        throw new Error(
-          "The subscription has expired and is outside its grace period."
-        );
+        const insideGracePeriod =
+          subscription.gracePeriodEnd !== null &&
+          now <= subscription.gracePeriodEnd;
+
+        if (!insideGracePeriod) {
+          throw new Error(
+            "The subscription has expired and is outside its grace period."
+          );
+        }
       }
 
       if (
@@ -365,22 +643,33 @@ export class BillingDeviceService {
           now > subscription.gracePeriodEnd
         )
       ) {
-        throw new Error("Subscription grace period has expired.");
+        throw new Error(
+          "Subscription grace period has expired."
+        );
       }
 
-      const entitlementSnapshot =
-        Object.fromEntries(
-          subscription.entitlements.map((entitlement) => [
-            entitlement.entitlementKey,
-            entitlement.value,
-          ])
-        );
+      /* -------------------------------------------------
+         STEP 4: BUILD ENTITLEMENT SNAPSHOT
+      ------------------------------------------------- */
+
+      const entitlementSnapshot: Record<
+        string,
+        unknown
+      > = Object.fromEntries(
+        subscription.entitlements.map((entitlement) => [
+          entitlement.entitlementKey,
+          entitlement.value,
+        ])
+      );
+
+      /* -------------------------------------------------
+         STEP 5: CREATE LEASE PAYLOAD
+      ------------------------------------------------- */
 
       const leaseId = randomUUID();
 
       const expiresAt = new Date(
-        now.getTime() +
-          LEASE_DURATION_DAYS * 24 * 60 * 60 * 1000
+        now.getTime() + LEASE_DURATION_MS
       );
 
       const gracePeriodEnd =
@@ -388,22 +677,27 @@ export class BillingDeviceService {
 
       const payload: LeasePayload = {
         leaseId,
-        businessId,
+        businessId: normalizedBusinessId,
         subscriptionId: subscription.id,
-        deviceId,
+        branchId: device.branchId ?? null,
+        deviceId: normalizedDeviceId,
         issuedAt: now.getTime(),
         expiresAt: expiresAt.getTime(),
-        gracePeriodEnd: gracePeriodEnd?.getTime() ?? null,
+        gracePeriodEnd:
+          gracePeriodEnd?.getTime() ?? null,
         entitlements: entitlementSnapshot,
       };
 
       const signedToken = this.sign(payload);
 
-      // Previous active leases for this device are superseded.
+      /* -------------------------------------------------
+         STEP 6: SUPERSEDE PREVIOUS ACTIVE LEASES
+      ------------------------------------------------- */
+
       await tx.billingSubscriptionLease.updateMany({
         where: {
-          businessId,
-          deviceId,
+          businessId: normalizedBusinessId,
+          deviceId: normalizedDeviceId,
           status: BillingLeaseStatus.ACTIVE,
         },
 
@@ -412,12 +706,17 @@ export class BillingDeviceService {
         },
       });
 
+      /* -------------------------------------------------
+         STEP 7: CREATE NEW LEASE
+      ------------------------------------------------- */
+
       const lease = await tx.billingSubscriptionLease.create({
         data: {
           id: leaseId,
-          businessId,
+          businessId: normalizedBusinessId,
           subscriptionId: subscription.id,
-          deviceId,
+          deviceId: normalizedDeviceId,
+          branchId: device.branchId,
           issuedAt: now,
           expiresAt,
           gracePeriodEnd,
@@ -428,62 +727,97 @@ export class BillingDeviceService {
         },
       });
 
+      /* -------------------------------------------------
+         STEP 8: UPDATE DEVICE LAST SEEN
+      ------------------------------------------------- */
+
       await tx.billingDevice.update({
-        where: { id: deviceId },
+        where: {
+          id: normalizedDeviceId,
+        },
+
         data: {
           lastSeenAt: now,
         },
       });
+
+      /* -------------------------------------------------
+         STEP 9: RETURN LEASE
+      ------------------------------------------------- */
 
       return {
         lease: {
           id: lease.id,
           businessId: lease.businessId,
           subscriptionId: lease.subscriptionId,
+          branchId: lease.branchId,
           deviceId: lease.deviceId,
           issuedAt: lease.issuedAt,
           expiresAt: lease.expiresAt,
           gracePeriodEnd: lease.gracePeriodEnd,
           status: lease.status,
+          entitlementSnapshot,
+          signedToken,
+          revokedAt: lease.revokedAt,
         },
 
         signedToken,
         entitlementSnapshot,
-        serverTime: now.toISOString(),
+        serverTime: now.getTime(),
       };
     });
   }
 
-  /* ---------------------------------------------------------------------- */
-  /* RENEW LEASE                                                             */
-  /* ---------------------------------------------------------------------- */
+  /* =====================================================
+     RENEW LEASE
+  ===================================================== */
 
+  /**
+   * Renewal uses exactly the same eligibility checks
+   * as initial lease issuance.
+   */
   async renewLease(
     businessId: string,
     deviceId: string
   ) {
-    // Renewal uses the same eligibility checks as initial issuance.
-    return this.issueLease(businessId, deviceId);
+    return this.issueLease(
+      businessId,
+      deviceId
+    );
   }
 
-  /* ---------------------------------------------------------------------- */
-  /* REVOKE DEVICE                                                           */
-  /* ---------------------------------------------------------------------- */
+  /* =====================================================
+     REVOKE DEVICE
+  ===================================================== */
 
   async revokeDevice(
     businessId: string,
     deviceId: string,
     reason: string
   ) {
-    if (!reason?.trim()) {
-      throw new Error("A revocation reason is required.");
-    }
+    const normalizedBusinessId =
+      this.validateRequiredString(
+        businessId,
+        "Business ID"
+      );
+
+    const normalizedDeviceId =
+      this.validateRequiredString(
+        deviceId,
+        "Device ID"
+      );
+
+    const normalizedReason =
+      this.validateRequiredString(
+        reason,
+        "Revocation reason"
+      );
 
     return prisma.$transaction(async (tx) => {
       const device = await tx.billingDevice.findFirst({
         where: {
-          id: deviceId,
-          businessId,
+          id: normalizedDeviceId,
+          businessId: normalizedBusinessId,
         },
       });
 
@@ -500,18 +834,21 @@ export class BillingDeviceService {
       const now = new Date();
 
       await tx.billingDevice.update({
-        where: { id: deviceId },
+        where: {
+          id: normalizedDeviceId,
+        },
+
         data: {
           status: BillingDeviceStatus.REVOKED,
           revokedAt: now,
-          revokedReason: reason.trim(),
+          revokedReason: normalizedReason,
         },
       });
 
       await tx.billingSubscriptionLease.updateMany({
         where: {
-          businessId,
-          deviceId,
+          businessId: normalizedBusinessId,
+          deviceId: normalizedDeviceId,
           status: BillingLeaseStatus.ACTIVE,
         },
 
@@ -522,31 +859,46 @@ export class BillingDeviceService {
       });
 
       return {
-        deviceId,
+        deviceId: normalizedDeviceId,
         status: BillingDeviceStatus.REVOKED,
         revokedAt: now,
+        reason: normalizedReason,
       };
     });
   }
 
-  /* ---------------------------------------------------------------------- */
-  /* BLOCK DEVICE                                                            */
-  /* ---------------------------------------------------------------------- */
+  /* =====================================================
+     BLOCK DEVICE
+  ===================================================== */
 
   async blockDevice(
     businessId: string,
     deviceId: string,
     reason: string
   ) {
-    if (!reason?.trim()) {
-      throw new Error("A blocking reason is required.");
-    }
+    const normalizedBusinessId =
+      this.validateRequiredString(
+        businessId,
+        "Business ID"
+      );
+
+    const normalizedDeviceId =
+      this.validateRequiredString(
+        deviceId,
+        "Device ID"
+      );
+
+    const normalizedReason =
+      this.validateRequiredString(
+        reason,
+        "Blocking reason"
+      );
 
     return prisma.$transaction(async (tx) => {
       const device = await tx.billingDevice.findFirst({
         where: {
-          id: deviceId,
-          businessId,
+          id: normalizedDeviceId,
+          businessId: normalizedBusinessId,
         },
       });
 
@@ -557,24 +909,35 @@ export class BillingDeviceService {
       if (
         device.status === BillingDeviceStatus.REVOKED
       ) {
-        throw new Error("Revoked devices cannot be blocked.");
+        throw new Error(
+          "Revoked devices cannot be blocked."
+        );
+      }
+
+      if (
+        device.status === BillingDeviceStatus.BLOCKED
+      ) {
+        throw new Error("Device is already blocked.");
       }
 
       const now = new Date();
 
       await tx.billingDevice.update({
-        where: { id: deviceId },
+        where: {
+          id: normalizedDeviceId,
+        },
+
         data: {
           status: BillingDeviceStatus.BLOCKED,
           revokedAt: now,
-          revokedReason: reason.trim(),
+          revokedReason: normalizedReason,
         },
       });
 
       await tx.billingSubscriptionLease.updateMany({
         where: {
-          businessId,
-          deviceId,
+          businessId: normalizedBusinessId,
+          deviceId: normalizedDeviceId,
           status: BillingLeaseStatus.ACTIVE,
         },
 
@@ -585,9 +948,10 @@ export class BillingDeviceService {
       });
 
       return {
-        deviceId,
+        deviceId: normalizedDeviceId,
         status: BillingDeviceStatus.BLOCKED,
-        revokedAt: now,
+        blockedAt: now,
+        reason: normalizedReason,
       };
     });
   }

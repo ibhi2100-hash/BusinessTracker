@@ -80,8 +80,6 @@ async refresh(
   const tokenHash =
     hashToken(refreshToken);
 
-  console.log("This is the User Harshed Token",  tokenHash, "And this is the refreshed Token:", refreshToken)
-
   const session =
     await this.sessionRepo.findByHash(
       tokenHash
@@ -117,23 +115,9 @@ async refresh(
     )
   );
 
-  const access =
-    this.tokenService.generateAccessToken({
-      userId: payload.userId,
-      email: payload.email,
-      role: payload.role,
-      ...(payload.businessId && { businessId: payload.businessId }),
-      ...(payload.branchId && { branchId: payload.branchId }),
-    });
 
   return {
     user: session.user,
-
-    accessToken:
-      access.token,
-
-    accessExpiresIn:
-      access.expiresIn,
 
     refreshToken:
       newRefresh.token,

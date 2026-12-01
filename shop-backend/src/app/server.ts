@@ -1,7 +1,3 @@
-
-// src/app/server.ts
-
-// Load environment variables before application modules initialize.
 import "dotenv/config";
 
 import express, {
@@ -100,7 +96,6 @@ async function startServer(): Promise<void> {
 
     let invitationDeliveryInterval:
         ReturnType<typeof setInterval> | undefined;
-
     // ------------------------------------------
     // GLOBAL MIDDLEWARE
     // ------------------------------------------

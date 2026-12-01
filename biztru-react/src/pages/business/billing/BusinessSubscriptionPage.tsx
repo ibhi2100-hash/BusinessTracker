@@ -1,30 +1,32 @@
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
   CreditCard,
-  Calendar,
   Clock,
   ShieldCheck,
   RefreshCw,
-  XCircle,
   ArrowUpRight,
   AlertCircle,
+  LoaderCircle,
 } from "lucide-react";
 
 import { GlassCard } from "../../../components/ui/GlassCard";
 import { GlassButton } from "../../../components/ui/GlassButton";
 import { GlassIcon } from "../../../components/ui/GlassIcon";
 
-import { useBusinessBilling } from "../../../Biztru/hooks/useBusinessBilling";
+import { useApplication } from "../../../Biztru/services/ApplicationService/ApplicationContext";
 
-import { businessBillingApi } from "../../../services/business/billing/business-billing.api";
+import type {
+  BillingPlanRecord,
+  BillingSubscriptionRecord,
+} from "../../../Biztru/services/ApplicationService/API/billing/billingplanApi";
 
-function formatDate(value: string | null) {
-  if (!value) return "Not available";
+function formatDate(timestamp: number | null) {
+  if (timestamp === null) return "Not available";
 
-  return new Date(value).toLocaleDateString("en-NG", {
+  return new Date(timestamp).toLocaleDateString("en-NG", {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -33,61 +35,65 @@ function formatDate(value: string | null) {
 
 export default function BusinessSubscriptionPage() {
   const navigate = useNavigate();
+  const app = useApplication();
 
-  const {
-    subscription,
-    plans,
-    refresh,
-    isOffline,
-  } = useBusinessBilling();
-
-  const [processing, setProcessing] = useState(false);
+  const [subscription, setSubscription] =
+    useState<BillingSubscriptionRecord | null>(null);
+  const [plans, setPlans] = useState<BillingPlanRecord[]>([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const load = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const [currentSubscription, planRecords] = await Promise.all([
+        app.billing.getSubscription(),
+        app.billing.getPlans(),
+      ]);
+
+      setSubscription(currentSubscription);
+      setPlans(planRecords);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to load subscription"
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [app]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const plan = plans.find(
     (item) => item.id === subscription?.planId
   );
 
-  const cancel = async () => {
-    if (!subscription || isOffline) return;
-
-    const confirmed = window.confirm(
-      "Cancel this subscription at the end of the current billing period?"
+  if (loading) {
+    return (
+      <GlassCard className="flex justify-center p-12">
+        <LoaderCircle className="animate-spin text-teal-400" size={28} />
+      </GlassCard>
     );
-
-    if (!confirmed) return;
-
-    try {
-      setProcessing(true);
-      setError("");
-
-      await businessBillingApi.cancelSubscription(
-        subscription.id,
-        true
-      );
-
-      await refresh();
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to cancel subscription"
-      );
-    } finally {
-      setProcessing(false);
-    }
-  };
+  }
 
   if (!subscription) {
     return (
       <GlassCard className="p-10 text-center">
         <CreditCard className="mx-auto text-gray-500" size={32} />
-        <h2 className="font-semibold mt-4">
-          No active subscription
-        </h2>
-        <p className="text-sm text-gray-400 mt-2">
-          Choose a subscription plan to access additional BizTru capabilities.
+        <h2 className="mt-4 font-semibold">No subscription found</h2>
+        <p className="mt-2 text-sm text-gray-400">
+          Choose a published subscription plan to get started.
         </p>
+
+        {error && (
+          <p className="mt-3 text-sm text-red-400">{error}</p>
+        )}
 
         <GlassButton
           className="mt-5"
@@ -101,16 +107,27 @@ export default function BusinessSubscriptionPage() {
 
   return (
     <div className="space-y-6 pb-10">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold">My Subscription</h1>
+          <p className="mt-2 text-sm text-gray-400">
+            View your business subscription and billing period.
+          </p>
+        </div>
 
-      <div>
-        <h1 className="text-3xl font-bold">My Subscription</h1>
-        <p className="text-sm text-gray-400 mt-2">
-          View and manage your business subscription.
-        </p>
+        <GlassButton
+          variant="secondary"
+          onClick={() => void load()}
+          disabled={loading}
+        >
+          <RefreshCw size={16} className="mr-2" />
+          Refresh
+        </GlassButton>
       </div>
 
       {error && (
-        <div className="rounded-xl bg-red-500/10 p-4 text-sm text-red-400">
+        <div className="flex gap-3 rounded-xl bg-red-500/10 p-4 text-sm text-red-400">
+          <AlertCircle size={18} />
           {error}
         </div>
       )}
@@ -122,12 +139,12 @@ export default function BusinessSubscriptionPage() {
               Current Subscription
             </p>
 
-            <h2 className="text-3xl font-bold mt-3">
-              {subscription.planName}
+            <h2 className="mt-3 text-3xl font-bold">
+              {plan?.name ?? "Subscription"}
             </h2>
 
-            <p className="text-sm text-gray-400 mt-2">
-              {subscription.status}
+            <p className="mt-2 text-sm text-gray-400">
+              Status: {subscription.status.replaceAll("_", " ")}
             </p>
           </div>
 
@@ -136,45 +153,64 @@ export default function BusinessSubscriptionPage() {
           </GlassIcon>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 mt-8">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2">
           <div className="rounded-xl bg-white/5 p-4">
             <p className="text-xs text-gray-500">Billing Interval</p>
-            <p className="font-semibold mt-2">
+            <p className="mt-2 font-semibold">
               {subscription.billingCycle}
             </p>
           </div>
 
           <div className="rounded-xl bg-white/5 p-4">
             <p className="text-xs text-gray-500">Plan Version</p>
-            <p className="font-semibold mt-2">
+            <p className="mt-2 font-semibold">
               v{subscription.planVersion}
             </p>
           </div>
 
           <div className="rounded-xl bg-white/5 p-4">
-            <p className="text-xs text-gray-500">Started</p>
-            <p className="font-semibold mt-2">
-              {formatDate(subscription.startedAt)}
+            <p className="text-xs text-gray-500">Activated</p>
+            <p className="mt-2 font-semibold">
+              {formatDate(subscription.activatedAt)}
             </p>
           </div>
 
           <div className="rounded-xl bg-white/5 p-4">
-            <p className="text-xs text-gray-500">Next Renewal</p>
-            <p className="font-semibold mt-2">
+            <p className="text-xs text-gray-500">Current Period Ends</p>
+            <p className="mt-2 font-semibold">
               {formatDate(subscription.currentPeriodEnd)}
+            </p>
+          </div>
+
+          <div className="rounded-xl bg-white/5 p-4">
+            <p className="text-xs text-gray-500">Subscription Price</p>
+            <p className="mt-2 font-semibold">
+              {new Intl.NumberFormat("en-NG", {
+                style: "currency",
+                currency: subscription.currency,
+              }).format(Number(subscription.priceMinor) / 100)}
+            </p>
+          </div>
+
+          <div className="rounded-xl bg-white/5 p-4">
+            <p className="text-xs text-gray-500">Cancellation</p>
+            <p className="mt-2 font-semibold">
+              {subscription.cancelAtPeriodEnd
+                ? "Scheduled at period end"
+                : "Not scheduled"}
             </p>
           </div>
         </div>
       </GlassCard>
 
-      {subscription.trialEndsAt && (
+      {subscription.trialEnd !== null && (
         <GlassCard className="p-5">
-          <div className="flex gap-3 items-center">
+          <div className="flex items-center gap-3">
             <Clock className="text-teal-400" size={22} />
             <div>
               <h3 className="font-semibold">Trial Information</h3>
-              <p className="text-sm text-gray-400 mt-1">
-                Trial ends {formatDate(subscription.trialEndsAt)}
+              <p className="mt-1 text-sm text-gray-400">
+                Trial ends {formatDate(subscription.trialEnd)}
               </p>
             </div>
           </div>
@@ -183,47 +219,34 @@ export default function BusinessSubscriptionPage() {
 
       {subscription.cancelAtPeriodEnd && (
         <div className="rounded-xl bg-amber-500/10 p-4 text-sm text-amber-400">
-          Your subscription is scheduled to end at the end of its current period.
+          This subscription is scheduled to end at the end of its current
+          billing period.
         </div>
       )}
 
       <GlassCard className="p-6">
-        <h2 className="font-semibold text-lg">Subscription Actions</h2>
+        <h2 className="text-lg font-semibold">Subscription Actions</h2>
 
-        <div className="flex flex-wrap gap-3 mt-5">
+        <div className="mt-5 flex flex-wrap gap-3">
           <GlassButton
             onClick={() => navigate("/business/billing/plans")}
           >
             <ArrowUpRight size={16} className="mr-2" />
-            {plan ? "Change Plan" : "View Plans"}
+            View Plans
           </GlassButton>
 
           <GlassButton
             variant="secondary"
-            onClick={refresh}
+            onClick={() => navigate("/business/billing/invoices")}
           >
-            <RefreshCw size={16} className="mr-2" />
-            Refresh
+            View Invoices
           </GlassButton>
-
-          {subscription.status === "ACTIVE" &&
-            !subscription.cancelAtPeriodEnd && (
-              <GlassButton
-                variant="danger"
-                disabled={processing || isOffline}
-                onClick={cancel}
-              >
-                <XCircle size={16} className="mr-2" />
-                Cancel Subscription
-              </GlassButton>
-            )}
         </div>
 
-        {isOffline && (
-          <p className="text-xs text-amber-400 mt-4">
-            Subscription changes require an online connection.
-          </p>
-        )}
+        <p className="mt-4 text-xs text-gray-500">
+          Subscription changes are submitted as requests and processed
+          according to the billing approval workflow.
+        </p>
       </GlassCard>
     </div>
   );

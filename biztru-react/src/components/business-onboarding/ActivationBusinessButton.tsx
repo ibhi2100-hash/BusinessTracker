@@ -9,6 +9,7 @@ import { GlassIcon } from "../ui/GlassIcon";
 import { useBusinessContext } from "../../Biztru/context/BusinessContext"; 
 import { useApplication } from "../../Biztru/services/ApplicationService/ApplicationContext"; 
 import { useApplicationSession } from "../../Biztru/context/AplicationSessionContext";
+import { authSession } from "../../Biztru/services/refreshService";
 
 export function ActivateBusinessButton() {
   const navigate = useNavigate();
@@ -23,12 +24,26 @@ export function ActivateBusinessButton() {
   const handleActivate = async () => {
     if (!businessId || !branchId || loading) return;
 
-    try {
-      setLoading(true);
-      setError("");
+      try {
+        setLoading(true);
+        setError("");
 
-      await app.onboarding.activateBusiness(businessId);
-      await refreshSession()
+        // 1. Activate the business.
+        await app.onboarding.activateBusiness(businessId);
+
+        // 2. Refresh the JWT after activation.
+        // The backend will now resolve the user's business context.
+        const accessToken = await authSession.refresh();
+
+        if (!accessToken) {
+          throw new Error(
+            "Business activated, but authentication could not be refreshed. Please try again."
+          );
+        }
+
+        // 3. Refresh the application-level session.
+        await refreshSession();
+
       toast.success("Business activated successfully");
       navigate("/owner-dashboard");
     } catch (err: unknown) {

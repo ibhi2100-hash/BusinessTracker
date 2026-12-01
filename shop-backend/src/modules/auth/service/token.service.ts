@@ -17,8 +17,21 @@ export interface JwtPayload {
   businessId?: string;
   branchId?: string;
 }
+export interface BusinessJwtPayload {
+  userId: string;
+  email: string;
+  role: string;
+  businessId: string;
+  branchId: string;
+}
+
 
 export class TokenService {
+  generateBusinessAccessToken(
+    payload: BusinessJwtPayload
+  ) {
+    return this.generateAccessToken(payload);
+  }
   generateAccessToken(payload: JwtPayload) {
     const expiresIn = 30 * 60;
 

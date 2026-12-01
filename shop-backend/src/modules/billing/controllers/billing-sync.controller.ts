@@ -8,56 +8,38 @@ import {
   BillingSyncService,
 } from "../service/billing-sync.service.js";
 
-/**
- * Expected authentication middleware contract.
- *
- * Your authentication middleware must populate res.locals.auth.
- * Do not accept businessId or userId from the request body.
- */
-type AuthContext = {
-  userId: string;
-  businessId: string;
-};
+import type { AuthUser } from
+  "../../../types/auth-user.js";
 
 export class BillingSyncController {
   constructor(
     private readonly billingSyncService: BillingSyncService
   ) {}
 
-  private getAuth(res: Response): AuthContext {
-    const auth = res.locals.auth as AuthContext | undefined;
+  private getAuth(req: Request): {
+    userId: string;
+    businessId: string;
+  } {
+    const auth = req.user as AuthUser | undefined;
 
-    if (!auth?.userId || !auth?.businessId) {
+    if (!auth?.id || !auth?.businessId) {
       throw new Error("Business authentication required.");
     }
 
-    return auth;
+    return {
+      userId: auth.id,
+      businessId: auth.businessId,
+    };
   }
 
-  /* ---------------------------------------------------------------------- */
-  /* SYNCHRONIZE                                                             */
-  /* ---------------------------------------------------------------------- */
-
-  /**
-   * POST /business/billing/sync
-   *
-   * First request:
-   * cursor = null
-   *
-   * Subsequent requests:
-   * cursor = previously received cursor
-   */
   async synchronize(
     req: Request,
     res: Response
   ): Promise<Response> {
     try {
-      const auth = this.getAuth(res);
+      const auth = this.getAuth(req);
 
-      const {
-        deviceId,
-        cursor,
-      } = req.body;
+      const { deviceId, cursor } = req.body;
 
       if (
         typeof deviceId !== "string" ||
@@ -82,36 +64,25 @@ export class BillingSyncController {
         await this.billingSyncService.synchronize({
           businessId: auth.businessId,
           userId: auth.userId,
-          deviceId,
+          deviceId: deviceId.trim(),
           cursor: cursor ?? null,
         });
 
       return res.status(200).json(result);
+
     } catch (error) {
       return this.handleError(res, error);
     }
   }
 
-  /* ---------------------------------------------------------------------- */
-  /* ACKNOWLEDGE                                                             */
-  /* ---------------------------------------------------------------------- */
-
-  /**
-   * POST /business/billing/sync/acknowledge
-   *
-   * Called only after successful local SQLite commit.
-   */
   async acknowledge(
     req: Request,
     res: Response
   ): Promise<Response> {
     try {
-      const auth = this.getAuth(res);
+      const auth = this.getAuth(req);
 
-      const {
-        deviceId,
-        cursor,
-      } = req.body;
+      const { deviceId, cursor } = req.body;
 
       if (
         typeof deviceId !== "string" ||
@@ -126,7 +97,7 @@ export class BillingSyncController {
       const result =
         await this.billingSyncService.acknowledge({
           businessId: auth.businessId,
-          deviceId,
+          deviceId: deviceId.trim(),
           cursor,
         });
 
@@ -134,6 +105,7 @@ export class BillingSyncController {
         message: "Billing synchronization acknowledged.",
         ...result,
       });
+
     } catch (error) {
       return this.handleError(res, error);
     }
@@ -143,6 +115,8 @@ export class BillingSyncController {
     res: Response,
     error: unknown
   ): Response {
+    console.error("[BILLING SYNC CONTROLLER ERROR]", error);
+
     const message =
       error instanceof Error
         ? error.message

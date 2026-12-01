@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import {
@@ -16,74 +16,164 @@ import { GlassCard } from "../../../components/ui/GlassCard";
 import { GlassButton } from "../../../components/ui/GlassButton";
 import { GlassIcon } from "../../../components/ui/GlassIcon";
 
-import { useBusinessBilling } from "../../../Biztru/hooks/useBusinessBilling";
-import { businessBillingApi } from "../../../services/business/billing/business-billing.api";
+import { useApplication } from "../../../Biztru/services/ApplicationService/ApplicationContext";
 
-import type { PublicBillingPlan } from "../../../types/billing/business-billing.types";
+import type {
+  BillingPlanRecord,
+  BillingPlanVersionRecord,
+  BillingSubscriptionRecord,
+} from "../../../Biztru/services/ApplicationService/API/billing/billingplanApi";
 
-function formatPrice(plan: PublicBillingPlan) {
-  const amount = Number(plan.priceMinor) / 100;
+function formatPrice(version: BillingPlanVersionRecord) {
+  const amount = Number(version.priceMinor) / 100;
 
-  return amount === 0
-    ? "Free"
-    : new Intl.NumberFormat("en-NG", {
-        style: "currency",
-        currency: plan.currency,
-      }).format(amount);
+  if (amount === 0) return "Free";
+
+  return new Intl.NumberFormat("en-NG", {
+    style: "currency",
+    currency: version.currency,
+  }).format(amount);
 }
 
 export default function BusinessCheckoutPage() {
   const { planId } = useParams();
   const navigate = useNavigate();
+  const app = useApplication();
 
-  const { plans, isOffline, refresh } = useBusinessBilling();
+  const [plan, setPlan] = useState<BillingPlanRecord | null>(null);
+  const [version, setVersion] =
+    useState<BillingPlanVersionRecord | null>(null);
+  const [subscription, setSubscription] =
+    useState<BillingSubscriptionRecord | null>(null);
 
-  const [plan, setPlan] = useState<PublicBillingPlan | null>(null);
   const [accepted, setAccepted] = useState(false);
   const [processing, setProcessing] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [isOffline, setIsOffline] = useState(!navigator.onLine);
 
   useEffect(() => {
-    setPlan(plans.find((item) => item.id === planId) ?? null);
-  }, [plans, planId]);
+    const updateOnline = () => setIsOffline(!navigator.onLine);
+
+    window.addEventListener("online", updateOnline);
+    window.addEventListener("offline", updateOnline);
+
+    return () => {
+      window.removeEventListener("online", updateOnline);
+      window.removeEventListener("offline", updateOnline);
+    };
+  }, []);
+
+  const load = useCallback(async () => {
+    if (!planId) {
+      setLoading(false);
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError("");
+
+      const [plans, currentSubscription] = await Promise.all([
+        app.billing.getPlans(),
+        app.billing.getSubscription(),
+      ]);
+
+      const selectedPlan = plans.find((item) => item.id === planId);
+
+      if (!selectedPlan) {
+        setPlan(null);
+        setVersion(null);
+        return;
+      }
+
+      const versions = await app.billing.getPlanVersions(selectedPlan.id);
+
+      const publishedVersion = versions
+        .filter((item) => item.publishedAt !== null)
+        .sort((a, b) => b.planVersion - a.planVersion)[0];
+
+      setPlan(selectedPlan);
+      setVersion(publishedVersion ?? null);
+      setSubscription(currentSubscription);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to load the selected plan"
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [app, planId]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const submit = async () => {
-    if (!plan || !accepted || isOffline) return;
+    if (!plan || !version || !accepted || isOffline || processing) {
+      return;
+    }
+
+    if (subscription) {
+      setError(
+        "Your business already has a subscription. Plan changes require an upgrade or downgrade request."
+      );
+      return;
+    }
 
     try {
       setProcessing(true);
       setError("");
 
-      const result = await businessBillingApi.subscribe(plan.id);
+      await app.billing.requestSubscription({
+        planId: plan.id,
+        planVersion: version.planVersion,
+        requestType: "NEW",
+      });
 
-      if (result.checkoutUrl) {
-        window.location.assign(result.checkoutUrl);
-        return;
-      }
-
-      await refresh();
-
-      navigate("/business/billing/subscription");
+      navigate("/business/billing/subscription", {
+        replace: true,
+        state: {
+          subscriptionRequestSubmitted: true,
+        },
+      });
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : "Unable to initiate subscription"
+          : "Unable to submit subscription request"
       );
     } finally {
       setProcessing(false);
     }
   };
 
-  if (!plan) {
+  if (loading) {
+    return (
+      <GlassCard className="flex justify-center p-12">
+        <LoaderCircle
+          className="animate-spin text-teal-400"
+          size={28}
+        />
+      </GlassCard>
+    );
+  }
+
+  if (!plan || !version) {
     return (
       <GlassCard className="p-8">
         <AlertCircle className="text-amber-400" size={28} />
-        <h2 className="font-semibold mt-3">Plan unavailable</h2>
-        <p className="text-sm text-gray-400 mt-2">
-          This plan may have been retired or removed from the catalogue.
+        <h2 className="mt-3 font-semibold">Plan unavailable</h2>
+        <p className="mt-2 text-sm text-gray-400">
+          This plan has no currently published version or is no longer
+          available in the local catalogue.
         </p>
-        <GlassButton className="mt-5" onClick={() => navigate("/business/billing/plans")}>
+        <GlassButton
+          className="mt-5"
+          onClick={() => navigate("/business/billing/plans")}
+        >
           Browse Plans
         </GlassButton>
       </GlassCard>
@@ -91,7 +181,7 @@ export default function BusinessCheckoutPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 pb-10">
+    <div className="mx-auto max-w-4xl space-y-6 pb-10">
       <button
         onClick={() => navigate("/business/billing/plans")}
         className="flex items-center gap-2 text-sm text-gray-400"
@@ -102,33 +192,39 @@ export default function BusinessCheckoutPage() {
 
       <div>
         <h1 className="text-3xl font-bold">Review Subscription</h1>
-        <p className="text-sm text-gray-400 mt-2">
-          Review your selected package before proceeding.
+        <p className="mt-2 text-sm text-gray-400">
+          Review the published plan version before submitting your
+          subscription request.
         </p>
       </div>
 
       {isOffline && (
-        <div className="rounded-xl bg-amber-500/10 p-4 text-sm text-amber-400 flex gap-3">
+        <div className="flex gap-3 rounded-xl bg-amber-500/10 p-4 text-sm text-amber-400">
           <WifiOff size={18} />
-          You must reconnect to confirm a subscription.
+          You are offline. You can review the locally stored plan, but
+          submitting a subscription request requires a connection.
         </div>
       )}
 
       {error && (
-        <div className="rounded-xl bg-red-500/10 p-4 text-sm text-red-400">
+        <div className="flex gap-3 rounded-xl bg-red-500/10 p-4 text-sm text-red-400">
+          <AlertCircle size={18} className="shrink-0" />
           {error}
         </div>
       )}
 
-      <GlassCard className="p-6 space-y-5">
+      <GlassCard className="space-y-5 p-6">
         <div className="flex justify-between gap-4">
           <div>
-            <p className="text-xs text-gray-500 uppercase">
+            <p className="text-xs uppercase text-gray-500">
               Selected subscription
             </p>
-            <h2 className="text-2xl font-bold mt-2">{plan.name}</h2>
-            <p className="text-sm text-gray-400 mt-2">
+            <h2 className="mt-2 text-2xl font-bold">{plan.name}</h2>
+            <p className="mt-2 text-sm text-gray-400">
               {plan.description}
+            </p>
+            <p className="mt-2 text-xs text-gray-500">
+              Published version {version.planVersion}
             </p>
           </div>
 
@@ -138,48 +234,54 @@ export default function BusinessCheckoutPage() {
         </div>
 
         <div className="border-t border-white/10 pt-5">
-          <div className="flex justify-between">
+          <div className="flex justify-between gap-4">
             <span className="text-gray-400">Subscription</span>
             <span className="font-semibold">{plan.name}</span>
           </div>
 
-          <div className="flex justify-between mt-4">
+          <div className="mt-4 flex justify-between gap-4">
             <span className="text-gray-400">Billing interval</span>
-            <span>{plan.billingCycle}</span>
+            <span>{version.billingCycle}</span>
           </div>
 
-          <div className="flex justify-between mt-4">
+          <div className="mt-4 flex justify-between gap-4">
+            <span className="text-gray-400">Interval count</span>
+            <span>{version.intervalCount}</span>
+          </div>
+
+          <div className="mt-4 flex justify-between gap-4">
             <span className="text-gray-400">Trial period</span>
-            <span>{plan.trialDays} days</span>
+            <span>{version.trialDays} days</span>
           </div>
 
-          <div className="flex justify-between mt-6 border-t border-white/10 pt-5">
-            <span className="font-semibold">Total subscription price</span>
+          <div className="mt-6 flex justify-between gap-4 border-t border-white/10 pt-5">
+            <span className="font-semibold">Subscription price</span>
             <span className="text-2xl font-bold text-teal-400">
-              {formatPrice(plan)}
+              {formatPrice(version)}
             </span>
           </div>
         </div>
       </GlassCard>
 
-      <GlassCard className="p-6 space-y-5">
-        <div className="flex gap-3 items-center">
+      <GlassCard className="space-y-5 p-6">
+        <div className="flex items-center gap-3">
           <CreditCard className="text-teal-400" size={22} />
           <h2 className="font-semibold">Subscription Agreement</h2>
         </div>
 
-        <p className="text-sm text-gray-400 leading-relaxed">
-          By continuing, your business agrees to subscribe under the
-          displayed price, billing interval, and applicable terms.
-          The backend will verify the current published plan version
-          before accepting this request.
+        <p className="text-sm leading-relaxed text-gray-400">
+          By continuing, your business requests the selected plan and
+          published version under the displayed price, currency and
+          billing interval. This submits a subscription request for
+          platform processing. It does not immediately activate the
+          subscription or confirm payment.
         </p>
 
-        <label className="flex gap-3 items-start text-sm">
+        <label className="flex items-start gap-3 text-sm">
           <input
             type="checkbox"
             checked={accepted}
-            onChange={(e) => setAccepted(e.target.checked)}
+            onChange={(event) => setAccepted(event.target.checked)}
             className="mt-1 accent-teal-500"
           />
           <span>
@@ -194,11 +296,11 @@ export default function BusinessCheckoutPage() {
         onClick={submit}
       >
         {processing ? (
-          <LoaderCircle className="animate-spin mr-2" size={17} />
+          <LoaderCircle className="mr-2 animate-spin" size={17} />
         ) : (
           <CheckCircle2 className="mr-2" size={17} />
         )}
-        Confirm Subscription
+        Submit Subscription Request
       </GlassButton>
     </div>
   );

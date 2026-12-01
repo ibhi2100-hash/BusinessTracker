@@ -64,7 +64,7 @@ function assertSyncIdentity(
     throw new Error("Invalid billing server time");
   }
 
-  const ownLease = snapshot.leases.find(
+  const ownLease = snapshot.leases?.find(
     lease =>
       lease.businessId === expected.businessId &&
       lease.branchId === expected.branchId &&
@@ -208,7 +208,7 @@ function assertSnapshot(
   );
 
   assertBusinessRecords(
-    snapshot.leases,
+    snapshot.leases!,
     expectedBusinessId,
     "leases"
   );
@@ -222,7 +222,7 @@ function assertSnapshot(
     );
   }
 
-  for (const lease of snapshot.leases) {
+  for (const lease of snapshot.leases ?? []) {
     if (
       expectedBranchId &&
       lease.branchId !== expectedBranchId
@@ -336,8 +336,6 @@ export class SQLiteBillingLocalGateway
     const repositories = app.storage.repositories;
     const transactionManager = app.runtime.transactionManager;
 
-
-
     const operations: SQLiteStatementOperation[] = [];
 
     /* -----------------------------------------------
@@ -438,7 +436,7 @@ export class SQLiteBillingLocalGateway
        9. BRANCH / DEVICE LEASES
     ----------------------------------------------- */
 
-    for (const lease of snapshot.leases) {
+    for (const lease of snapshot.leases ?? []) {
       operations.push(
         repositories.billinglease.upsertOperation(
           lease
@@ -654,7 +652,9 @@ export class SQLiteBillingLocalGateway
         )
     }
 
-    return app.storage.repositories.billingPlans.getAll();
+    const plans = await app.storage.repositories.billingPlans.getAll();
+    console.log("This are the plans Return from the local database: ", plans);
+    return plans
   }
 
   async getPlanVersions(

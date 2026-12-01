@@ -1,103 +1,82 @@
 
 type RefreshResponse = {
-    accessToken: string;
-    accessExpiresIn: number;
-    user?: unknown;
+  accessToken: string;
+  accessExpiresIn: number;
+  user?: unknown;
 };
 
+export class AuthSession {
+  private accessToken: string | null = null;
+  private refreshPromise: Promise<string | null> | null = null;
+  private initialized = false;
 
-class AuthSession {
+  setAccessToken(token: string) {
+    this.accessToken = token;
+    this.initialized = true;
+  }
 
-    private accessToken: string | null = null;
+  getAccessToken(): string | null {
+    return this.accessToken;
+  }
 
-    private refreshPromise:
-        Promise<string | null> | null = null;
+  clear() {
+    this.accessToken = null;
+    this.initialized = true;
+  }
 
-
-    setAccessToken(
-        token: string
-    ) {
-        this.accessToken = token;
+  async initialize(): Promise<string | null> {
+    if (this.initialized) {
+      return this.accessToken;
     }
 
+    return this.refresh();
+  }
 
-    getAccessToken() {
-        return this.accessToken;
+  async refresh(): Promise<string | null> {
+    if (this.refreshPromise) {
+      return this.refreshPromise;
     }
 
+    this.refreshPromise = this.performRefresh();
 
-    clear() {
-        this.accessToken = null;
+    try {
+      return await this.refreshPromise;
+    } finally {
+      this.refreshPromise = null;
     }
+  }
 
-
-    async refresh():
-        Promise<string | null> {
-
-        /*
-         * Prevent multiple simultaneous refreshes.
-         *
-         * If 10 requests receive 401 at the same time,
-         * only ONE refresh request is sent.
-         */
-
-        if (this.refreshPromise) {
-            return this.refreshPromise;
+  private async performRefresh(): Promise<string | null> {
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/auth/refresh`,
+        {
+          method: "POST",
+          credentials: "include",
         }
+      );
 
+      if (!response.ok) {
+        this.clear();
+        return null;
+      }
 
-        this.refreshPromise =
-            this.performRefresh();
+      const result: RefreshResponse = await response.json();
 
+      if (!result.accessToken) {
+        this.clear();
+        return null;
+      }
 
-        try {
+      this.setAccessToken(result.accessToken);
 
-            return await this.refreshPromise;
+      return result.accessToken;
 
-        } finally {
-
-            this.refreshPromise = null;
-        }
+    } catch (error) {
+      console.error("[AuthSession] Refresh failed:", error);
+      return null;
     }
-
-
-    private async performRefresh():
-        Promise<string | null> {
-
-        const response =
-            await fetch(
-                `${import.meta.env.VITE_API_URL}/auth/refresh`,
-                {
-                    method: "POST",
-
-                    credentials: "include",
-                }
-            );
-
-
-        if (!response.ok) {
-
-            this.clear();
-
-            return null;
-        }
-
-
-        const result:
-            RefreshResponse =
-            await response.json();
-
-
-        this.setAccessToken(
-            result.accessToken
-        );
-
-
-        return result.accessToken;
-    }
+  }
 }
 
-
-export const authSession =
-    new AuthSession();
-
+export const authSession = new AuthSession();
