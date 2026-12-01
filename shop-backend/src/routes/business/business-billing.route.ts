@@ -1,25 +1,6 @@
 
 import { Router, type Request, type Response, type RequestHandler } from "express";
 
-import { BillingPlanController } from
-  "../../modules/billing/controllers/billing-plan.controller.js";
-
-import { BillingSubscriptionController } from
-  "../../modules/billing/controllers/billing-subscription.controller.js";
-
-import { BillingEntitlementController } from
-  "../../modules/billing/controllers/billing-entitlement.controller.js";
-
-import { BillingActivationController } from
-  "../../modules/billing/controllers/billing-activation.controller.js";
-
-// These controllers should be created for device and lease operations.
-import { BillingSyncController } from
-  "../../modules/billing/controllers/billing-sync.controller.js";
-
-import { BillingDeviceController } from
-  "../../modules/billing/controllers/billing-device.controller.js";
-
 import { createBusinessBillingPlanRoutes } from
   "../billing/billingPlansRoute.js";
 
