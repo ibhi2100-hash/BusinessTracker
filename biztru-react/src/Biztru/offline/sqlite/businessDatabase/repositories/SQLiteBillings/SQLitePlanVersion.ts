@@ -200,7 +200,13 @@ export class SQLiteBillingPlanVersionRepository {
    * terms for an already-known version, do not silently replace
    * the local record.
    */
-  async hasMatchingVersion(
+  private serializeFeatures(
+    features: Record<string, unknown>,
+  ): string {
+    return JSON.stringify(features ?? {});
+  }
+  
+async hasMatchingVersion(
     incoming: BillingPlanVersionRecord,
   ): Promise<boolean> {
     const existing = await this.findByPlanAndVersion(
@@ -220,7 +226,8 @@ export class SQLiteBillingPlanVersionRepository {
       existing.maxStaff === incoming.maxStaff &&
       existing.maxBranch === incoming.maxBranch &&
       existing.maxProduct === incoming.maxProduct &&
-      existing.features === incoming.features
+      this.serializeFeatures(existing.features) ===
+        this.serializeFeatures(incoming.features)
     );
   }
 
@@ -228,46 +235,60 @@ export class SQLiteBillingPlanVersionRepository {
   // VALIDATION
   // ============================================================
 
-  private validate(
+ private validate(
     version: BillingPlanVersionRecord,
   ): void {
     if (!version.id || !version.planId) {
-      throw new Error("Billing plan version requires id and planId.");
+      throw new Error(
+        "Billing plan version requires id and planId."
+      );
     }
 
     if (
       !Number.isSafeInteger(version.planVersion) ||
       version.planVersion < 1
     ) {
-      throw new Error("Invalid billing plan version number.");
+      throw new Error(
+        "Invalid billing plan version number."
+      );
     }
 
     if (
       !Number.isSafeInteger(version.intervalCount) ||
       version.intervalCount < 1
     ) {
-      throw new Error("Invalid billing interval count.");
+      throw new Error(
+        "Invalid billing interval count."
+      );
     }
 
     if (
       !Number.isSafeInteger(version.trialDays) ||
       version.trialDays < 0
     ) {
-      throw new Error("Invalid billing trial days.");
+      throw new Error(
+        "Invalid billing trial days."
+      );
+    }
+
+    const features = version.features;
+
+    if (
+      !features ||
+      typeof features !== "object" ||
+      Array.isArray(features)
+    ) {
+      throw new Error(
+        "Invalid billing plan features JSON."
+      );
     }
 
     try {
-      const features = version.features;
-
-      if (
-        features === null ||
-        typeof features !== "object" ||
-        Array.isArray(features)
-      ) {
-        throw new Error();
-      }
+      JSON.stringify(features);
     } catch {
-      throw new Error("Invalid billing plan features JSON.");
+      throw new Error(
+        "Billing plan features cannot be serialized to JSON."
+      );
     }
   }
 }
@@ -275,6 +296,7 @@ export class SQLiteBillingPlanVersionRepository {
 // ================================================================
 // MAPPER
 // ================================================================
+
 
 export class BillingPlanVersionMapper {
   static toInsert(
@@ -284,7 +306,7 @@ export class BillingPlanVersionMapper {
       version.id,
       version.planId,
       version.planVersion,
-      version.priceMinor,
+      Number(version.priceMinor),
       version.currency,
       version.billingCycle,
       version.intervalCount,
@@ -292,7 +314,7 @@ export class BillingPlanVersionMapper {
       version.maxStaff,
       version.maxBranch,
       version.maxProduct,
-      version.features,
+      JSON.stringify(version.features ?? {}),
       version.publishedAt,
       version.createdAt,
     ];
