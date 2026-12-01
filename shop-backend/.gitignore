@@ -6,3 +6,5 @@ build
 
 
 /src/infrastructure/postgresql/generated
+secrets/
+billing-lease-private.pem

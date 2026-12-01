@@ -15,17 +15,8 @@ import type {
   BillingInvoiceRecord,
   BillingPaymentRecord,
   BillingSubscriptionRequestRecord,
-  BillingLeaseRecord,
-  BillingLocalFilters,
+  BillingLeaseRecord
 } from "./billingplanApi";
-
-/* =========================================================
-   TYPES
-========================================================= */
-
-type BusinessApp = NonNullable<
-  Awaited<ReturnType<BusinessManager["current"]>>
->;
 
 
 /**

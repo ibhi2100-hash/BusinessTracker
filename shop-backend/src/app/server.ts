@@ -301,6 +301,12 @@ async function startServer(): Promise<void> {
 
     )
 
+    app.use(
+        "/business/billing",
+        platformModule.router.business
+
+    )
+
     // ------------------------------------------
     // NOT FOUND
     // ------------------------------------------

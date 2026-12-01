@@ -427,7 +427,7 @@ export class BillingDeviceService {
           businessId,
           branchId,
           name,
-          fingerprint,
+          fingerprint: fingerprint ?? deviceId,
           registeredBy: userId,
           status: BillingDeviceStatus.ACTIVE,
           lastSeenAt: new Date(),

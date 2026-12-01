@@ -68,7 +68,8 @@ export interface PlatformRouters {
     //Business Billings;
     billingSync: Router;
     billingDevice: Router;
-    businessRouter: Router
+    businessRouter: Router;
+    business: Router;
 }
 
 // ------------------------------------------
@@ -240,7 +241,7 @@ export class PlatformComposer {
 
         const businessBilling =
             createBusinessBillingRoutes(
-                billingControllers.
+                billingControllers
             )
 
         // ------------------------------------------
@@ -258,7 +259,8 @@ export class PlatformComposer {
 
                 businessRouter: businessRouter,
                 billingDevice: billingDevice,
-                billingSync: billingSync
+                billingSync: billingSync,
+                business: businessBilling
             },
 
             services,

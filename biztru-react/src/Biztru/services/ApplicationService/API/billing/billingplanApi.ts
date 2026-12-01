@@ -625,19 +625,6 @@ export class BillingApi {
   snapshot: BillingSyncSnapshot,
   businessId: string
 ): void {
-  console.group("[BillingApi] Business identity validation");
-
-  console.log("Local application businessId:", businessId);
-  console.log("Backend snapshot businessId:", snapshot?.businessId);
-  console.log("Snapshot deviceId:", snapshot?.deviceId);
-  console.log("Snapshot branchId:", snapshot?.branchId);
-
-  console.log(
-    "Business IDs match:",
-    snapshot?.businessId === businessId
-  );
-
-  console.groupEnd();
 
   if (!snapshot?.businessId) {
     throw new Error(
@@ -1139,7 +1126,7 @@ export class BillingApi {
     return this.backend.post<{
       requestId: string;
     }>(
-      "/business/billing/subscription-requests",
+      "/business/billing/subscriptions/requests",
       {
         planId: request.planId,
         planVersion: request.planVersion,
