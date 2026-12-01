@@ -42,7 +42,7 @@ import { BillingControllerRegistry } from
 import { createBillingSubscriptionRoutes } from "../routes/billing/billingSubscriptionRoutes.js";
 import { createBillingSyncRoute } from "../routes/business/billing-sync.route.js";
 import { createBillingDeviceRoute } from "../routes/business/billing-device.route.js";
-
+import { createBusinessBillingRoutes } from "../routes/business/business-billing.route.js";
 // ------------------------------------------
 // DEPENDENCIES
 // ------------------------------------------
@@ -236,6 +236,11 @@ export class PlatformComposer {
         const billingDevice = 
             createBillingDeviceRoute(
                 billingControllers.billingDeviceController
+            )
+
+        const businessBilling =
+            createBusinessBillingRoutes(
+                billingControllers.
             )
 
         // ------------------------------------------

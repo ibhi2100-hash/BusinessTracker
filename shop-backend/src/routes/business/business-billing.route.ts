@@ -25,15 +25,8 @@ import { createBusinessBillingPlanRoutes } from
 
 import { authenticateBusiness } from
   "../../middlwares/business/business-auth.middleware.js";
+import { BillingControllerRegistry } from "../../modules/billing/billingControllerRegistry.js";
 
-export interface BusinessBillingControllers {
-  plan: BillingPlanController;
-  subscription: BillingSubscriptionController;
-  entitlement: BillingEntitlementController;
-  activation: BillingActivationController;
-  sync: BillingSyncController;
-  device: BillingDeviceController;
-}
 
 /**
  * Adapts class controller methods to Express RequestHandlers.
@@ -51,7 +44,7 @@ function controllerAction(
 }
 
 export function createBusinessBillingRoutes(
-  controllers: BusinessBillingControllers
+  controllers: BillingControllerRegistry
 ): Router {
   const router = Router();
 
@@ -59,7 +52,7 @@ export function createBusinessBillingRoutes(
   router.use(
     "/",
     createBusinessBillingPlanRoutes(
-      controllers.plan,
+      controllers.billingPlanController,
       authenticateBusiness
     )
   );
@@ -70,8 +63,8 @@ export function createBusinessBillingRoutes(
     "/subscription",
     authenticateBusiness,
     controllerAction(
-      controllers.subscription.current.bind(
-        controllers.subscription
+      controllers.billingSubscriptionController.current.bind(
+        controllers.billingSubscriptionController
       )
     )
   );
@@ -81,8 +74,8 @@ export function createBusinessBillingRoutes(
     "/subscriptions/requests",
     authenticateBusiness,
     controllerAction(
-      controllers.subscription.createRequest.bind(
-        controllers.subscription
+      controllers.billingSubscriptionController.createRequest.bind(
+        controllers.billingSubscriptionController
       )
     )
   );
@@ -92,8 +85,8 @@ export function createBusinessBillingRoutes(
     "/subscriptions/:subscriptionId/cancel",
     authenticateBusiness,
     controllerAction(
-      controllers.subscription.cancelAtPeriodEnd.bind(
-        controllers.subscription
+      controllers.billingSubscriptionController.cancelAtPeriodEnd.bind(
+        controllers.billingSubscriptionController
       )
     )
   );
@@ -103,8 +96,8 @@ export function createBusinessBillingRoutes(
     "/entitlements",
     authenticateBusiness,
     controllerAction(
-      controllers.entitlement.list.bind(
-        controllers.entitlement
+      controllers.billingEntitlements.list.bind(
+        controllers.billingEntitlements
       )
     )
   );
@@ -113,8 +106,8 @@ export function createBusinessBillingRoutes(
     "/entitlements/:key",
     authenticateBusiness,
     controllerAction(
-      controllers.entitlement.get.bind(
-        controllers.entitlement
+      controllers.billingEntitlements.get.bind(
+        controllers.billingEntitlements
       )
     )
   );
@@ -124,8 +117,8 @@ export function createBusinessBillingRoutes(
     "/activate",
     authenticateBusiness,
     controllerAction(
-      controllers.activation.activate.bind(
-        controllers.activation
+      controllers.billingActivation.activate.bind(
+        controllers.billingActivation
       )
     )
   );

@@ -4,7 +4,9 @@ import {
   sign,
   verify,
 } from "node:crypto";
-import { BillingLeaseStatus, PrismaClient } from "../../generated/client";
+import { BillingLeaseStatus } from "../../../infrastructure/postgresql/prisma/generated/enums.js";
+import { prisma } from "../../../infrastructure/postgresql/prismaClient.js";
+
 
 interface LeaseConfig {
   privateKeyPem: string;
@@ -36,23 +38,27 @@ interface LeasePayload {
 }
 
 export class BillingLeaseService {
+  private readonly prisma = prisma;
+  private readonly config: LeaseConfig;
+
   constructor(
-    private readonly prisma: PrismaClient,
-    private readonly config: LeaseConfig,
+    config?: LeaseConfig
   ) {
-    if (!config.privateKeyPem || !config.publicKeyPem) {
+    if (!config?.privateKeyPem || !config.publicKeyPem) {
       throw new Error("Billing lease signing keys are required");
     }
 
     if (config.leaseDurationHours <= 0 || config.gracePeriodHours < 0) {
       throw new Error("Invalid lease duration configuration");
     }
+
+    this.config = config;
   }
 
   async issue(input: IssueLeaseInput) {
     const now = new Date();
 
-    const subscription = await this.prisma.billingSubscription.findFirst({
+    const subscription = await prisma.billingSubscription.findFirst({
       where: {
         id: input.subscriptionId,
         businessId: input.businessId,
@@ -75,7 +81,7 @@ export class BillingLeaseService {
     }
 
     if (input.branchId) {
-      const branch = await this.prisma.branch.findFirst({
+      const branch = await prisma.branch.findFirst({
         where: {
           id: input.branchId,
           businessId: input.businessId,
@@ -87,7 +93,7 @@ export class BillingLeaseService {
       if (!branch) throw new Error("Branch does not belong to this business or is inactive");
     }
 
-    const entitlements = await this.prisma.billingEntitlement.findMany({
+    const entitlements = await prisma.billingEntitlement.findMany({
       where: {
         businessId: input.businessId,
         status: "ACTIVE",
@@ -122,6 +128,7 @@ export class BillingLeaseService {
 
     const lease = await this.prisma.billingSubscriptionLease.create({
       data: {
+        id: crypto.randomUUID(),
         businessId: input.businessId,
         subscriptionId: input.subscriptionId,
         branchId: input.branchId ?? null,

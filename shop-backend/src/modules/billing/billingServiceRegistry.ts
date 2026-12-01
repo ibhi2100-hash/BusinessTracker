@@ -1,6 +1,8 @@
 import { BillingRepositoryRegistry } from "./billingRepositoryRegistry.js";
+import { BillingActivationService } from "./service/billing-activation.service.js";
 import { BillingDeviceService } from "./service/billing-device.service.js";
 import { BillingEntitlementService } from "./service/billing-entitlement.service.js";
+import { BillingLeaseService } from "./service/billing-lease.service.js";
 import { BillingPlanService } from "./service/billing-plan.service.js";
 import { BillingSubscriptionService } from "./service/billing-subscription.service.js";
 import { BillingSyncService } from "./service/billing-sync.service.js";
@@ -8,9 +10,11 @@ import { BillingSyncService } from "./service/billing-sync.service.js";
 export class BillingServiceRegistry {
     readonly billingPlanService: BillingPlanService
     readonly billingEntitlementService: BillingEntitlementService;
+    readonly billingActivationService: BillingActivationService;
     readonly billingSubscriptionService: BillingSubscriptionService;
     readonly billingSyncService: BillingSyncService;
     readonly billingDevice: BillingDeviceService;
+    readonly billingLease: BillingLeaseService;
     constructor(
         private readonly repositories: BillingRepositoryRegistry
     ){
@@ -23,6 +27,15 @@ export class BillingServiceRegistry {
                 this.repositories.billingEntitlementOveride,
                 this.repositories.billingEntitlement
             );
+
+        this.billingLease = 
+            new BillingLeaseService()
+
+        this.billingActivationService =
+            new BillingActivationService(
+                this.billingEntitlementService,
+                this.billingLease
+            )
 
         this.billingSubscriptionService = 
             new BillingSubscriptionService(
