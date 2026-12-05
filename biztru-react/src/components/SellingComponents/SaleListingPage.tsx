@@ -39,6 +39,7 @@ import type {
 import { useBusinessLiveQuery } from "../../hooks/useBusinessLiveQuery";
 import { useBranchesLiveQuery } from "../../hooks/useBranches";
 import { useRouteAccess } from "../../hooks/useAuthGuard";
+import { toast } from "sonner";
 
 type StatusFilter = "all" | "completed" | "voided" | "refunded";
 type DateRangeFilter = "all" | "today" | "7days" | "30days" | "yearly";
@@ -1009,139 +1010,174 @@ export default function SalesListPage() {
     // -------------------------------------------------------
   // Submit refund
   // -------------------------------------------------------
+const submitRefund = useCallback(async () => {
+  if (!canIssueRefund) {
+    setRefundError("You do not have permission to process refunds.");
+    return;
+  }
 
-  const submitRefund = useCallback(async () => {
+  if (!selectedSale || !businessId || isRefunding) {
+    return;
+  }
 
-    if (!canIssueRefund) {
+  if (selectedSale.status !== "completed") {
+    setRefundError("Only completed sales can be refunded.");
+    return;
+  }
+
+  const quantity = Number(refundForm.quantity);
+  const available = getSaleQuantity(selectedSale);
+  const total = getSaleTotal(selectedSale);
+  const cost = getSaleCost(selectedSale);
+  const reason = refundForm.reason.trim();
+
+  const resolvedBranchId =
+    (selectedSale as SaleWithBranch).branchId ?? branchId;
+
+  if (!resolvedBranchId) {
+    setRefundError("A branch is required to process this refund.");
+    return;
+  }
+
+  if (
+    !Number.isSafeInteger(quantity) ||
+    quantity <= 0 ||
+    quantity > available
+  ) {
     setRefundError(
-      "You do not have permission to process refunds."
+      "Enter a valid quantity within the remaining sale quantity."
     );
     return;
   }
 
-    if (!selectedSale || !businessId || isRefunding) {
-      return;
-    }
+  if (!reason) {
+    setRefundError("A refund reason is required for the audit trail.");
+    return;
+  }
 
-    if (selectedSale.status !== "completed") {
-      setRefundError(
-        "Only completed sales can be refunded."
-      );
+  if (reason.length > 500) {
+    setRefundError("The refund reason cannot exceed 500 characters.");
+    return;
+  }
 
-      return;
-    }
+  if (total <= 0 || available <= 0) {
+    setRefundError(
+      "This sale has no refundable quantity or amount."
+    );
+    return;
+  }
 
-    const quantity = Number(refundForm.quantity);
-    const available = getSaleQuantity(selectedSale);
-    const total = getSaleTotal(selectedSale);
-    const cost = getSaleCost(selectedSale);
-    const reason = refundForm.reason.trim();
+  const fraction = quantity / available;
 
-    if (
-      !Number.isSafeInteger(quantity) ||
-      quantity <= 0 ||
-      quantity > available
-    ) {
-      setRefundError(
-        "Enter a valid quantity within the remaining sale quantity."
-      );
+  const subtotal = Number((total * fraction).toFixed(2));
+  const lineCostAmount = Number((cost * fraction).toFixed(2));
 
-      return;
-    }
+  if (!Number.isFinite(subtotal) || subtotal <= 0) {
+    setRefundError(
+      "The calculated refund amount must be greater than zero."
+    );
+    return;
+  }
 
-    if (!reason) {
-      setRefundError(
-        "A refund reason is required for the audit trail."
-      );
+  if (!Number.isFinite(lineCostAmount) || lineCostAmount < 0) {
+    setRefundError("The historical cost amount is invalid.");
+    return;
+  }
 
-      return;
-    }
+  /**
+   * IMPORTANT:
+   * This assumes getSaleTotal() returns the sale amount excluding tax.
+   * If it returns the tax-inclusive amount, calculate the proportional
+   * subtotal and tax separately from the original sale.
+   */
+  const taxAmount = 0;
+  const totalAmount = Number(
+    (subtotal + taxAmount).toFixed(2)
+  );
 
-    if (reason.length > 500) {
-      setRefundError(
-        "The refund reason cannot exceed 500 characters."
-      );
+  try {
+    setIsRefunding(true);
+    setRefundError(null);
+    setRefundSuccess(null);
 
-      return;
-    }
+    await app.sales.refundSale({
+      saleId: selectedSale.id,
+      mode: "LIVE",
+      branchId: resolvedBranchId,
 
-    if (total <= 0 || available <= 0) {
-      setRefundError(
-        "This sale has no refundable quantity or amount."
-      );
+      reason,
 
-      return;
-    }
+      subtotal,
+      taxAmount,
+      totalAmount,
 
-    const fraction = quantity / available;
+      refundMethod: "CASH",
 
-    const amount = Number(
-      (total * fraction).toFixed(2)
+      items: [
+        {
+          productId: selectedSale.productId,
+          productName: selectedSale.productName ?? null,
+
+          quantity,
+
+          unitPrice: Number(
+            (subtotal / quantity).toFixed(2)
+          ),
+
+          unitCostPrice: Number(
+            (lineCostAmount / quantity).toFixed(2)
+          ),
+
+          lineRefundAmount: subtotal,
+          lineCostAmount,
+
+          inventoryDisposition: "RESTOCK",
+        },
+      ],
+
+      payments: [
+        {
+          paymentMethod: "CASH",
+          amount: totalAmount,
+        },
+      ],
+    });
+
+    setRefundSuccess(
+      `Return recorded. Refund amount: ${formatNaira(totalAmount)}.`
     );
 
-    const costPrice = Number(
-      (cost * fraction).toFixed(2)
+    setRefundOpen(false);
+    setRefundForm(EMPTY_REFUND_FORM);
+
+    await load();
+    toast.success(`${selected?.productName} has been refunded successifully`)
+  } catch (error) {
+    console.error(
+      "[SalesListPage] Failed to process refund:",
+      error
     );
 
-    if (amount <= 0) {
-      setRefundError(
-        "The calculated refund amount must be greater than zero."
-      );
+    setRefundError(
+      error instanceof Error
+        ? error.message
+        : "The refund could not be completed. Check the sale and event history before retrying."
+    );
+  } finally {
+    setIsRefunding(false);
+  }
+}, [
+  canIssueRefund,
+  selectedSale,
+  businessId,
+  isRefunding,
+  refundForm,
+  branchId,
+  app,
+  load,
+]);
 
-      return;
-    }
-
-    try {
-      setIsRefunding(true);
-      setRefundError(null);
-      setRefundSuccess(null);
-
-      await app.sales.refundSale({
-        saleId: selectedSale.id,
-        amount,
-        costPrice,
-        quantity,
-        productId: selectedSale.productId,
-        reason,
-        branchId:
-          (selectedSale as SaleWithBranch).branchId ??
-          branchId ??
-          undefined,
-        mode: "LIVE",
-      });
-
-      setRefundSuccess(
-        `Return recorded. Refund amount: ${formatNaira(amount)}.`
-      );
-
-      setRefundOpen(false);
-      setRefundForm(EMPTY_REFUND_FORM);
-
-      await load();
-    } catch (error) {
-      console.error(
-        "[SalesListPage] Failed to process refund:",
-        error
-      );
-
-      setRefundError(
-        "The refund could not be completed. Check the sale and event history before retrying."
-      );
-    } finally {
-      setIsRefunding(false);
-    }
-  }, [
-    canIssueRefund,
-    selectedSale,
-    businessId,
-    isRefunding,
-    refundForm,
-    branchId,
-    app,
-    load,
-  ]);
-
-  useEffect(() => {
+useEffect(() => {
   if (!canIssueRefund && refundOpen) {
     setRefundOpen(false);
     setRefundError(null);

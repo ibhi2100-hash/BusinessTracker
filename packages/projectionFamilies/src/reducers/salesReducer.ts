@@ -1,3 +1,4 @@
+
 import {
   DomainEvent,
   Sales,
@@ -9,31 +10,30 @@ import {
 
 import { ProjectionReducer } from "../contracts/ProjectionReducer.js";
 
-/* ------------------------------------------------------------------ */
-/*  Event payloads                                                    */
-/* ------------------------------------------------------------------ */
-
 export interface SaleAddedPayload {
+  saleId?: string;
+
   productId: string;
-  productName: string ;
-  /** Unit sell price */
- 
+  productName: string;
+
   unitCostPrice: number;
   unitPrice: number;
 
   costPrice: number;
   quantity: number;
-  /** Optional precomputed line total (price × quantity) */
-  amount : number;
-  total : number;
+
+  amount: number;
+  total: number;
+
   paymentMethod: PaymentMethod;
+
   customerId: string | null;
   customerRef: string | null;
   invoiceId: string | null;
   note: string | null;
   saleGroupId: string | null;
+
   mode?: Mode;
-  /** If true, costPrice is already line total (unit × qty) */
   costIsLineTotal?: boolean;
 }
 
@@ -43,14 +43,26 @@ export interface SaleVoidedPayload {
 }
 
 export interface SaleRefundedPayload {
-  saleId?: string;
-  /** Money returned to customer */
-  amount: number;
-  /** Cost portion of refunded goods (optional) */
-  costPrice?: number;
-  quantity?: number;
-  productId?: string;
-  reason?: string;
+  refundId: string;
+  originalSaleId: string;
+
+  status: "COMPLETED";
+
+  subtotal: number;
+  taxAmount?: number;
+  totalAmount: number;
+
+  items: Array<{
+    productId: string;
+    quantity: number;
+    lineRefundAmount: number;
+    lineCostAmount: number;
+    inventoryDisposition:
+      | "RESTOCK"
+      | "QUARANTINE"
+      | "DAMAGED"
+      | "NO_RESTOCK";
+  }>;
 }
 
 export type SalesEventPayload =
@@ -58,9 +70,7 @@ export type SalesEventPayload =
   | SaleVoidedPayload
   | SaleRefundedPayload;
 
-/* ------------------------------------------------------------------ */
-/*  Reducer                                                           */
-/* ------------------------------------------------------------------ */
+const MONEY_TOLERANCE = 0.000001;
 
 export class SalesReducer
   implements ProjectionReducer<Sales, DomainEvent>
@@ -71,7 +81,9 @@ export class SalesReducer
   ): Sales {
     switch (event.type) {
       case salesEventType.SALE_ADDED:
-        return this.onSaleAdded(event as DomainEvent<SaleAddedPayload>);
+        return this.onSaleAdded(
+          event as DomainEvent<SaleAddedPayload>
+        );
 
       case salesEventType.SALE_VOIDED:
         return this.onSaleVoided(
@@ -91,29 +103,42 @@ export class SalesReducer
             `SalesReducer: cannot apply ${event.type} without existing state`
           );
         }
+
         return state;
     }
   }
 
-  /* ================================================================ */
-  /*  SALE_ADDED                                                      */
-  /* ================================================================ */
+  // ------------------------------------------------------------
+  // SALE_ADDED
+  // ------------------------------------------------------------
 
-  private onSaleAdded(event: DomainEvent<SaleAddedPayload>): Sales {
+  private onSaleAdded(
+    event: DomainEvent<SaleAddedPayload>
+  ): Sales {
     const p = event.payload;
-    const quantity = Math.max(0, Math.floor(Number(p.quantity) || 0));
-    const unitPrice = Number(p.unitPrice) || 0;
 
-    // Normalise cost to line total
-    const rawCost = Number(p.costPrice) || 0;
+    const quantity = Math.max(
+      0,
+      Math.floor(Number(p.quantity) || 0)
+    );
 
-    const total = p.amount
+    const total = Number(p.amount);
 
-    const profit = total - rawCost;
+    const cost = Number(p.costPrice);
+
+    if (!Number.isFinite(total) || total < 0) {
+      throw new Error("SALE_ADDED has an invalid sale amount");
+    }
+
+    if (!Number.isFinite(cost) || cost < 0) {
+      throw new Error("SALE_ADDED has an invalid historical cost");
+    }
+
     const now = event.createdAt ?? Date.now();
 
     return {
-      id: crypto.randomUUID(),
+      id: p.saleId ?? event.aggregateId,
+
       businessId: event.businessId,
       branchId: event.branchId!,
 
@@ -126,12 +151,14 @@ export class SalesReducer
       unitPrice: p.unitPrice,
 
       price: total,
-      costPrice: rawCost,
-      
+      costPrice: cost,
+
       total,
-      profit,
+
+      profit: total - cost,
 
       userId: event.actor?.userId,
+
       customerId: p.customerId,
       customerRef: p.customerRef,
       invoiceId: p.invoiceId,
@@ -140,7 +167,9 @@ export class SalesReducer
       note: p.note,
 
       status: "completed" as SaleStatus,
+
       saleGroupId: p.saleGroupId,
+
       mode: (p.mode ?? event.mode ?? "LIVE") as Mode,
 
       createdAt: now,
@@ -148,9 +177,9 @@ export class SalesReducer
     };
   }
 
-  /* ================================================================ */
-  /*  SALE_VOIDED                                                     */
-  /* ================================================================ */
+  // ------------------------------------------------------------
+  // SALE_VOIDED
+  // ------------------------------------------------------------
 
   private onSaleVoided(
     state: Sales | null,
@@ -158,25 +187,21 @@ export class SalesReducer
   ): Sales {
     if (!state) {
       throw new Error(
-        `SalesReducer: SALE_VOIDED requires existing sale (${event.aggregateId})`
+        `SALE_VOIDED requires existing sale ${event.aggregateId}`
       );
     }
-
-    const now = event.createdAt ?? Date.now();
 
     return {
       ...state,
       status: "voided",
-      note: event.payload?.reason ?? state.note ?? "Voided",
-      // Zero financial impact on reports that filter by status
-      // Keep original total/cost for audit; summary queries skip voided rows
-      updatedAt: now,
+      note: event.payload.reason ?? state.note ?? "Voided",
+      updatedAt: event.createdAt ?? Date.now(),
     };
   }
 
-  /* ================================================================ */
-  /*  SALE_REFUNDED                                                   */
-  /* ================================================================ */
+  // ------------------------------------------------------------
+  // SALE_REFUNDED
+  // ------------------------------------------------------------
 
   private onSaleRefunded(
     state: Sales | null,
@@ -184,45 +209,131 @@ export class SalesReducer
   ): Sales {
     if (!state) {
       throw new Error(
-        `SalesReducer: SALE_REFUNDED requires existing sale (${event.aggregateId})`
+        `SALE_REFUNDED requires existing sale ${event.payload.originalSaleId}`
       );
     }
 
     const p = event.payload;
-    const refundAmount = Math.max(0, Number(p.amount) || 0);
-    const refundCost = Math.max(0, Number(p.costPrice) || 0);
-    const refundQty = Math.max(0, Math.floor(Number(p.quantity) || 0));
-    const now = event.createdAt ?? Date.now();
 
-    // Full refund → mark refunded and zero the line
-    // Partial → reduce totals (simple model: one line, one refund state)
-    const isFull =
-      refundAmount >= state.total ||
-      (refundQty > 0 && refundQty >= state.quantity);
-
-    if (isFull) {
-      return {
-        ...state,
-        status: "refunded",
-        note: p.reason ?? state.note ?? "Refunded",
-        updatedAt: now,
-      };
+    if (p.originalSaleId !== state.id) {
+      throw new Error(
+        `Refund sale ID mismatch. Expected ${state.id}, received ${p.originalSaleId}`
+      );
     }
 
-    // Partial refund: reduce quantity / totals, keep status completed
-    // (or set a custom status if you prefer)
-    const nextQty = Math.max(0, state.quantity - refundQty);
-    const nextTotal = Math.max(0, state.total - refundAmount);
-    const nextCost = Math.max(0, state.costPrice - refundCost);
+    if (!Array.isArray(p.items) || p.items.length === 0) {
+      throw new Error("SALE_REFUNDED requires refund items");
+    }
+
+    // This projection represents one product line.
+    // Only apply the refund items belonging to this sale line.
+    const matchingItems = p.items.filter(
+      item => item.productId === state.productId
+    );
+
+    if (matchingItems.length === 0) {
+      throw new Error(
+        `Refund ${p.refundId} contains no items for sale product ${state.productId}`
+      );
+    }
+
+    const refundedQuantity = matchingItems.reduce(
+      (sum, item) => sum + Number(item.quantity),
+      0
+    );
+
+    const refundedAmount = matchingItems.reduce(
+      (sum, item) => sum + Number(item.lineRefundAmount),
+      0
+    );
+
+    const refundedCost = matchingItems.reduce(
+      (sum, item) => sum + Number(item.lineCostAmount),
+      0
+    );
+
+    if (
+      !Number.isSafeInteger(refundedQuantity) ||
+      refundedQuantity <= 0
+    ) {
+      throw new Error("Invalid refunded quantity");
+    }
+
+    if (
+      !Number.isFinite(refundedAmount) ||
+      refundedAmount < 0
+    ) {
+      throw new Error("Invalid refunded amount");
+    }
+
+    if (
+      !Number.isFinite(refundedCost) ||
+      refundedCost < 0
+    ) {
+      throw new Error("Invalid refunded historical cost");
+    }
+
+    const availableQuantity = state.quantity;
+
+    if (refundedQuantity > availableQuantity) {
+      throw new Error(
+        `Refund quantity ${refundedQuantity} exceeds remaining sale quantity ${availableQuantity}`
+      );
+    }
+
+    const availableAmount = state.total;
+    const availableCost = state.costPrice;
+
+    if (refundedAmount > availableAmount + MONEY_TOLERANCE) {
+      throw new Error(
+        `Refund amount ${refundedAmount} exceeds remaining sale amount ${availableAmount}`
+      );
+    }
+
+    if (refundedCost > availableCost + MONEY_TOLERANCE) {
+      throw new Error(
+        `Refund cost ${refundedCost} exceeds remaining sale cost ${availableCost}`
+      );
+    }
+
+    const remainingQuantity =
+      availableQuantity - refundedQuantity;
+
+    const remainingAmount = Math.max(
+      0,
+      availableAmount - refundedAmount
+    );
+
+    const remainingCost = Math.max(
+      0,
+      availableCost - refundedCost
+    );
+
+    // Fully refunded only when no quantity remains.
+    const fullyRefunded = remainingQuantity === 0;
+
+    const now = event.createdAt ?? Date.now();
 
     return {
       ...state,
-      quantity: nextQty,
-      total: nextTotal,
-      costPrice: nextCost,
-      profit: nextTotal - nextCost,
-      note: p.reason ?? state.note,
-      status: nextTotal <= 0 ? "refunded" : state.status,
+
+      quantity: remainingQuantity,
+
+      price: remainingAmount,
+      total: remainingAmount,
+
+      costPrice: remainingCost,
+
+      profit: remainingAmount - remainingCost,
+
+      status: fullyRefunded
+        ? "refunded"
+        : state.status,
+
+      note: fullyRefunded
+        ? `Fully refunded. ${p.refundId}`
+        : `Partially refunded. ${p.refundId}`,
+
       updatedAt: now,
     };
   }

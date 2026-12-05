@@ -1288,255 +1288,229 @@ const printProductLabels = useCallback(async (items: LiveProduct[]) => {
      QUICK SELL
      ========================================================== */
 
-  const handleQuickSell = useCallback(
-    async (
-      productId: string,
-      quantity: number,
-      negotiatedPrice?: number,
-    ) => {
-      if (!isPositiveQuantity(quantity)) {
-        toast.error("Enter a valid sale quantity.");
+      
+    const handleQuickSell = useCallback(
+      async (
+        productId: string,
+        quantity: number,
+        negotiatedPrice?: number,
+      ) => {
+        if (!canCreateSale) {
+          toast.error("You do not have permission to create sales.");
+          return;
+        }
+
+        if (!isPositiveQuantity(quantity)) {
+          toast.error("Enter a valid sale quantity.");
+          return;
+        }
+
+        const product = products.find(
+          (item) => item.id === productId,
+        );
+
+        if (!product) {
+          toast.error("Product is no longer available.");
+          return;
+        }
+
+        if (!resolvedBusinessId || !branchId) {
+          toast.error("Select an active business and branch before selling.");
+          return;
+        }
+
+        if (
+          !Number.isSafeInteger(product.quantity) ||
+          product.quantity < 0
+        ) {
+          toast.error("The product stock quantity is invalid.");
+          return;
+        }
+
+        const alreadyInCart = cartItems
+          .filter((item) => item.productId === productId)
+          .reduce((total, item) => total + item.quantity, 0);
+
+        if (alreadyInCart + quantity > product.quantity) {
+          toast.error(
+            "Insufficient stock after accounting for the current cart.",
+          );
+          return;
+        }
+
+        let actualSellingPrice: number;
+
+        try {
+          actualSellingPrice = resolveSellingPrice(
+            product.price,
+            negotiatedPrice,
+          );
+        } catch (error) {
+          toast.error(
+            getErrorMessage(error, "Enter a valid selling price."),
+          );
+          return;
+        }
+
+        try {
+          await runExclusiveAction(async () => {
+            await app.sales.createSale({
+              type: salesEventType.SALE_ADDED,
+              mode,
+              payload: {
+                businessId: resolvedBusinessId,
+                branchId,
+                productId: product.id,
+                productName: product.name,
+                quantity,
+                amount: actualSellingPrice * quantity,
+                unitPrice: actualSellingPrice,
+              },
+            });
+
+            toast.success(
+              `Sale completed: ${quantity} × ${product.name} at ${formatNaira(
+                actualSellingPrice,
+              )} each.`,
+            );
+          });
+        } catch (error) {
+          console.error("Quick sale failed:", error);
+
+          toast.error(
+            getErrorMessage(error, "Sale failed."),
+          );
+        }
+      },
+      [
+        canCreateSale,
+        products,
+        resolvedBusinessId,
+        branchId,
+        cartItems,
+        app.sales,
+        mode,
+        runExclusiveAction,
+      ],
+    );
+
+      /* ==========================================================
+        CHECKOUT
+        ========================================================== */
+
+      
+    const handleCheckout = useCallback(async () => {
+      if (!canCreateSale) {
+        toast.error("You do not have permission to create sales.");
         return;
       }
 
-      const product = products.find(
-        (item) => item.id === productId,
-      );
-
-      if (!product) {
-        toast.error("Product is no longer available.");
+      if (cartItems.length === 0) {
+        toast.error("Your cart is empty.");
         return;
       }
 
-      if (
-        !isValidMoney(product.price) ||
-        product.price <= 0 ||
-        !isValidMoney(product.costPrice)
-      ) {
-        toast.error("The product pricing is invalid.");
+      if (!resolvedBusinessId || !branchId) {
+        toast.error("Select an active business and branch before checkout.");
         return;
       }
 
-      if (
-        !Number.isSafeInteger(product.quantity) ||
-        product.quantity < 0
-      ) {
-        toast.error(
-          "The product stock quantity is invalid.",
+      // Preserve a snapshot so cart changes cannot alter this checkout.
+      const checkoutItems = cartItems.map((item) => ({ ...item }));
+
+      const checkoutQuantityByProduct = new Map<string, number>();
+
+      for (const item of checkoutItems) {
+        checkoutQuantityByProduct.set(
+          item.productId,
+          (checkoutQuantityByProduct.get(item.productId) ?? 0) +
+            item.quantity,
         );
-        return;
       }
 
-      const alreadyInCart = cartItems
-        .filter(
-          (item) => item.productId === productId,
-        )
-        .reduce(
-          (total, item) => total + item.quantity,
-          0,
+      // Validate every cart line before executing checkout.
+      for (const item of checkoutItems) {
+        if (
+          !isPositiveQuantity(item.quantity) ||
+          !isValidMoney(item.price) ||
+          item.price <= 0 ||
+          !Number.isSafeInteger(item.price)
+        ) {
+          toast.error("The cart contains an invalid item or quantity.");
+          return;
+        }
+
+        const product = products.find(
+          (candidate) => candidate.id === item.productId,
         );
 
-      if (
-        alreadyInCart + quantity > product.quantity
-      ) {
-        toast.error(
-          "Insufficient stock after accounting for the current cart.",
-        );
-        return;
-      }
+        if (!product) {
+          toast.error(`${item.name} is no longer available.`);
+          return;
+        }
 
-      let actualSellingPrice: number;
+        if (
+          !Number.isSafeInteger(product.quantity) ||
+          product.quantity < 0
+        ) {
+          toast.error(`The stock quantity for ${item.name} is invalid.`);
+          return;
+        }
 
-      try {
-        actualSellingPrice = resolveSellingPrice(
-          product.price,
-          negotiatedPrice,
-        );
-      } catch (error) {
-        toast.error(
-          getErrorMessage(
-            error,
-            "Enter a valid selling price.",
-          ),
-        );
-        return;
+        const requestedQuantity =
+          checkoutQuantityByProduct.get(item.productId) ?? 0;
+
+        if (requestedQuantity > product.quantity) {
+          toast.error(
+            `Insufficient stock for ${item.name}. ` +
+            `Requested: ${requestedQuantity}; available: ${product.quantity}.`,
+          );
+          return;
+        }
       }
 
       try {
         await runExclusiveAction(async () => {
-          const activeBranchId = requireBranchId();
+          const saleGroupId = crypto.randomUUID();
 
-          await app.sales.createSale({
-            type: salesEventType.SALE_ADDED,
+          await app.sales.createBatchSale({
+            saleId: saleGroupId,
             mode,
-            payload: {
-              branchId: activeBranchId,
-              productId: product.id,
-              productName: product.name,
-              quantity,
-              amount: actualSellingPrice * quantity,
-              costPrice: product.costPrice * quantity,
-              unitCostPrice: product.costPrice,
-              unitPrice: actualSellingPrice,
-            },
-          });
-
-          toast.success(
-            `Sale completed for ${product.name} at ${formatNaira(
-              actualSellingPrice,
-            )} each.`,
-          );
-        });
-      } catch (error) {
-        console.error("Quick sale failed:", error);
-
-        toast.error(
-          getErrorMessage(error, "Sale failed."),
-        );
-      }
-    },
-    [
-      products,
-      cartItems,
-      app.sales,
-      mode,
-      requireBranchId,
-      runExclusiveAction,
-    ],
-  );
-
-  /* ==========================================================
-     CHECKOUT
-     ========================================================== */
-
-  const handleCheckout = useCallback(async () => {
-    if (cartItems.length === 0) {
-      toast.error("Your cart is empty.");
-      return;
-    }
-
-    // Snapshot the current cart.
-    const checkoutItems = cartItems.map(
-      (item) => ({ ...item }),
-    );
-
-    // Validate aggregate quantity per product, not each
-    // negotiated-price line independently.
-    const checkoutQuantityByProduct =
-      new Map<string, number>();
-
-    for (const item of checkoutItems) {
-      checkoutQuantityByProduct.set(
-        item.productId,
-        (checkoutQuantityByProduct.get(
-          item.productId,
-        ) ?? 0) + item.quantity,
-      );
-    }
-
-    for (const item of checkoutItems) {
-      if (
-        !isPositiveQuantity(item.quantity) ||
-        !isValidMoney(item.price) ||
-        item.price <= 0 ||
-        !Number.isSafeInteger(item.price) ||
-        !isValidMoney(item.costPrice)
-      ) {
-        toast.error(
-          "The cart contains an invalid item or quantity.",
-        );
-        return;
-      }
-
-      const product = products.find(
-        (candidate) =>
-          candidate.id === item.productId,
-      );
-
-      if (!product) {
-        toast.error(
-          `${item.name} is no longer available.`,
-        );
-        return;
-      }
-
-      if (
-        !Number.isSafeInteger(product.quantity) ||
-        product.quantity < 0
-      ) {
-        toast.error(
-          `The stock quantity for ${item.name} is invalid.`,
-        );
-        return;
-      }
-
-      const totalRequested =
-        checkoutQuantityByProduct.get(
-          item.productId,
-        ) ?? 0;
-
-      if (totalRequested > product.quantity) {
-        toast.error(
-          `Insufficient stock for ${item.name}. Requested: ${totalRequested}; available: ${product.quantity}.`,
-        );
-        return;
-      }
-    }
-
-    try {
-      await runExclusiveAction(async () => {
-        const activeBranchId = requireBranchId();
-
-        /*
-         * This loop preserves the current sales API.
-         *
-         * It is not an atomic multi-line checkout. The sales
-         * service must provide idempotency and partial-checkout
-         * recovery to make retries safe if one line fails after
-         * earlier lines have committed.
-         */
-        for (const item of checkoutItems) {
-          await app.sales.createSale({
-            type: salesEventType.SALE_ADDED,
-            mode,
-            payload: {
-              branchId: activeBranchId,
+            businessId: resolvedBusinessId,
+            branchId,
+            lines: checkoutItems.map((item) => ({
               productId: item.productId,
               productName: item.name,
               quantity: item.quantity,
               amount: item.price * item.quantity,
-              costPrice:
-                item.costPrice * item.quantity,
-              unitCostPrice: item.costPrice,
-              unitPrice: item.price,
-            },
+            })),
           });
-        }
 
-        cartStore.clear();
-        setCartOpen(false);
+          // Only clear the cart after the API reports success.
+          cartStore.clear();
+          setCartOpen(false);
 
-        toast.success("Checkout completed.");
-      });
-    } catch (error) {
-      console.error("Checkout failed:", error);
+          toast.success("Checkout completed successfully.");
+        });
+      } catch (error) {
+        console.error("Checkout failed:", error);
 
-      toast.error(
-        `${getErrorMessage(
-          error,
-          "Checkout failed.",
-        )} The cart was preserved. Verify committed sales before retrying.`,
-      );
-    }
-  }, [
-    cartItems,
-    products,
-    app.sales,
-    cartStore,
-    mode,
-    requireBranchId,
-    runExclusiveAction,
-  ]);
+        toast.error(
+          `${getErrorMessage(error, "Checkout failed.")} ` +
+          `Your cart has been preserved. Verify committed sales before retrying.`,
+        );
+      }
+    }, [
+      canCreateSale,
+      cartItems,
+      products,
+      resolvedBusinessId,
+      branchId,
+      app.sales,
+      cartStore,
+      mode,
+      runExclusiveAction,
+    ]);
 
   /* ==========================================================
      RECEIVE STOCK

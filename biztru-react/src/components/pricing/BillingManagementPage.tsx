@@ -28,7 +28,7 @@ import {
 
 import { GlassCard } from "../ui/GlassCard";
 import { GlassButton } from "../ui/GlassButton";
-
+import { useNavigate } from "react-router-dom"
 import { useApplication } from "../../Biztru/services/ApplicationService/ApplicationContext";
 
 import type {
@@ -40,6 +40,7 @@ import type {
   BillingPaymentRecord,
   BillingSubscriptionRequestRecord,
   BillingLeaseRecord,
+  BillingRequestType,
 } from "../../Biztru/services/ApplicationService/API/billing/billingplanApi";
 
 /* -------------------------------------------------------------------------- */
@@ -65,6 +66,7 @@ type BillingData = {
   requests: BillingSubscriptionRequestRecord[];
   leases: BillingLeaseRecord[];
 };
+
 
 type LoadStatus = "idle" | "loading" | "success" | "error";
 
@@ -1690,7 +1692,7 @@ function ActivitySection({
 
 export function BillingManagementPage() {
   const app = useApplication();
-
+  const navigate = useNavigate();
   const {
     data,
     status,
@@ -1711,52 +1713,72 @@ export function BillingManagementPage() {
   const [actionSuccess, setActionSuccess] =
     useState<string | null>(null);
 
-  const handlePlanRequest = useCallback(
-    async (
-      plan: BillingPlanRecord,
-      version: BillingPlanVersionRecord
-    ) => {
-      const confirmed = window.confirm(
-        `Submit a subscription request for ${plan.name}, version ${version.planVersion}?`
+  
+const handlePlanRequest = useCallback(
+  async (
+    plan: BillingPlanRecord,
+    version: BillingPlanVersionRecord
+  ) => {
+    const confirmed = window.confirm(
+      `Submit a subscription request for ${plan.name}, version ${version.planVersion}?`
+    );
+
+    if (!confirmed) return;
+
+    setRequestingPlanId(plan.id);
+    setActionError(null);
+    setActionSuccess(null);
+
+    try {
+      const requestType =
+        data.subscription === null
+          ? "NEW"
+          : "UPGRADE";
+
+      const result = await app.billing.requestSubscription({
+        planId: plan.id,
+        planVersion: version.planVersion,
+        requestType,
+        subscriptionId: data.subscription?.id,
+      });
+
+      const requestId = result.request?.id;
+
+      if (!requestId) {
+        throw new Error(
+          "The subscription request was submitted, but the backend did not return a request ID."
+        );
+      }
+
+      setActionSuccess(
+        `Subscription request submitted successfully. Request ID: ${requestId}`
       );
 
-      if (!confirmed) return;
+      setActiveSection("activity");
 
-      setRequestingPlanId(plan.id);
-      setActionError(null);
-      setActionSuccess(null);
+      await reload();
 
-      try {
-        const requestType =
-          data.subscription === null
-            ? "NEW"
-            : "UPGRADE";
-
-        const result = await app.billing.requestSubscription({
-          planId: plan.id,
-          planVersion: version.planVersion,
-          requestType,
-        });
-
-        setActionSuccess(
-          `Subscription request submitted successfully. Request ID: ${result.requestId}`
-        );
-
-        await reload();
-
-        setActiveSection("activity");
-      } catch (cause) {
-        setActionError(
-          cause instanceof Error
-            ? cause.message
-            : "Unable to submit subscription request."
-        );
-      } finally {
-        setRequestingPlanId(null);
-      }
-    },
-    [app, data.subscription, reload]
-  );
+      navigate(
+        `/business/billing/payment?requestId=${encodeURIComponent(
+          requestId
+        )}&planId=${encodeURIComponent(
+          plan.id
+        )}&planVersion=${encodeURIComponent(
+          String(version.planVersion)
+        )}`
+      );
+    } catch (cause) {
+      setActionError(
+        cause instanceof Error
+          ? cause.message
+          : "Unable to submit subscription request."
+      );
+    } finally {
+      setRequestingPlanId(null);
+    }
+  },
+  [app, data.subscription, reload, navigate]
+);
 
   const renderSection = () => {
     switch (activeSection) {

@@ -1,112 +1,106 @@
-import type{
-    ProjectionConsumer,
-} from "@business/event-bus";
 
+import type { ProjectionConsumer } from "@business/event-bus";
 import {
-    BusinessEventTypes,
+  BusinessEventTypes,
 } from "@business/shared-types";
 import type { DomainEvent } from "@business/shared-types";
-import {
-    BranchReducer,
-} from "@business/projection-families";
+import { BranchReducer } from "@business/projection-families";
 
-import {
-    SQLiteBranchRepository,
-} from "../repositories/SQLiteProjectionRepository/SQLiteBranchRepository";
-
-import {
-    changeNotifier,
-} from "./changeNoifier";
+import { SQLiteBranchRepository } from "../repositories/SQLiteProjectionRepository/SQLiteBranchRepository";
+import { changeNotifier } from "./changeNoifier";
 
 import type { SQLiteStatementOperation } from "../../../../storage/statement/worker/WorkerProtocol";
-import type{ BranchPayload } from "../../../../services/ApplicationService/API/branch/branchRequest"; 
+import type { BranchPayload } from "../../../../services/ApplicationService/API/branch/branchRequest";
 
 export class BranchConsumer
-    implements ProjectionConsumer<DomainEvent> {
+  implements ProjectionConsumer<DomainEvent>
+{
+  readonly name = "branches";
 
-    readonly name = "branches";
-    private readonly repository: SQLiteBranchRepository
-    constructor(
-        repository: SQLiteBranchRepository
+  private readonly repository: SQLiteBranchRepository;
+  private readonly reducer = new BranchReducer();
+
+  constructor(repository: SQLiteBranchRepository) {
+    this.repository = repository;
+  }
+
+  /**
+   * Compatibility path only.
+   *
+   * The atomic projection coordinator must use buildOperations()
+   * and notify through afterCommit() after its transaction succeeds.
+   */
+  async handle(
+    events: readonly DomainEvent<BranchPayload>[],
+  ): Promise<void> {
+    let changed = false;
+
+    for (const event of events) {
+      if (event.type !== BusinessEventTypes.BRANCH_CREATED) {
+        continue;
+      }
+
+      const branch = this.reducer.reduce(null, event);
+
+      if (!branch) {
+        throw new Error(
+          `BranchReducer returned no branch for event ${event.type}, ` +
+          `aggregate ${event.aggregateId}.`,
+        );
+      }
+
+      await this.repository.upsert(branch);
+      changed = true;
+    }
+
+    if (changed) {
+      changeNotifier.notify(["branches"]);
+    }
+  }
+
+  /**
+   * Pure operation preparation.
+   * No database writes, reads, or mutable rebuild state.
+   */
+  buildOperations(
+    events: readonly DomainEvent<BranchPayload>[],
+  ): SQLiteStatementOperation[] {
+    const operations: SQLiteStatementOperation[] = [];
+
+    for (const event of events) {
+      if (event.type !== BusinessEventTypes.BRANCH_CREATED) {
+        continue;
+      }
+
+      const branch = this.reducer.reduce(null, event);
+
+      if (!branch) {
+        throw new Error(
+          `BranchReducer returned no branch for event ${event.type}, ` +
+          `aggregate ${event.aggregateId}.`,
+        );
+      }
+
+      operations.push(
+        this.repository.insertOperation(branch),
+      );
+    }
+
+    return operations;
+  }
+
+  /**
+   * Called by the atomic coordinator only after COMMIT succeeds.
+   */
+  afterCommit(
+    events: readonly DomainEvent<BranchPayload>[],
+  ): void {
+    if (
+      events.some(
+        event => event.type === BusinessEventTypes.BRANCH_CREATED,
+      )
     ) {
-        this.repository = repository
+      changeNotifier.notify(["branches"]);
     }
-
-
-    // =========================================================
-    // LIVE EVENT PROCESSING
-    // =========================================================
-
-    async handle(
-        events: readonly DomainEvent<BranchPayload>[]
-    ): Promise<void> {
-
-        for (const event of events) {
-
-            switch (event.type) {
-
-                case BusinessEventTypes.BRANCH_CREATED: {
-
-                    const branch =
-                        new BranchReducer().reduce(
-                            null,
-                            event
-                        );
-                    if(!branch){
-                        throw new Error("No Branch we gets")
-                    }
-
-                    await this.repository.upsert(
-                        branch
-                    );
-
-                    changeNotifier.notify([
-                        "branches",
-                    ]);
-
-                    break;
-                }
-            }
-        }
-    }
-
-
-    // =========================================================
-    // PROJECTION REBUILD
-    // =========================================================
-
-    buildOperations(
-        events: readonly DomainEvent<BranchPayload>[]
-    ): SQLiteStatementOperation[] {
-
-        const operations:
-            SQLiteStatementOperation[] = [];
-
-        for (const event of events) {
-
-            switch (event.type) {
-
-                case BusinessEventTypes.BRANCH_CREATED: {
-
-                    const branch =
-                        new BranchReducer().reduce(
-                            null,
-                            event
-                        );
-                    if(!branch){
-                        throw new Error("The Branch does exists")
-                    }
-                    operations.push(
-                        this.repository.insertOperation(
-                            branch
-                        )
-                    );
-
-                    break;
-                }
-            }
-        }
-
-        return operations;
-    }
+  }
 }

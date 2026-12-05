@@ -1,14 +1,13 @@
 import { DomainEvent, Sales, Mode, PaymentMethod } from "@business/shared-types";
 import { ProjectionReducer } from "../contracts/ProjectionReducer.js";
 export interface SaleAddedPayload {
+    saleId?: string;
     productId: string;
     productName: string;
-    /** Unit sell price */
     unitCostPrice: number;
     unitPrice: number;
     costPrice: number;
     quantity: number;
-    /** Optional precomputed line total (price × quantity) */
     amount: number;
     total: number;
     paymentMethod: PaymentMethod;
@@ -18,7 +17,6 @@ export interface SaleAddedPayload {
     note: string | null;
     saleGroupId: string | null;
     mode?: Mode;
-    /** If true, costPrice is already line total (unit × qty) */
     costIsLineTotal?: boolean;
 }
 export interface SaleVoidedPayload {
@@ -26,14 +24,19 @@ export interface SaleVoidedPayload {
     reason?: string;
 }
 export interface SaleRefundedPayload {
-    saleId?: string;
-    /** Money returned to customer */
-    amount: number;
-    /** Cost portion of refunded goods (optional) */
-    costPrice?: number;
-    quantity?: number;
-    productId?: string;
-    reason?: string;
+    refundId: string;
+    originalSaleId: string;
+    status: "COMPLETED";
+    subtotal: number;
+    taxAmount?: number;
+    totalAmount: number;
+    items: Array<{
+        productId: string;
+        quantity: number;
+        lineRefundAmount: number;
+        lineCostAmount: number;
+        inventoryDisposition: "RESTOCK" | "QUARANTINE" | "DAMAGED" | "NO_RESTOCK";
+    }>;
 }
 export type SalesEventPayload = SaleAddedPayload | SaleVoidedPayload | SaleRefundedPayload;
 export declare class SalesReducer implements ProjectionReducer<Sales, DomainEvent> {

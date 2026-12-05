@@ -43,3 +43,11 @@ export const FIND_BY_BRANCH_ID = `
   WHERE branchId = ?
     AND businessId = ?
 `;
+export const FIND_BY_PRODUCT_BRANCH = `
+  SELECT *
+  FROM inventories
+  WHERE productId = ?
+    AND branchId = ?
+    AND businessId = ?
+  LIMIT 1
+`;

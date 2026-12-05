@@ -29,4 +29,9 @@ export const InventoryStatementDefinition: StatementDefinition[] = [
         sql: SQL.FIND_BY_BRANCH_ID,
     },
 
+    {
+        key: inventoryKeys.findByProductBranch,
+        sql: SQL.FIND_BY_PRODUCT_BRANCH
+    }
+
 ];

@@ -321,6 +321,7 @@ export interface CreateSubscriptionRequest {
   planId: string;
   planVersion: number;
   requestType: BillingRequestType;
+  subscriptionId?: string;
   branchId?: string;
   note?: string;
   idempotencyKey?: string;
@@ -586,6 +587,18 @@ interface BackendBillingSyncResponse {
   serverTime: string | number;
   snapshot: BackendBillingSnapshotPayload;
 }
+
+export interface CreateSubscriptionResponse {
+  message: string;
+  request: {
+    id: string;
+    requestedPlanId: string;
+    requestedPlanVersion: number;
+    requestType: BillingRequestType;
+    status: string;
+  };
+}
+
 
 
 /* =========================================================
@@ -1105,40 +1118,61 @@ export class BillingApi {
    * This does not directly activate or change a subscription.
    * The platform reviews and approves the request.
    */
+  
   async requestSubscription(
     request: CreateSubscriptionRequest
-  ): Promise<{ requestId: string }> {
+  ): Promise<CreateSubscriptionResponse> {
     const app = await this.getApp();
 
     if (!app.businessId) {
       throw new Error("Business ID is missing");
     }
 
-    if (!request.planId || request.planVersion < 1) {
+    if (!request.planId?.trim()) {
+      throw new Error("A plan ID is required");
+    }
+
+    if (
+      !Number.isInteger(request.planVersion) ||
+      request.planVersion < 1
+    ) {
+      throw new Error("A valid plan version is required");
+    }
+
+    if (
+      !["NEW", "UPGRADE", "DOWNGRADE", "RENEWAL"].includes(
+        request.requestType
+      )
+    ) {
+      throw new Error("Invalid subscription request type");
+    }
+
+    if (
+      request.requestType !== "NEW" &&
+      !request.subscriptionId
+    ) {
       throw new Error(
-        "A valid plan and plan version are required"
+        "An existing subscription ID is required for this request"
       );
     }
 
     const idempotencyKey =
       request.idempotencyKey ?? crypto.randomUUID();
 
-    return this.backend.post<{
-      requestId: string;
-    }>(
+    return this.backend.post<CreateSubscriptionResponse>(
       "/business/billing/subscriptions/requests",
       {
-        planId: request.planId,
-        planVersion: request.planVersion,
+        requestedPlanId: request.planId,
+        requestedPlanVersion: request.planVersion,
         requestType: request.requestType,
-        branchId: request.branchId,
-        note: request.note,
+        subscriptionId: request.subscriptionId,
       },
       {
         idempotencyKey,
       }
     );
   }
+
 
   /* =====================================================
      5. LOCAL SUBSCRIPTION READS

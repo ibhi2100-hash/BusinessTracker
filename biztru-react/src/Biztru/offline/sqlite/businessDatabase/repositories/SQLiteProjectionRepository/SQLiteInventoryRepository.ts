@@ -131,8 +131,22 @@ export class SQLiteInventoryRepository
 
         return this.statements.update.query<Inventory>([]);
     }
-}
 
+    async findByProductBranch(
+        productId: string,
+        branchId: string,
+        businessId: string
+    ): Promise<Inventory | null> {
+        const rows =
+            await this.statements.findByProductBranch.query<Inventory>([
+                productId,
+                branchId,
+                businessId,
+            ]);
+        return rows[0] ?? null;
+    }
+
+}
 
 // ================================================================
 // MAPPER

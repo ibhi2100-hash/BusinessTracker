@@ -8,4 +8,5 @@ export * from "./reducers/salesReducer.js"
 export * from "./reducers/expenseReducer.js";
 export * from "./reducers/employee/employeeReducer.js"
 export * from "./reducers/RefundReducer.js"
+export { SaleRefundedPayload } from "./reducers/inventoryReducer.js";
 

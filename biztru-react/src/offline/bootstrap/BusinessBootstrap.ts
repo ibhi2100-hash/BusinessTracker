@@ -59,7 +59,7 @@ implements Lifecycle {
                 runtime
             );
         const projectionBus = 
-            await this.createProjectionBus();
+            await this.createProjectionBus(runtime);
 
         this.createConsumers(
             projectionBus,
@@ -321,10 +321,20 @@ private async createSynchronization(
         network
     );
 }
-   private async createProjectionBus(){
-    return new ProjectionEventBus()
-   }
+   private async createProjectionBus(
+        runtime: BusinessRuntime
+    ): Promise<ProjectionEventBus> {
 
+        return new ProjectionEventBus(
+            async (operations) => {
+
+                await runtime.transactionManager.run(
+                    [...operations]
+                );
+
+            }
+        );
+    }
    private createConsumers(
         bus: ProjectionEventBus,
         repositories: BusinessRepositoryRegistry

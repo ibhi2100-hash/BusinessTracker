@@ -10,6 +10,8 @@ export const inventoryKeys = {
 
     inventoryUpdate: "inventory_update",
 
-    findByBranchId: "find_by_branchId"
+    findByBranchId: "find_by_branchId",
+
+    findByProductBranch: "find_by_product_branch"
 
 }

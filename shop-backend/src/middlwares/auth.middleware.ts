@@ -35,7 +35,7 @@ export function authMiddleware(
     const decoded =
       tokenService.verifyAccessToken(token);
 
-    if (!decoded.userId || !decoded.businessId) {
+    if (!decoded.userId) {
       return res.status(401).json({
         message: "A valid business access token is required",
       });
@@ -44,9 +44,9 @@ export function authMiddleware(
     const authUser: AuthUser = {
       id: decoded.userId,
       email: decoded.email,
-      businessId: decoded.businessId,
-      branchId: decoded.branchId!,
-      role: decoded.role as "ADMIN" | "STAFF",
+      businessId: decoded.businessId ?? null,
+      branchId: decoded.branchId ?? null,
+      role: decoded.role
     };
 
     req.user = authUser;

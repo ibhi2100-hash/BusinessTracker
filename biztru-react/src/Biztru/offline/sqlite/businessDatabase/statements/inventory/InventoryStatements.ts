@@ -42,4 +42,10 @@ export class InventoryStatements {
             inventoryKeys.findByBranchId
         );
      }
+
+    get findByProductBranch() {
+        return this.manager.get(
+            inventoryKeys.findByProductBranch
+        );
+    }
 }

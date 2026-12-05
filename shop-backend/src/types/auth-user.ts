@@ -1,8 +1,8 @@
 export interface AuthUser {
   id: string;
   email: string;
-  businessId: string;
-  branchId: string;   // active branch context
-  role?: "ADMIN" | "STAFF"; 
+  businessId: string | null;
+  branchId: string | null;   // active branch context
+  role?: string 
   
 }

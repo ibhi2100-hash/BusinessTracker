@@ -1,5 +1,5 @@
 
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 
 /* ------------------------------------------------------------------ */
 /* PUBLIC PAGES                                                       */
@@ -68,6 +68,15 @@ import {
 } from "../components/pricing/BillingManagementPage";
 
 /* ------------------------------------------------------------------ */
+/* BUSINESS BILLING                                                   */
+/* ------------------------------------------------------------------ */
+
+import BusinessCheckoutPage from "../pages/business/billing/BusinessCheckoutPage";
+import BusinessPaymentsPage from "../pages/business/billing/BusinessPaymentsPage";
+import BusinessSubscriptionPage from "../pages/business/billing/BusinessSubscriptionPage";
+import BusinessInvoicesPage from "../pages/business/billing/BusinessInvoicesPage";
+
+/* ------------------------------------------------------------------ */
 /* LAYOUT AND GUARDS                                                  */
 /* ------------------------------------------------------------------ */
 
@@ -114,10 +123,12 @@ export function AppRouter() {
       {/* ============================================================ */}
 
       <Route element={<AuthGuard requireAuth />}>
+
         <Route
           path="/onboarding-business"
           element={<OnboardingBusinessPage />}
         />
+
       </Route>
 
       {/* ============================================================ */}
@@ -134,6 +145,7 @@ export function AppRouter() {
           />
         }
       >
+
         <Route
           path="/onboarding"
           element={<OnboardingPage />}
@@ -148,6 +160,7 @@ export function AppRouter() {
           path="/onboarding-opening-cash"
           element={<OpeningCashPage />}
         />
+
       </Route>
 
       {/* ============================================================ */}
@@ -164,7 +177,9 @@ export function AppRouter() {
           />
         }
       >
+
         <Route element={<AppShell />}>
+
           <Route element={<ApplicationShell />}>
 
             {/* ====================================================== */}
@@ -190,7 +205,9 @@ export function AppRouter() {
               }
             >
 
-              {/* OWNER DASHBOARD */}
+              {/* -------------------------------------------------- */}
+              {/* OWNER DASHBOARD                                    */}
+              {/* -------------------------------------------------- */}
 
               <Route
                 path="/owner-dashboard"
@@ -205,6 +222,10 @@ export function AppRouter() {
                 }
               />
 
+              {/* -------------------------------------------------- */}
+              {/* BUSINESS BRANCHES                                  */}
+              {/* -------------------------------------------------- */}
+
               <Route
                 path="/owner/branches"
                 element={
@@ -217,8 +238,6 @@ export function AppRouter() {
                   </AuthGuard>
                 }
               />
-
-              {/* ADD BUSINESS BRANCH */}
 
               <Route
                 path="/owner/branches/add"
@@ -233,7 +252,9 @@ export function AppRouter() {
                 }
               />
 
-              {/* OWNER VIEW OF A SELECTED BRANCH'S INVENTORY */}
+              {/* -------------------------------------------------- */}
+              {/* OWNER BRANCH INVENTORY                             */}
+              {/* -------------------------------------------------- */}
 
               <Route
                 path="/owner/branches/:branchId/inventory"
@@ -247,6 +268,10 @@ export function AppRouter() {
                   </AuthGuard>
                 }
               />
+
+              {/* -------------------------------------------------- */}
+              {/* OWNER BRANCH SALES                                 */}
+              {/* -------------------------------------------------- */}
 
               <Route
                 path="/owner/branches/:branchId/sales"
@@ -274,7 +299,9 @@ export function AppRouter() {
                 }
               />
 
-              {/* BRANCH PRODUCT ALLOCATION / INITIALIZATION */}
+              {/* -------------------------------------------------- */}
+              {/* BRANCH PRODUCT ALLOCATION                          */}
+              {/* -------------------------------------------------- */}
 
               <Route
                 path="/owner/branches/:branchId/products"
@@ -289,7 +316,10 @@ export function AppRouter() {
                 }
               />
 
-              
+              {/* -------------------------------------------------- */}
+              {/* BRANCH CONTROL ROOM                                */}
+              {/* -------------------------------------------------- */}
+
               <Route
                 path="/owner/branches/:branchId/control-room"
                 element={
@@ -307,9 +337,9 @@ export function AppRouter() {
                 }
               />
 
-
-
-              {/* BILLING */}
+              {/* ================================================== */}
+              {/* BILLING MANAGEMENT                                 */}
+              {/* ================================================== */}
 
               <Route
                 path="/settings/billing"
@@ -320,6 +350,101 @@ export function AppRouter() {
                     context={{ type: "BUSINESS" }}
                   >
                     <BillingManagementPage />
+                  </AuthGuard>
+                }
+              />
+
+              {/* -------------------------------------------------- */}
+              {/* BILLING PLANS                                      */}
+              {/* -------------------------------------------------- */}
+
+              <Route
+                path="/business/billing"
+                element={
+                  <Navigate
+                    to="/business/billing/plans"
+                    replace
+                  />
+                }
+              />
+
+              <Route
+                path="/business/billing/plans"
+                element={
+                  <AuthGuard
+                    roles={["CEO", "ADMIN"]}
+                    permissions={["billing:manage"]}
+                    context={{ type: "BUSINESS" }}
+                  >
+                    <BillingManagementPage />
+                  </AuthGuard>
+                }
+              />
+
+              {/* -------------------------------------------------- */}
+              {/* SUBSCRIPTION REVIEW / CHECKOUT                      */}
+              {/* -------------------------------------------------- */}
+
+              <Route
+                path="/business/billing/checkout/:planId"
+                element={
+                  <AuthGuard
+                    roles={["CEO", "ADMIN"]}
+                    permissions={["billing:manage"]}
+                    context={{ type: "BUSINESS" }}
+                  >
+                    <BusinessCheckoutPage />
+                  </AuthGuard>
+                }
+              />
+
+              {/* -------------------------------------------------- */}
+              {/* CURRENT SUBSCRIPTION                               */}
+              {/* -------------------------------------------------- */}
+
+              <Route
+                path="/business/billing/subscription"
+                element={
+                  <AuthGuard
+                    roles={["CEO", "ADMIN"]}
+                    permissions={["billing:manage"]}
+                    context={{ type: "BUSINESS" }}
+                  >
+                    <BusinessSubscriptionPage />
+                  </AuthGuard>
+                }
+              />
+
+              {/* -------------------------------------------------- */}
+              {/* PAYMENT HISTORY                                    */}
+              {/* -------------------------------------------------- */}
+
+              <Route
+                path="/business/billing/payments"
+                element={
+                  <AuthGuard
+                    roles={["CEO", "ADMIN"]}
+                    permissions={["billing:manage"]}
+                    context={{ type: "BUSINESS" }}
+                  >
+                    <BusinessPaymentsPage />
+                  </AuthGuard>
+                }
+              />
+
+              {/* -------------------------------------------------- */}
+              {/* INVOICE HISTORY                                    */}
+              {/* -------------------------------------------------- */}
+
+              <Route
+                path="/business/billing/invoices"
+                element={
+                  <AuthGuard
+                    roles={["CEO", "ADMIN"]}
+                    permissions={["billing:manage"]}
+                    context={{ type: "BUSINESS" }}
+                  >
+                    <BusinessInvoicesPage />
                   </AuthGuard>
                 }
               />
@@ -338,7 +463,9 @@ export function AppRouter() {
               }
             >
 
-              {/* BRANCH DASHBOARD */}
+              {/* -------------------------------------------------- */}
+              {/* BRANCH DASHBOARD                                   */}
+              {/* -------------------------------------------------- */}
 
               <Route
                 path="/dashboard"
@@ -353,10 +480,8 @@ export function AppRouter() {
                 }
               />
 
-              {/* OWNER-SELECTED BRANCH DASHBOARD */}
-
               <Route
-                path="owner/branches/:branchId"
+                path="/owner/branches/:branchId"
                 element={
                   <AuthGuard
                     roles={["CEO", "ADMIN", "MANAGER"]}
@@ -369,7 +494,7 @@ export function AppRouter() {
               />
 
               <Route
-                path="owner/branches/:branchId/dashboard"
+                path="/owner/branches/:branchId/dashboard"
                 element={
                   <AuthGuard
                     roles={["CEO", "ADMIN", "MANAGER"]}
@@ -381,7 +506,9 @@ export function AppRouter() {
                 }
               />
 
-              {/* TEAM MANAGEMENT */}
+              {/* -------------------------------------------------- */}
+              {/* TEAM MANAGEMENT                                    */}
+              {/* -------------------------------------------------- */}
 
               <Route
                 path="/settings/team"
@@ -395,6 +522,7 @@ export function AppRouter() {
                   </AuthGuard>
                 }
               />
+
               <Route
                 path="/owner/branches/:branchId/settings/team"
                 element={
@@ -407,7 +535,6 @@ export function AppRouter() {
                   </AuthGuard>
                 }
               />
-
 
               <Route
                 path="/team"
@@ -422,7 +549,9 @@ export function AppRouter() {
                 }
               />
 
-              {/* INVENTORY */}
+              {/* -------------------------------------------------- */}
+              {/* INVENTORY                                          */}
+              {/* -------------------------------------------------- */}
 
               <Route
                 path="/inventory"
@@ -437,7 +566,9 @@ export function AppRouter() {
                 }
               />
 
-              {/* SALES HISTORY */}
+              {/* -------------------------------------------------- */}
+              {/* SALES HISTORY                                      */}
+              {/* -------------------------------------------------- */}
 
               <Route
                 path="/sales/list"
@@ -458,7 +589,9 @@ export function AppRouter() {
                 }
               />
 
-              {/* SALES CREATION */}
+              {/* -------------------------------------------------- */}
+              {/* SALES CREATION                                     */}
+              {/* -------------------------------------------------- */}
 
               <Route
                 path="/sales"
@@ -479,7 +612,9 @@ export function AppRouter() {
                 }
               />
 
-              {/* BUYING ANALYSIS */}
+              {/* -------------------------------------------------- */}
+              {/* BUYING ANALYSIS                                    */}
+              {/* -------------------------------------------------- */}
 
               <Route
                 path="/sales/analysis"
@@ -494,7 +629,9 @@ export function AppRouter() {
                 }
               />
 
-              {/* CAPITAL INJECTION */}
+              {/* -------------------------------------------------- */}
+              {/* CAPITAL INJECTION                                  */}
+              {/* -------------------------------------------------- */}
 
               <Route
                 path="/capital/inject"
@@ -509,7 +646,9 @@ export function AppRouter() {
                 }
               />
 
-              {/* CAPITAL WITHDRAWAL */}
+              {/* -------------------------------------------------- */}
+              {/* CAPITAL WITHDRAWAL                                 */}
+              {/* -------------------------------------------------- */}
 
               <Route
                 path="/capital/withdraw"
@@ -524,7 +663,9 @@ export function AppRouter() {
                 }
               />
 
-              {/* EXPENSES */}
+              {/* -------------------------------------------------- */}
+              {/* EXPENSES                                           */}
+              {/* -------------------------------------------------- */}
 
               <Route
                 path="/expenses"
@@ -552,7 +693,9 @@ export function AppRouter() {
                 }
               />
 
-              {/* BRANCH REPORTS */}
+              {/* -------------------------------------------------- */}
+              {/* BRANCH REPORTS                                     */}
+              {/* -------------------------------------------------- */}
 
               <Route
                 element={
@@ -563,6 +706,7 @@ export function AppRouter() {
                   />
                 }
               >
+
                 <Route
                   path="/reports"
                   element={<ReportsDashboardPage />}
@@ -577,9 +721,12 @@ export function AppRouter() {
                   path="/reports/yearly"
                   element={<YearlyReportsPage />}
                 />
+
               </Route>
 
-              {/* SYNCHRONIZATION */}
+              {/* -------------------------------------------------- */}
+              {/* SYNCHRONIZATION                                    */}
+              {/* -------------------------------------------------- */}
 
               <Route
                 path="/sync-management"
@@ -615,7 +762,9 @@ export function AppRouter() {
             />
 
           </Route>
+
         </Route>
+
       </Route>
 
       {/* ============================================================ */}

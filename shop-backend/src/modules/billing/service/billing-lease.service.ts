@@ -8,7 +8,7 @@ import { BillingLeaseStatus } from "../../../infrastructure/postgresql/prisma/ge
 import { prisma } from "../../../infrastructure/postgresql/prismaClient.js";
 
 
-interface LeaseConfig {
+export interface LeaseConfig {
   privateKeyPem: string;
   publicKeyPem: string;
   keyId: string;

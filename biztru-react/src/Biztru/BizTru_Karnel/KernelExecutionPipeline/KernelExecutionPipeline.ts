@@ -63,7 +63,7 @@ implements PipelineKernel {
             logicalClock,
             expectedAggregateVersion
         );
-           
+    console.log("This is the Event that is generated: ", event)
         const operations: SQLiteStatementOperation[] = [
             ...this.eventStore.appendOperations([event]),
 
