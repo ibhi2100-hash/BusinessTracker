@@ -185,7 +185,57 @@ export class BillingPaymentController {
       return this.handleError(res, error);
     }
   }
+  async verifyByReference(
+    req: AuthenticatedRequest,
+    res: Response,
+  ): Promise<Response> {
+    try {
+      const businessId = req.user?.businessId;
+      const reference = req.body?.reference;
 
+      if (!businessId) {
+        return res.status(400).json({
+          success: false,
+          message: "Business context is required",
+        });
+      }
+
+      if (
+        typeof reference !== "string" ||
+        !reference.trim()
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "A valid payment reference is required",
+        });
+      }
+
+      const payment =
+        await this.paymentService.getPaymentByProviderReference(
+          businessId,
+          reference.trim(),
+        );
+
+      if (!payment) {
+        return res.status(404).json({
+          success: false,
+          message: "Payment not found",
+        });
+      }
+
+      const result =
+        await this.providerService.verifyPayment(payment.id);
+
+      return res.status(200).json(
+        serializeBigInt({
+          success: true,
+          ...result,
+        }),
+      );
+    } catch (error) {
+      return this.handleError(res, error);
+    }
+  }  
   private handleError(
     res: Response,
     error: unknown,

@@ -66,5 +66,13 @@ export function createBusinessBillingPaymentRoutes(
     )
   );
 
+  router.post(
+    "/payments/verify",
+    authenticateBusiness,
+    controllerAction(
+      controller.verifyByReference.bind(controller)
+    )
+  );
+
   return router;
 }

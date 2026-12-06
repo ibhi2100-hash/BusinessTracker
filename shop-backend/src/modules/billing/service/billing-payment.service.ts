@@ -627,6 +627,28 @@ export class BillingPaymentService {
     });
   }
 
+  async getPaymentByProviderReference(
+    businessId: string,
+    providerReference: string,
+  ) {
+    return prisma.billingPayment.findFirst({
+      where: {
+        businessId,
+        providerReference,
+        provider: BillingProvider.PAYSTACK,
+      },
+      include: {
+        attempts: true,
+        allocations: {
+          include: {
+            invoice: true,
+          },
+        },
+        refunds: true,
+      },
+    });
+  }
+
   async listPayments(
     businessId: string,
     take = 50

@@ -599,6 +599,48 @@ export interface CreateSubscriptionResponse {
   };
 }
 
+export type BillingPaymentVerificationStatus =
+  | "SUCCEEDED"
+  | "PENDING"
+  | "FAILED"
+  | "REQUIRES_RECONCILIATION";
+
+export interface VerifyBillingPaymentRequest {
+  reference: string;
+}
+
+export interface VerifyBillingPaymentResponse {
+  success: boolean;
+
+  /**
+   * Whether the provider has confirmed successful payment.
+   */
+  verified: boolean;
+
+  paymentId: string;
+
+  providerStatus: string;
+
+  providerResult?: {
+    successful: boolean;
+    reference: string;
+    providerStatus: string;
+    amountMinor: bigint | string | number;
+    currency: string;
+    [key: string]: unknown;
+  };
+
+  /**
+   * These fields should be returned when the backend
+   * confirmation coordinator has completed its work.
+   */
+  status?: BillingPaymentVerificationStatus;
+
+  subscriptionStatus?: BillingSubscriptionStatus | null;
+
+  message?: string;
+}
+
 export type BillingPaymentProvider = "PAYSTACK";
 
 export interface InitializeBillingPaymentRequest {
@@ -1495,6 +1537,49 @@ export class BillingApi {
 
       return response;
     }
+
+   async verifyPayment(
+    reference: string,
+    options?: {
+      signal?: AbortSignal;
+    }
+  ): Promise<VerifyBillingPaymentResponse> {
+    await this.getApp();
+
+    const normalizedReference = reference?.trim();
+
+    if (!normalizedReference) {
+      throw new Error(
+        "Payment reference is required."
+      );
+    }
+
+    const response =
+      await this.backend.post<VerifyBillingPaymentResponse>(
+        "/business/billing/payments/verify",
+        {
+          reference: normalizedReference,
+        },
+        {
+          signal: options?.signal,
+        }
+      );
+
+    if (!response) {
+      throw new Error(
+        "Payment verification returned an empty response."
+      );
+    }
+
+    if (!response.success) {
+      throw new Error(
+        response.message ||
+        "Payment verification failed."
+      );
+    }
+
+    return response;
+  } 
 
 
   private toEpoch(value: string | number | null): number | null {
