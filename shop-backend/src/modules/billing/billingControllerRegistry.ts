@@ -2,9 +2,11 @@ import { BillingServiceRegistry } from "./billingServiceRegistry.js";
 import { BillingActivationController } from "./controllers/billing-activation.controller.js";
 import { BillingDeviceController } from "./controllers/billing-device.controller.js";
 import { BillingEntitlementController } from "./controllers/billing-entitlement.controller.js";
+import { BillingLeaseController } from "./controllers/billing-lease.controller.js";
 import { BillingPlanController } from "./controllers/billing-plan.controller.js";
 import { BillingSubscriptionController } from "./controllers/billing-subscription.controller.js";
 import { BillingSyncController } from "./controllers/billing-sync.controller.js";
+import { BillingPaymentController } from "./controllers/billling-payment.controller.js";
 
 export class BillingControllerRegistry {
     readonly billingPlanController: BillingPlanController
@@ -13,6 +15,9 @@ export class BillingControllerRegistry {
     readonly billingDeviceController: BillingDeviceController;
     readonly billingEntitlements: BillingEntitlementController;
     readonly billingActivation: BillingActivationController;
+    readonly billingPaymentController: BillingPaymentController;
+    readonly billingLeasesController: BillingLeaseController;
+
     constructor(
         private readonly services: BillingServiceRegistry
     ){
@@ -44,7 +49,19 @@ export class BillingControllerRegistry {
         this.billingActivation = 
             new BillingActivationController(
                 this.services.billingActivationService
-            )
+            );
+
+        this.billingPaymentController = 
+            new BillingPaymentController(
+                this.services.billingPayment,
+                this.services.billingProvider,
+                this.services.subscriptionCheckoutService
+            );
+
+        this.billingLeasesController = 
+            new BillingLeaseController(
+                this.services.billingLease
+            );
     }
 
 

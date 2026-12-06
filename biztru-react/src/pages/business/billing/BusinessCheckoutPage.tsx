@@ -111,44 +111,58 @@ export default function BusinessCheckoutPage() {
     void load();
   }, [load]);
 
-  const submit = async () => {
-    if (!plan || !version || !accepted || isOffline || processing) {
-      return;
-    }
+ 
+const submit = async () => {
+  if (!plan || !version || !accepted || isOffline || processing) {
+    return;
+  }
 
-    if (subscription) {
-      setError(
-        "Your business already has a subscription. Plan changes require an upgrade or downgrade request."
+  if (subscription) {
+    setError(
+      "Your business already has a subscription. Plan changes require an upgrade or downgrade request."
+    );
+    return;
+  }
+
+  try {
+    setProcessing(true);
+    setError("");
+
+    const response = await app.billing.requestSubscription({
+      planId: plan.id,
+      planVersion: version.planVersion,
+      requestType: "NEW",
+    });
+
+    const request = response.request;
+
+    if (!request?.id) {
+      throw new Error(
+        "Subscription request was created without a request ID."
       );
-      return;
     }
 
-    try {
-      setProcessing(true);
-      setError("");
+    const params = new URLSearchParams({
+      requestId: request.id,
+      planId: request.requestedPlanId,
+      planVersion: String(request.requestedPlanVersion),
+    });
 
-      await app.billing.requestSubscription({
-        planId: plan.id,
-        planVersion: version.planVersion,
-        requestType: "NEW",
-      });
+    navigate(
+      `/business/billing/payment?${params.toString()}`
+    );
 
-      navigate("/business/billing/subscription", {
-        replace: true,
-        state: {
-          subscriptionRequestSubmitted: true,
-        },
-      });
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to submit subscription request"
-      );
-    } finally {
-      setProcessing(false);
-    }
-  };
+  } catch (err) {
+    setError(
+      err instanceof Error
+        ? err.message
+        : "Unable to submit subscription request"
+    );
+  } finally {
+    setProcessing(false);
+  }
+};
+
 
   if (loading) {
     return (

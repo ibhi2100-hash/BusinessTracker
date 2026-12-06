@@ -1,11 +1,11 @@
-import type { Request, Response } from "express";
-import {
-  BillingPaymentMethod,
-  BillingProvider,
-} from "../../../generated/client/index.js";
 
-import { BillingPaymentService } from "../services/billing-payment.service.js";
-import { BillingProviderService } from "../services/billing-provider.service.js";
+import type { Request, Response } from "express";
+
+import { BillingPaymentService } from "../service/billing-payment.service.js";
+import { BillingProviderService } from "../service/billing-provider.service.js";
+import { SubscriptionCheckoutService } from "../service/billing-subscription-checkout.service.js";
+
+import { serializeBigInt } from "../../../utils/serializeBigInt.js";
 
 interface AuthenticatedRequest extends Request {
   user?: {
@@ -18,12 +18,12 @@ export class BillingPaymentController {
   constructor(
     private readonly paymentService: BillingPaymentService,
     private readonly providerService: BillingProviderService,
-    private readonly callbackUrl: string
+    private readonly checkoutService: SubscriptionCheckoutService,
   ) {}
 
   async list(
     req: AuthenticatedRequest,
-    res: Response
+    res: Response,
   ): Promise<Response> {
     try {
       const businessId = req.user?.businessId;
@@ -37,7 +37,11 @@ export class BillingPaymentController {
       const payments =
         await this.paymentService.listPayments(businessId);
 
-      return res.status(200).json({ payments });
+      return res.status(200).json(
+        serializeBigInt({
+          payments,
+        }),
+      );
     } catch (error) {
       return this.handleError(res, error);
     }
@@ -45,10 +49,11 @@ export class BillingPaymentController {
 
   async get(
     req: AuthenticatedRequest,
-    res: Response
+    res: Response,
   ): Promise<Response> {
     try {
       const businessId = req.user?.businessId;
+      const paymentId = req.params.paymentId;
 
       if (!businessId) {
         return res.status(400).json({
@@ -56,11 +61,16 @@ export class BillingPaymentController {
         });
       }
 
-      const payment =
-        await this.paymentService.getPayment(
-          businessId,
-          req.params.paymentId
-        );
+      if (typeof paymentId !== "string") {
+        return res.status(400).json({
+          message: "Invalid payment ID",
+        });
+      }
+
+      const payment = await this.paymentService.getPayment(
+        businessId,
+        paymentId,
+      );
 
       if (!payment) {
         return res.status(404).json({
@@ -68,7 +78,11 @@ export class BillingPaymentController {
         });
       }
 
-      return res.status(200).json({ payment });
+      return res.status(200).json(
+        serializeBigInt({
+          payment,
+        }),
+      );
     } catch (error) {
       return this.handleError(res, error);
     }
@@ -76,56 +90,30 @@ export class BillingPaymentController {
 
   async initiate(
     req: AuthenticatedRequest,
-    res: Response
+    res: Response,
   ): Promise<Response> {
     try {
       const businessId = req.user?.businessId;
+      const userId = req.user?.id;
 
-      if (!businessId) {
+      if (!businessId || !userId) {
         return res.status(400).json({
-          message: "Business context is required",
+          message: "Authenticated business context is required",
         });
       }
 
-      const {
-        invoiceId,
-        subscriptionId,
-        provider,
-        method,
-        amountMinor,
-        currency,
-      } = req.body;
+      const requestId = req.body?.requestId;
 
       if (
-        !invoiceId ||
-        !currency ||
-        !Object.values(BillingProvider).includes(provider) ||
-        !Object.values(BillingPaymentMethod).includes(method)
+        typeof requestId !== "string" ||
+        !requestId.trim()
       ) {
         return res.status(400).json({
-          message: "Invalid payment details",
+          message: "A valid subscription request ID is required",
         });
       }
 
-      let amount: bigint;
-
-      try {
-        amount = BigInt(String(amountMinor));
-      } catch {
-        return res.status(400).json({
-          message: "Invalid payment amount",
-        });
-      }
-
-      if (amount <= 0n) {
-        return res.status(400).json({
-          message: "Payment amount must be greater than zero",
-        });
-      }
-
-      const headerKey = req.get("idempotency-key");
-      const idempotencyKey =
-        headerKey || req.body.idempotencyKey;
+      const idempotencyKey = req.get("idempotency-key");
 
       if (
         typeof idempotencyKey !== "string" ||
@@ -136,29 +124,21 @@ export class BillingPaymentController {
         });
       }
 
-      const payment =
-        await this.paymentService.initiate({
-          businessId,
-          subscriptionId,
-          invoiceId,
-          provider,
-          method,
-          amountMinor: amount,
-          currency,
-          idempotencyKey: idempotencyKey.trim(),
-        });
-
-      const checkout =
-        await this.providerService.initializePayment(
-          payment.id,
-          this.callbackUrl
-        );
-
-      return res.status(201).json({
-        message: "Payment initialized successfully",
-        paymentId: payment.id,
-        checkout,
+      const result = await this.checkoutService.initialize({
+        businessId,
+        userId,
+        requestId: requestId.trim(),
+        idempotencyKey: idempotencyKey.trim(),
       });
+
+      return res.status(200).json(
+        serializeBigInt({
+          success: true,
+          message: "Payment initialized successfully",
+          payment: result.payment,
+          checkout: result.checkout,
+        }),
+      );
     } catch (error) {
       return this.handleError(res, error);
     }
@@ -166,10 +146,11 @@ export class BillingPaymentController {
 
   async verify(
     req: AuthenticatedRequest,
-    res: Response
+    res: Response,
   ): Promise<Response> {
     try {
       const businessId = req.user?.businessId;
+      const paymentId = req.params.paymentId;
 
       if (!businessId) {
         return res.status(400).json({
@@ -177,11 +158,16 @@ export class BillingPaymentController {
         });
       }
 
-      const payment =
-        await this.paymentService.getPayment(
-          businessId,
-          req.params.paymentId
-        );
+      if (typeof paymentId !== "string") {
+        return res.status(400).json({
+          message: "Invalid payment ID",
+        });
+      }
+
+      const payment = await this.paymentService.getPayment(
+        businessId,
+        paymentId,
+      );
 
       if (!payment) {
         return res.status(404).json({
@@ -189,17 +175,12 @@ export class BillingPaymentController {
         });
       }
 
-      // The frontend cannot mark a payment as successful.
-      // The backend verifies directly with the payment provider.
       const result =
         await this.providerService.verifyPayment(payment.id);
 
-      return res.status(200).json({
-        message: result.verified
-          ? "Payment verified"
-          : "Payment has not been confirmed",
-        ...result,
-      });
+      return res.status(200).json(
+        serializeBigInt(result),
+      );
     } catch (error) {
       return this.handleError(res, error);
     }
@@ -207,7 +188,7 @@ export class BillingPaymentController {
 
   private handleError(
     res: Response,
-    error: unknown
+    error: unknown,
   ): Response {
     return res.status(400).json({
       message:

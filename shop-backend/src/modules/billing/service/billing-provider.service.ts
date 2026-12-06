@@ -1,50 +1,153 @@
-import { BillingProvider, PrismaClient } from "../../generated/client";
-import { BillingProviderRegistry } from "../providers/billing-provider.interface";
+
+import { randomUUID } from "node:crypto";
+
+import {
+  BillingProviderOperationStatus,
+} from "../../../infrastructure/postgresql/prisma/generated/enums.js";
+
+import { prisma } from "../../../infrastructure/postgresql/prismaClient.js";
+import { BillingProviderRegistry } from "../providers/billingProviderRegistry.js";
 
 export class BillingProviderService {
   constructor(
-    private readonly prisma: PrismaClient,
     private readonly registry: BillingProviderRegistry,
   ) {}
 
-  async initializePayment(paymentId: string, callbackUrl: string) {
-    const payment = await this.prisma.billingPayment.findUnique({
+  async initializePayment(
+    paymentId: string,
+    callbackUrl: string,
+  ) {
+    const payment = await prisma.billingPayment.findUnique({
       where: { id: paymentId },
       include: { business: true },
     });
 
-    if (!payment) throw new Error("Payment not found");
+    if (!payment) {
+      throw new Error("Payment not found");
+    }
+
+    if (payment.providerReference) {
+      throw new Error(
+        "Payment already has a provider reference. Reuse its existing checkout result or reconcile its status.",
+      );
+    }
 
     const provider = this.registry.get(payment.provider);
 
-    const operation = await this.prisma.billingProviderOperation.findFirst({
-      where: {
-        paymentId,
-        operationType: "INITIALIZE_PAYMENT",
-        status: "PENDING",
-      },
-      orderBy: { createdAt: "asc" },
+    /*
+     * Find the operation created by BillingPaymentService.
+     *
+     * A FAILED operation is also eligible for retry.
+     * Do not create another operation simply because the first
+     * initialization attempt failed.
+     */
+    const existingOperation =
+      await prisma.billingProviderOperation.findFirst({
+        where: {
+          paymentId,
+          operationType: "INITIALIZE_PAYMENT",
+          status: {
+            in: [
+              BillingProviderOperationStatus.PENDING,
+              BillingProviderOperationStatus.FAILED,
+            ],
+          },
+        },
+        orderBy: {
+          createdAt: "asc",
+        },
+      });
+
+    if (!existingOperation) {
+      const operation =
+        await prisma.billingProviderOperation.findFirst({
+          where: {
+            paymentId,
+            operationType: "INITIALIZE_PAYMENT",
+          },
+          orderBy: {
+            createdAt: "desc",
+          },
+        });
+
+      if (operation?.status === BillingProviderOperationStatus.PROCESSING) {
+        throw new Error(
+          "Payment initialization is already processing.",
+        );
+      }
+
+      if (operation?.status === BillingProviderOperationStatus.SUCCEEDED) {
+        throw new Error(
+          "Payment initialization already succeeded. Retrieve the existing checkout result.",
+        );
+      }
+
+      throw new Error(
+        "No reusable initialization operation exists for this payment.",
+      );
+    }
+
+    /*
+     * Claim the operation and persist its provider reference
+     * before making the external HTTP request.
+     *
+     * The reference is deliberately separate from idempotencyKey.
+     */
+    const operation = await prisma.$transaction(async (tx) => {
+      const current = await tx.billingProviderOperation.findUnique({
+        where: {
+          id: existingOperation.id,
+        },
+      });
+
+      if (!current) {
+        throw new Error("Provider operation no longer exists.");
+      }
+
+      if (
+        current.status !== BillingProviderOperationStatus.PENDING &&
+        current.status !== BillingProviderOperationStatus.FAILED
+      ) {
+        throw new Error(
+          `Provider operation cannot be initialized from status ${current.status}.`,
+        );
+      }
+
+      const reference =
+        current.providerReference ??
+        `biztru-${randomUUID()}`;
+
+      const claimed = await tx.billingProviderOperation.update({
+        where: {
+          id: current.id,
+        },
+        data: {
+          status: BillingProviderOperationStatus.PROCESSING,
+          providerReference: reference,
+          attempts: {
+            increment: 1,
+          },
+        },
+      });
+
+      return claimed;
     });
 
-    if (!operation) {
-      throw new Error("No pending initialization operation exists");
+    const reference = operation.providerReference;
+
+    if (!reference) {
+      throw new Error(
+        "Provider transaction reference could not be generated.",
+      );
     }
-
-    const payload = operation.requestPayload;
-
-    if (
-      payload === null ||
-      typeof payload !== "object" ||
-      Array.isArray(payload)
-    ) {
-      throw new Error("Invalid provider operation payload");
-    }
-
-    const email = await this.resolveBusinessBillingEmail(payment.businessId);
 
     try {
+      const email = await this.resolveBusinessBillingEmail(
+        payment.businessId,
+      );
+
       const result = await provider.initializePayment({
-        reference: operation.idempotencyKey,
+        reference,
         amountMinor: payment.amountMinor,
         currency: payment.currency,
         email,
@@ -56,53 +159,35 @@ export class BillingProviderService {
         },
       });
 
-      await this.prisma.$transaction(async (tx) => {
-        await tx.billingProviderOperation.update({
-          where: { id: operation.id },
-          data: {
-            status: "SUCCEEDED",
-            providerReference: result.reference,
-            responsePayload: result.rawResponse as never,
-            attempts: { increment: 1 },
-            completedAt: new Date(),
-          },
-        });
+      if (result.reference !== reference) {
+        throw new Error(
+          "Provider returned an unexpected transaction reference.",
+        );
+      }
 
-        await tx.billingPayment.update({
-          where: { id: payment.id },
-          data: {
-            providerReference: result.reference,
-            status: "PENDING",
-            aggregateVersion: { increment: 1 },
-          },
-        });
-
-        await tx.billingPaymentAttempt.updateMany({
-          where: {
-            paymentId: payment.id,
-            status: "INITIATED",
-          },
-          data: {
-            providerReference: result.reference,
-            status: "PENDING",
-          },
-        });
-      });
-
+      /*
+       * Payment, attempt and operation success persistence
+       * is handled by BillingPaymentService.recordInitializationResult().
+       */
       return {
         paymentId: payment.id,
+        reference: result.reference,
         providerReference: result.reference,
         authorizationUrl: result.authorizationUrl,
         accessCode: result.accessCode,
+        rawResponse: result.rawResponse,
       };
     } catch (error) {
-      await this.prisma.billingProviderOperation.update({
-        where: { id: operation.id },
+      await prisma.billingProviderOperation.update({
+        where: {
+          id: operation.id,
+        },
         data: {
-          status: "FAILED",
-          attempts: { increment: 1 },
+          status: BillingProviderOperationStatus.FAILED,
           lastError:
-            error instanceof Error ? error.message : "Provider initialization failed",
+            error instanceof Error
+              ? error.message
+              : "Provider initialization failed",
           nextAttemptAt: new Date(Date.now() + 60_000),
         },
       });
@@ -112,11 +197,16 @@ export class BillingProviderService {
   }
 
   async verifyPayment(paymentId: string) {
-    const payment = await this.prisma.billingPayment.findUnique({
-      where: { id: paymentId },
+    const payment = await prisma.billingPayment.findUnique({
+      where: {
+        id: paymentId,
+      },
     });
 
-    if (!payment) throw new Error("Payment not found");
+    if (!payment) {
+      throw new Error("Payment not found");
+    }
+
     if (!payment.providerReference) {
       throw new Error("Payment has no provider reference");
     }
@@ -130,76 +220,57 @@ export class BillingProviderService {
     if (!result.successful) {
       return {
         verified: false,
-        providerStatus: "NOT_SUCCESSFUL",
+        providerStatus: result.providerStatus,
         paymentId,
       };
     }
 
     if (
       result.amountMinor !== payment.amountMinor ||
-      result.currency.toUpperCase() !== payment.currency.toUpperCase()
+      result.currency.toUpperCase() !==
+        payment.currency.toUpperCase()
     ) {
-      await this.prisma.billingProviderOperation.create({
-        data: {
-          provider: payment.provider,
-          operationType: "PAYMENT_RECONCILIATION",
-          idempotencyKey: `reconcile:${payment.id}:${Date.now()}`,
-          paymentId: payment.id,
-          status: "REQUIRES_RECONCILIATION",
-          attempts: 1,
-          lastError: "Provider amount or currency does not match local payment",
-          responsePayload: result.rawResponse as never,
-        },
-      });
-
-      throw new Error("Provider payment does not match local amount or currency");
+      throw new Error(
+        "Provider payment does not match local amount or currency.",
+      );
     }
 
-    return this.prisma.$transaction(async (tx) => {
-      const updated = await tx.billingPayment.update({
-        where: { id: payment.id },
-        data: {
-          status: "CONFIRMED",
-          providerFeeMinor: result.feeMinor ?? payment.providerFeeMinor,
-          netAmountMinor:
-            result.netAmountMinor ??
-            (result.feeMinor !== undefined
-              ? result.amountMinor - result.feeMinor
-              : payment.netAmountMinor),
-          aggregateVersion: { increment: 1 },
-        },
-      });
-
-      await tx.billingPaymentAttempt.updateMany({
-        where: { paymentId: payment.id },
-        data: {
-          status: "SUCCESS",
-          completedAt: result.paidAt ?? new Date(),
-        },
-      });
-
-      return {
-        verified: true,
-        payment: updated,
-        providerResult: result,
-      };
-    });
+    /*
+     * Return verified provider data.
+     *
+     * Do not activate subscriptions or confirm payments here.
+     * The shared payment confirmation coordinator must perform
+     * all confirmation and subscription side effects atomically.
+     */
+    return {
+      verified: true,
+      paymentId,
+      providerResult: result,
+    };
   }
 
-  private async resolveBusinessBillingEmail(businessId: string) {
-    const business = await this.prisma.business.findUnique({
-      where: { id: businessId },
+  private async resolveBusinessBillingEmail(
+    businessId: string,
+  ) {
+    const business = await prisma.business.findUnique({
+      where: {
+        id: businessId,
+      },
       include: {
-        user: {
-          select: { email: true },
+        owner: {
+          select: {
+            email: true,
+          },
         },
       },
     });
 
-    if (!business?.user?.email) {
-      throw new Error("Business billing email could not be resolved");
+    if (!business?.owner?.email) {
+      throw new Error(
+        "Business billing email could not be resolved.",
+      );
     }
 
-    return business.user.email;
+    return business.owner.email;
   }
 }

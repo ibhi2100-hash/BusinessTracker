@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
-import { Prisma } from "../../../generated/client/index.js";
-import { BillingInvoiceService } from "../services/billing-invoice.service.js";
+import { Prisma } from "../../../infrastructure/postgresql/prisma/generated/client.js";
+import { BillingInvoiceService } from "../service/billing-invoice.service.js";
 
 interface AuthenticatedRequest extends Request {
   user?: {
@@ -62,10 +62,17 @@ export class BillingInvoiceController {
         });
       }
 
+      const invoiceId = req.params.invoiceId;
+      if (typeof invoiceId !== "string") {
+        return res.status(400).json({
+          message: "Invoice ID is required",
+        });
+      }
+
       const invoice =
         await this.invoiceService.getInvoice(
           businessId,
-          req.params.invoiceId
+          invoiceId
         );
 
       if (!invoice) {
@@ -151,15 +158,13 @@ export class BillingInvoiceController {
           invoiceNumber,
           currency,
           items: parsedItems,
-          taxMinor:
-            taxMinor !== undefined
-              ? BigInt(String(taxMinor))
-              : undefined,
-          discountMinor:
-            discountMinor !== undefined
-              ? BigInt(String(discountMinor))
-              : undefined,
-          dueAt: dueAt ? new Date(dueAt) : undefined,
+          ...(taxMinor !== undefined
+            ? { taxMinor: BigInt(String(taxMinor)) }
+            : {}),
+          ...(discountMinor !== undefined
+            ? { discountMinor: BigInt(String(discountMinor)) }
+            : {}),
+          ...(dueAt ? { dueAt: new Date(dueAt) } : {}),
         });
 
       return res.status(201).json({
@@ -176,13 +181,20 @@ export class BillingInvoiceController {
     res: Response
   ): Promise<Response> {
     try {
+      const invoiceId = req.params.invoiceId;
+      if (typeof invoiceId !== "string") {
+        return res.status(400).json({
+          message: "Invoice ID is required",
+        });
+      }
+
       const dueAt = req.body.dueAt
         ? new Date(req.body.dueAt)
         : undefined;
 
       const invoice =
         await this.invoiceService.issueInvoice(
-          req.params.invoiceId,
+          invoiceId,
           dueAt
         );
 
@@ -200,6 +212,13 @@ export class BillingInvoiceController {
     res: Response
   ): Promise<Response> {
     try {
+      const invoiceId = req.params.invoiceId;
+      if (typeof invoiceId !== "string") {
+        return res.status(400).json({
+          message: "Invoice ID is required",
+        });
+      }
+
       if (!req.body.reason) {
         return res.status(400).json({
           message: "A reason is required to void an invoice",
@@ -208,7 +227,7 @@ export class BillingInvoiceController {
 
       const invoice =
         await this.invoiceService.voidInvoice(
-          req.params.invoiceId,
+          invoiceId,
           req.body.reason
         );
 

@@ -6439,7 +6439,8 @@ export const BillingInvoiceScalarFieldEnum = {
   aggregateVersion: 'aggregateVersion',
   lastEventId: 'lastEventId',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  subscriptionRequestId: 'subscriptionRequestId'
 } as const
 
 export type BillingInvoiceScalarFieldEnum = (typeof BillingInvoiceScalarFieldEnum)[keyof typeof BillingInvoiceScalarFieldEnum]

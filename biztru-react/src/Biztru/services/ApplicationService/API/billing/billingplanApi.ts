@@ -599,6 +599,32 @@ export interface CreateSubscriptionResponse {
   };
 }
 
+export type BillingPaymentProvider = "PAYSTACK";
+
+export interface InitializeBillingPaymentRequest {
+  requestId: string;
+  provider: BillingPaymentProvider;
+}
+
+export interface InitializeBillingPaymentResponse {
+  success: boolean;
+  message: string;
+
+  checkout: {
+    authorizationUrl: string;
+    reference: string;
+    accessCode?: string;
+  };
+
+  payment: {
+    id: string;
+    invoiceId: string;
+    status: string;
+    amountMinor: string;
+    currency: string;
+  };
+}
+
 
 
 /* =========================================================
@@ -1424,6 +1450,51 @@ export class BillingApi {
   async subscribe(planId: string): Promise<any>{
 
   }
+
+  async initializePayment(
+    request: InitializeBillingPaymentRequest
+  ): Promise<InitializeBillingPaymentResponse> {
+
+    await this.getApp();
+
+    if (!request.requestId?.trim()) {
+      throw new Error(
+        "Subscription request ID is required."
+      );
+    }
+
+    if (request.provider !== "PAYSTACK") {
+      throw new Error(
+        "Unsupported payment provider."
+      );
+    }
+
+    const response =
+        await this.backend.post<InitializeBillingPaymentResponse>(
+          "/business/billing/payments/initialize",
+          {
+            requestId: request.requestId,
+            provider: request.provider,
+          },
+          {
+            idempotencyKey: `subscription-checkout:${request.requestId}`,
+          }
+
+        );
+
+      if (
+        !response.success ||
+        !response.checkout?.authorizationUrl ||
+        !response.checkout?.reference
+      ) {
+        throw new Error(
+          response.message ||
+          "Payment initialization failed."
+        );
+      }
+
+      return response;
+    }
 
 
   private toEpoch(value: string | number | null): number | null {

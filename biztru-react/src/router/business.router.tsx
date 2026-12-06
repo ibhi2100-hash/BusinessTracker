@@ -75,7 +75,7 @@ import BusinessCheckoutPage from "../pages/business/billing/BusinessCheckoutPage
 import BusinessPaymentsPage from "../pages/business/billing/BusinessPaymentsPage";
 import BusinessSubscriptionPage from "../pages/business/billing/BusinessSubscriptionPage";
 import BusinessInvoicesPage from "../pages/business/billing/BusinessInvoicesPage";
-
+import BusinessPaymentPage from "../pages/business/billing/BusinessPaymentPage";
 /* ------------------------------------------------------------------ */
 /* LAYOUT AND GUARDS                                                  */
 /* ------------------------------------------------------------------ */
@@ -94,6 +94,7 @@ import OwnerBranchSalesPage from "../pages/owner/OwnerSalesPage";
 import BranchesPage from "../components/BusinessDashboard/control/BranchesPage";
 import BranchControlRoomPage from "../pages/owner/BranchControlRoomPage";
 import SalesListPage from "../components/SellingComponents/SaleListingPage";
+import BusinessPaymentCallbackPage from "../pages/business/billing/PaymentCallBackePage";
 
 /* ------------------------------------------------------------------ */
 /* ROUTER                                                             */
@@ -380,6 +381,34 @@ export function AppRouter() {
                   </AuthGuard>
                 }
               />
+
+
+              <Route
+                path="/business/billing/payment"
+                element={
+                  <AuthGuard
+                    roles={["CEO", "ADMIN"]}
+                    permissions={["billing:manage"]}
+                    context={{ type: "BUSINESS" }}
+                  >
+                    <BusinessPaymentPage />
+                  </AuthGuard>
+                }
+              />
+
+              <Route
+                path="/business/billing/payment/return"
+                element={
+                  <AuthGuard
+                    roles={["CEO", "ADMIN"]}
+                    permissions={["billing:manage"]}
+                    context={{ type: "BUSINESS" }}
+                  >
+                    <BusinessPaymentCallbackPage />
+                  </AuthGuard>
+                }
+              />
+
 
               {/* -------------------------------------------------- */}
               {/* SUBSCRIPTION REVIEW / CHECKOUT                      */}

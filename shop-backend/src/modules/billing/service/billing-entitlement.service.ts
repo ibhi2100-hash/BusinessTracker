@@ -122,15 +122,22 @@ export class BillingEntitlementService {
         businessId,
         status: BillingRecordStatus.ACTIVE,
         startsAt: { lte: now },
-        OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
-        ...(subscription
-          ? {
-              OR: [
-                { subscriptionId: subscription.id },
-                { subscriptionId: null },
-              ],
-            }
-          : { subscriptionId: null }),
+        AND: [
+          {
+            OR: [
+              { expiresAt: null },
+              { expiresAt: { gt: now } },
+            ],
+          },
+          {
+            OR: subscription
+              ? [
+                  { subscriptionId: subscription.id },
+                  { subscriptionId: null },
+                ]
+              : [{ subscriptionId: null }],
+          },
+        ],
       },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     });

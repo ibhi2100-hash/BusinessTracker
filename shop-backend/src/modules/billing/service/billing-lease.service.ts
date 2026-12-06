@@ -245,4 +245,38 @@ export class BillingLeaseService {
 
     return `${encodedPayload}.${signature}`;
   }
+
+  async revokeForBusiness(
+    leaseId: string,
+    businessId: string,
+    reason: string
+  ) {
+    return prisma.$transaction(async (tx) => {
+      const lease = await tx.billingSubscriptionLease.findFirst({
+        where: {
+          id: leaseId,
+          businessId,
+        },
+      });
+
+      if (!lease) {
+        throw new Error("Lease not found");
+      }
+
+      if (lease.status === BillingLeaseStatus.REVOKED) {
+        return lease;
+      }
+
+      return tx.billingSubscriptionLease.update({
+        where: {
+          id: leaseId,
+        },
+        data: {
+          status: BillingLeaseStatus.REVOKED,
+          revokedAt: new Date(),
+        },
+      });
+    });
+  }
+
 }

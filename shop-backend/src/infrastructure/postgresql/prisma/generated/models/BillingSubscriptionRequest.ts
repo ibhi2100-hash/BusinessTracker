@@ -308,6 +308,7 @@ export type BillingSubscriptionRequestWhereInput = {
   lastEventId?: Prisma.StringNullableFilter<"BillingSubscriptionRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"BillingSubscriptionRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"BillingSubscriptionRequest"> | Date | string
+  invoice?: Prisma.XOR<Prisma.BillingInvoiceNullableScalarRelationFilter, Prisma.BillingInvoiceWhereInput> | null
   business?: Prisma.XOR<Prisma.BusinessScalarRelationFilter, Prisma.BusinessWhereInput>
   requestedPlanVersionRecord?: Prisma.XOR<Prisma.BillingPlanVersionScalarRelationFilter, Prisma.BillingPlanVersionWhereInput>
   subscription?: Prisma.XOR<Prisma.BillingSubscriptionNullableScalarRelationFilter, Prisma.BillingSubscriptionWhereInput> | null
@@ -330,6 +331,7 @@ export type BillingSubscriptionRequestOrderByWithRelationInput = {
   lastEventId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  invoice?: Prisma.BillingInvoiceOrderByWithRelationInput
   business?: Prisma.BusinessOrderByWithRelationInput
   requestedPlanVersionRecord?: Prisma.BillingPlanVersionOrderByWithRelationInput
   subscription?: Prisma.BillingSubscriptionOrderByWithRelationInput
@@ -355,6 +357,7 @@ export type BillingSubscriptionRequestWhereUniqueInput = Prisma.AtLeast<{
   lastEventId?: Prisma.StringNullableFilter<"BillingSubscriptionRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"BillingSubscriptionRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"BillingSubscriptionRequest"> | Date | string
+  invoice?: Prisma.XOR<Prisma.BillingInvoiceNullableScalarRelationFilter, Prisma.BillingInvoiceWhereInput> | null
   business?: Prisma.XOR<Prisma.BusinessScalarRelationFilter, Prisma.BusinessWhereInput>
   requestedPlanVersionRecord?: Prisma.XOR<Prisma.BillingPlanVersionScalarRelationFilter, Prisma.BillingPlanVersionWhereInput>
   subscription?: Prisma.XOR<Prisma.BillingSubscriptionNullableScalarRelationFilter, Prisma.BillingSubscriptionWhereInput> | null
@@ -419,6 +422,7 @@ export type BillingSubscriptionRequestCreateInput = {
   lastEventId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invoice?: Prisma.BillingInvoiceCreateNestedOneWithoutSubscriptionRequestInput
   business: Prisma.BusinessCreateNestedOneWithoutBillingSubscriptionRequestsInput
   requestedPlanVersionRecord: Prisma.BillingPlanVersionCreateNestedOneWithoutRequestsInput
   subscription?: Prisma.BillingSubscriptionCreateNestedOneWithoutRequestsInput
@@ -441,6 +445,7 @@ export type BillingSubscriptionRequestUncheckedCreateInput = {
   lastEventId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invoice?: Prisma.BillingInvoiceUncheckedCreateNestedOneWithoutSubscriptionRequestInput
 }
 
 export type BillingSubscriptionRequestUpdateInput = {
@@ -456,6 +461,7 @@ export type BillingSubscriptionRequestUpdateInput = {
   lastEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoice?: Prisma.BillingInvoiceUpdateOneWithoutSubscriptionRequestNestedInput
   business?: Prisma.BusinessUpdateOneRequiredWithoutBillingSubscriptionRequestsNestedInput
   requestedPlanVersionRecord?: Prisma.BillingPlanVersionUpdateOneRequiredWithoutRequestsNestedInput
   subscription?: Prisma.BillingSubscriptionUpdateOneWithoutRequestsNestedInput
@@ -478,6 +484,7 @@ export type BillingSubscriptionRequestUncheckedUpdateInput = {
   lastEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoice?: Prisma.BillingInvoiceUncheckedUpdateOneWithoutSubscriptionRequestNestedInput
 }
 
 export type BillingSubscriptionRequestCreateManyInput = {
@@ -608,6 +615,11 @@ export type BillingSubscriptionRequestMinOrderByAggregateInput = {
 export type BillingSubscriptionRequestSumOrderByAggregateInput = {
   requestedPlanVersion?: Prisma.SortOrder
   aggregateVersion?: Prisma.SortOrder
+}
+
+export type BillingSubscriptionRequestNullableScalarRelationFilter = {
+  is?: Prisma.BillingSubscriptionRequestWhereInput | null
+  isNot?: Prisma.BillingSubscriptionRequestWhereInput | null
 }
 
 export type BillingSubscriptionRequestCreateNestedManyWithoutBusinessInput = {
@@ -744,6 +756,22 @@ export type EnumBillingRequestStatusFieldUpdateOperationsInput = {
   set?: $Enums.BillingRequestStatus
 }
 
+export type BillingSubscriptionRequestCreateNestedOneWithoutInvoiceInput = {
+  create?: Prisma.XOR<Prisma.BillingSubscriptionRequestCreateWithoutInvoiceInput, Prisma.BillingSubscriptionRequestUncheckedCreateWithoutInvoiceInput>
+  connectOrCreate?: Prisma.BillingSubscriptionRequestCreateOrConnectWithoutInvoiceInput
+  connect?: Prisma.BillingSubscriptionRequestWhereUniqueInput
+}
+
+export type BillingSubscriptionRequestUpdateOneWithoutInvoiceNestedInput = {
+  create?: Prisma.XOR<Prisma.BillingSubscriptionRequestCreateWithoutInvoiceInput, Prisma.BillingSubscriptionRequestUncheckedCreateWithoutInvoiceInput>
+  connectOrCreate?: Prisma.BillingSubscriptionRequestCreateOrConnectWithoutInvoiceInput
+  upsert?: Prisma.BillingSubscriptionRequestUpsertWithoutInvoiceInput
+  disconnect?: Prisma.BillingSubscriptionRequestWhereInput | boolean
+  delete?: Prisma.BillingSubscriptionRequestWhereInput | boolean
+  connect?: Prisma.BillingSubscriptionRequestWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BillingSubscriptionRequestUpdateToOneWithWhereWithoutInvoiceInput, Prisma.BillingSubscriptionRequestUpdateWithoutInvoiceInput>, Prisma.BillingSubscriptionRequestUncheckedUpdateWithoutInvoiceInput>
+}
+
 export type BillingSubscriptionRequestCreateWithoutBusinessInput = {
   id: string
   requestType: $Enums.BillingRequestType
@@ -757,6 +785,7 @@ export type BillingSubscriptionRequestCreateWithoutBusinessInput = {
   lastEventId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invoice?: Prisma.BillingInvoiceCreateNestedOneWithoutSubscriptionRequestInput
   requestedPlanVersionRecord: Prisma.BillingPlanVersionCreateNestedOneWithoutRequestsInput
   subscription?: Prisma.BillingSubscriptionCreateNestedOneWithoutRequestsInput
 }
@@ -777,6 +806,7 @@ export type BillingSubscriptionRequestUncheckedCreateWithoutBusinessInput = {
   lastEventId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invoice?: Prisma.BillingInvoiceUncheckedCreateNestedOneWithoutSubscriptionRequestInput
 }
 
 export type BillingSubscriptionRequestCreateOrConnectWithoutBusinessInput = {
@@ -840,6 +870,7 @@ export type BillingSubscriptionRequestCreateWithoutRequestedPlanVersionRecordInp
   lastEventId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invoice?: Prisma.BillingInvoiceCreateNestedOneWithoutSubscriptionRequestInput
   business: Prisma.BusinessCreateNestedOneWithoutBillingSubscriptionRequestsInput
   subscription?: Prisma.BillingSubscriptionCreateNestedOneWithoutRequestsInput
 }
@@ -859,6 +890,7 @@ export type BillingSubscriptionRequestUncheckedCreateWithoutRequestedPlanVersion
   lastEventId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invoice?: Prisma.BillingInvoiceUncheckedCreateNestedOneWithoutSubscriptionRequestInput
 }
 
 export type BillingSubscriptionRequestCreateOrConnectWithoutRequestedPlanVersionRecordInput = {
@@ -900,6 +932,7 @@ export type BillingSubscriptionRequestCreateWithoutSubscriptionInput = {
   lastEventId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invoice?: Prisma.BillingInvoiceCreateNestedOneWithoutSubscriptionRequestInput
   business: Prisma.BusinessCreateNestedOneWithoutBillingSubscriptionRequestsInput
   requestedPlanVersionRecord: Prisma.BillingPlanVersionCreateNestedOneWithoutRequestsInput
 }
@@ -920,6 +953,7 @@ export type BillingSubscriptionRequestUncheckedCreateWithoutSubscriptionInput = 
   lastEventId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invoice?: Prisma.BillingInvoiceUncheckedCreateNestedOneWithoutSubscriptionRequestInput
 }
 
 export type BillingSubscriptionRequestCreateOrConnectWithoutSubscriptionInput = {
@@ -946,6 +980,96 @@ export type BillingSubscriptionRequestUpdateWithWhereUniqueWithoutSubscriptionIn
 export type BillingSubscriptionRequestUpdateManyWithWhereWithoutSubscriptionInput = {
   where: Prisma.BillingSubscriptionRequestScalarWhereInput
   data: Prisma.XOR<Prisma.BillingSubscriptionRequestUpdateManyMutationInput, Prisma.BillingSubscriptionRequestUncheckedUpdateManyWithoutSubscriptionInput>
+}
+
+export type BillingSubscriptionRequestCreateWithoutInvoiceInput = {
+  id: string
+  requestType: $Enums.BillingRequestType
+  status?: $Enums.BillingRequestStatus
+  requestedBy: string
+  reviewedBy?: string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
+  effectiveAt?: Date | string | null
+  aggregateVersion?: number
+  lastEventId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  business: Prisma.BusinessCreateNestedOneWithoutBillingSubscriptionRequestsInput
+  requestedPlanVersionRecord: Prisma.BillingPlanVersionCreateNestedOneWithoutRequestsInput
+  subscription?: Prisma.BillingSubscriptionCreateNestedOneWithoutRequestsInput
+}
+
+export type BillingSubscriptionRequestUncheckedCreateWithoutInvoiceInput = {
+  id: string
+  businessId: string
+  requestedPlanId: string
+  requestedPlanVersion: number
+  requestType: $Enums.BillingRequestType
+  status?: $Enums.BillingRequestStatus
+  requestedBy: string
+  reviewedBy?: string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
+  effectiveAt?: Date | string | null
+  subscriptionId?: string | null
+  aggregateVersion?: number
+  lastEventId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type BillingSubscriptionRequestCreateOrConnectWithoutInvoiceInput = {
+  where: Prisma.BillingSubscriptionRequestWhereUniqueInput
+  create: Prisma.XOR<Prisma.BillingSubscriptionRequestCreateWithoutInvoiceInput, Prisma.BillingSubscriptionRequestUncheckedCreateWithoutInvoiceInput>
+}
+
+export type BillingSubscriptionRequestUpsertWithoutInvoiceInput = {
+  update: Prisma.XOR<Prisma.BillingSubscriptionRequestUpdateWithoutInvoiceInput, Prisma.BillingSubscriptionRequestUncheckedUpdateWithoutInvoiceInput>
+  create: Prisma.XOR<Prisma.BillingSubscriptionRequestCreateWithoutInvoiceInput, Prisma.BillingSubscriptionRequestUncheckedCreateWithoutInvoiceInput>
+  where?: Prisma.BillingSubscriptionRequestWhereInput
+}
+
+export type BillingSubscriptionRequestUpdateToOneWithWhereWithoutInvoiceInput = {
+  where?: Prisma.BillingSubscriptionRequestWhereInput
+  data: Prisma.XOR<Prisma.BillingSubscriptionRequestUpdateWithoutInvoiceInput, Prisma.BillingSubscriptionRequestUncheckedUpdateWithoutInvoiceInput>
+}
+
+export type BillingSubscriptionRequestUpdateWithoutInvoiceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  requestType?: Prisma.EnumBillingRequestTypeFieldUpdateOperationsInput | $Enums.BillingRequestType
+  status?: Prisma.EnumBillingRequestStatusFieldUpdateOperationsInput | $Enums.BillingRequestStatus
+  requestedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aggregateVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  business?: Prisma.BusinessUpdateOneRequiredWithoutBillingSubscriptionRequestsNestedInput
+  requestedPlanVersionRecord?: Prisma.BillingPlanVersionUpdateOneRequiredWithoutRequestsNestedInput
+  subscription?: Prisma.BillingSubscriptionUpdateOneWithoutRequestsNestedInput
+}
+
+export type BillingSubscriptionRequestUncheckedUpdateWithoutInvoiceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  requestedPlanId?: Prisma.StringFieldUpdateOperationsInput | string
+  requestedPlanVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  requestType?: Prisma.EnumBillingRequestTypeFieldUpdateOperationsInput | $Enums.BillingRequestType
+  status?: Prisma.EnumBillingRequestStatusFieldUpdateOperationsInput | $Enums.BillingRequestStatus
+  requestedBy?: Prisma.StringFieldUpdateOperationsInput | string
+  reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  subscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aggregateVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  lastEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type BillingSubscriptionRequestCreateManyBusinessInput = {
@@ -979,6 +1103,7 @@ export type BillingSubscriptionRequestUpdateWithoutBusinessInput = {
   lastEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoice?: Prisma.BillingInvoiceUpdateOneWithoutSubscriptionRequestNestedInput
   requestedPlanVersionRecord?: Prisma.BillingPlanVersionUpdateOneRequiredWithoutRequestsNestedInput
   subscription?: Prisma.BillingSubscriptionUpdateOneWithoutRequestsNestedInput
 }
@@ -999,6 +1124,7 @@ export type BillingSubscriptionRequestUncheckedUpdateWithoutBusinessInput = {
   lastEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoice?: Prisma.BillingInvoiceUncheckedUpdateOneWithoutSubscriptionRequestNestedInput
 }
 
 export type BillingSubscriptionRequestUncheckedUpdateManyWithoutBusinessInput = {
@@ -1049,6 +1175,7 @@ export type BillingSubscriptionRequestUpdateWithoutRequestedPlanVersionRecordInp
   lastEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoice?: Prisma.BillingInvoiceUpdateOneWithoutSubscriptionRequestNestedInput
   business?: Prisma.BusinessUpdateOneRequiredWithoutBillingSubscriptionRequestsNestedInput
   subscription?: Prisma.BillingSubscriptionUpdateOneWithoutRequestsNestedInput
 }
@@ -1068,6 +1195,7 @@ export type BillingSubscriptionRequestUncheckedUpdateWithoutRequestedPlanVersion
   lastEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoice?: Prisma.BillingInvoiceUncheckedUpdateOneWithoutSubscriptionRequestNestedInput
 }
 
 export type BillingSubscriptionRequestUncheckedUpdateManyWithoutRequestedPlanVersionRecordInput = {
@@ -1118,6 +1246,7 @@ export type BillingSubscriptionRequestUpdateWithoutSubscriptionInput = {
   lastEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoice?: Prisma.BillingInvoiceUpdateOneWithoutSubscriptionRequestNestedInput
   business?: Prisma.BusinessUpdateOneRequiredWithoutBillingSubscriptionRequestsNestedInput
   requestedPlanVersionRecord?: Prisma.BillingPlanVersionUpdateOneRequiredWithoutRequestsNestedInput
 }
@@ -1138,6 +1267,7 @@ export type BillingSubscriptionRequestUncheckedUpdateWithoutSubscriptionInput = 
   lastEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoice?: Prisma.BillingInvoiceUncheckedUpdateOneWithoutSubscriptionRequestNestedInput
 }
 
 export type BillingSubscriptionRequestUncheckedUpdateManyWithoutSubscriptionInput = {
@@ -1177,6 +1307,7 @@ export type BillingSubscriptionRequestSelect<ExtArgs extends runtime.Types.Exten
   lastEventId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  invoice?: boolean | Prisma.BillingSubscriptionRequest$invoiceArgs<ExtArgs>
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
   requestedPlanVersionRecord?: boolean | Prisma.BillingPlanVersionDefaultArgs<ExtArgs>
   subscription?: boolean | Prisma.BillingSubscriptionRequest$subscriptionArgs<ExtArgs>
@@ -1247,6 +1378,7 @@ export type BillingSubscriptionRequestSelectScalar = {
 
 export type BillingSubscriptionRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "businessId" | "requestedPlanId" | "requestedPlanVersion" | "requestType" | "status" | "requestedBy" | "reviewedBy" | "reviewedAt" | "rejectionReason" | "effectiveAt" | "subscriptionId" | "aggregateVersion" | "lastEventId" | "createdAt" | "updatedAt", ExtArgs["result"]["billingSubscriptionRequest"]>
 export type BillingSubscriptionRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  invoice?: boolean | Prisma.BillingSubscriptionRequest$invoiceArgs<ExtArgs>
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
   requestedPlanVersionRecord?: boolean | Prisma.BillingPlanVersionDefaultArgs<ExtArgs>
   subscription?: boolean | Prisma.BillingSubscriptionRequest$subscriptionArgs<ExtArgs>
@@ -1265,6 +1397,7 @@ export type BillingSubscriptionRequestIncludeUpdateManyAndReturn<ExtArgs extends
 export type $BillingSubscriptionRequestPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "BillingSubscriptionRequest"
   objects: {
+    invoice: Prisma.$BillingInvoicePayload<ExtArgs> | null
     business: Prisma.$BusinessPayload<ExtArgs>
     requestedPlanVersionRecord: Prisma.$BillingPlanVersionPayload<ExtArgs>
     subscription: Prisma.$BillingSubscriptionPayload<ExtArgs> | null
@@ -1680,6 +1813,7 @@ readonly fields: BillingSubscriptionRequestFieldRefs;
  */
 export interface Prisma__BillingSubscriptionRequestClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  invoice<T extends Prisma.BillingSubscriptionRequest$invoiceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BillingSubscriptionRequest$invoiceArgs<ExtArgs>>): Prisma.Prisma__BillingInvoiceClient<runtime.Types.Result.GetResult<Prisma.$BillingInvoicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   business<T extends Prisma.BusinessDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BusinessDefaultArgs<ExtArgs>>): Prisma.Prisma__BusinessClient<runtime.Types.Result.GetResult<Prisma.$BusinessPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   requestedPlanVersionRecord<T extends Prisma.BillingPlanVersionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BillingPlanVersionDefaultArgs<ExtArgs>>): Prisma.Prisma__BillingPlanVersionClient<runtime.Types.Result.GetResult<Prisma.$BillingPlanVersionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   subscription<T extends Prisma.BillingSubscriptionRequest$subscriptionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BillingSubscriptionRequest$subscriptionArgs<ExtArgs>>): Prisma.Prisma__BillingSubscriptionClient<runtime.Types.Result.GetResult<Prisma.$BillingSubscriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -2126,6 +2260,25 @@ export type BillingSubscriptionRequestDeleteManyArgs<ExtArgs extends runtime.Typ
    * Limit how many BillingSubscriptionRequests to delete.
    */
   limit?: number
+}
+
+/**
+ * BillingSubscriptionRequest.invoice
+ */
+export type BillingSubscriptionRequest$invoiceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BillingInvoice
+   */
+  select?: Prisma.BillingInvoiceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BillingInvoice
+   */
+  omit?: Prisma.BillingInvoiceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BillingInvoiceInclude<ExtArgs> | null
+  where?: Prisma.BillingInvoiceWhereInput
 }
 
 /**

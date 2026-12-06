@@ -43,6 +43,9 @@ import { createBillingSubscriptionRoutes } from "../routes/billing/billingSubscr
 import { createBillingSyncRoute } from "../routes/business/billing-sync.route.js";
 import { createBillingDeviceRoute } from "../routes/business/billing-device.route.js";
 import { createBusinessBillingRoutes } from "../routes/business/business-billing.route.js";
+import { createBusinessBillingPaymentRoutes } from "../routes/billing/billlingPayments.routes.js";
+import { createBusinessBillingLeaseRoutes } from "../routes/billing/billingLeases.routes.js";
+
 // ------------------------------------------
 // DEPENDENCIES
 // ------------------------------------------
@@ -70,6 +73,9 @@ export interface PlatformRouters {
     billingDevice: Router;
     businessRouter: Router;
     business: Router;
+    payment: Router;
+    leases: Router;
+
 }
 
 // ------------------------------------------
@@ -244,6 +250,16 @@ export class PlatformComposer {
                 billingControllers
             )
 
+        const paymentRoutes = 
+            createBusinessBillingPaymentRoutes(
+             billingControllers.billingPaymentController
+            )
+
+        const leasesRoutes =
+            createBusinessBillingLeaseRoutes(
+                billingControllers.billingLeasesController,
+            )
+
         // ------------------------------------------
         // RETURN PLATFORM MODULE
         // ------------------------------------------
@@ -260,7 +276,9 @@ export class PlatformComposer {
                 businessRouter: businessRouter,
                 billingDevice: billingDevice,
                 billingSync: billingSync,
-                business: businessBilling
+                business: businessBilling,
+                payment: paymentRoutes,
+                leases: leasesRoutes
             },
 
             services,

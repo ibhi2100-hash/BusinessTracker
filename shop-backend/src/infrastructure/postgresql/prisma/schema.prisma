@@ -671,6 +671,8 @@ model BillingSubscriptionRequest {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  invoice BillingInvoice? 
+
   business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
 
   requestedPlanVersionRecord BillingPlanVersion @relation(fields: [requestedPlanId, requestedPlanVersion], references: [planId, planVersion], onDelete: Restrict)
@@ -778,12 +780,16 @@ model BillingInvoice {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  subscriptionRequestId String? @unique
+
+  subscriptionRequest BillingSubscriptionRequest? @relation(fields: [subscriptionRequestId], references: [id], onDelete: Restrict)
   business Business @relation( fields: [businessId], references: [id], onDelete: Restrict )
 
   subscription BillingSubscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
 
   items        BillingInvoiceItem[]
   allocations  BillingPaymentAllocation[]
+  payments     BillingPayment[]  
 
   @@unique([businessId, invoiceNumber])
   @@index([businessId, createdAt])
@@ -846,6 +852,7 @@ model BillingPayment {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  invoice BillingInvoice? @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
   business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
 
   subscription BillingSubscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
