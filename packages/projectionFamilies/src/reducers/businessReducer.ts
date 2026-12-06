@@ -77,6 +77,8 @@ private activate(
 
     if (!current) {
 
+        console.log("This is the current businessState: ", current)
+
         throw new Error(
 
             "Business projection not found."

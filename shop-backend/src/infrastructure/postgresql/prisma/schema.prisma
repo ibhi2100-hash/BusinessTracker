@@ -375,7 +375,6 @@ model Business {
   owner User? @relation("BusinessOwner", fields: [userId], references: [id])
 
   branches      Branch[]
-  events        Event[]
   users         User[]
   products      Product[]
   inventories   Inventory[]
@@ -1436,8 +1435,6 @@ model Event {
   createdAt DateTime @default(now())
 
   ledgerEntries LedgerEntry[]
-
-  business    Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
   @@unique([aggregateType, aggregateId, aggregateVersion])
 

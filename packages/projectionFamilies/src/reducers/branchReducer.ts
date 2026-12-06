@@ -1,7 +1,7 @@
 import { Branch, BusinessEventTypes } from "@business/shared-types";
 import { DomainEvent } from "@business/shared-types";
 import { ProjectionReducer } from "../contracts/ProjectionReducer.js";
-interface BranchPayload {
+export interface BranchPayload {
   id: string;
   name: string;
   address?: string;

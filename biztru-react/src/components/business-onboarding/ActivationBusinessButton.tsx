@@ -27,7 +27,7 @@ export function ActivateBusinessButton() {
       try {
         setLoading(true);
         setError("");
-
+        console.log("This is the Business That is being activated: ",businessId)
         // 1. Activate the business.
         await app.onboarding.activateBusiness(businessId);
 

@@ -17,6 +17,7 @@ import { UserConsumer } from "../modules/sync/projection/userConsumer.js";
 import { EmployeeInvitationConsumer } from "../modules/sync/projection/employee/employeeInvitation.js";
 import { EmployeeInvitationIssuanceService } from "../modules/employeeInvitations/service/EmployeeInvitationIssuanceService.js";
 import { EmployeeConsumer } from "../modules/sync/projection/employee/EmployeeConsumer.js";
+import { BusinessOnboardingConsumer } from "../modules/sync/projection/businessOnboardingConsumer.js";
 
 export interface SyncModule {
     router: Router;
@@ -101,6 +102,12 @@ export class BusinessComposer {
         projectionBus.subscribe(
             new EmployeeConsumer(
                 repositories.employees
+            )
+        )
+
+        projectionBus.subscribe(
+            new BusinessOnboardingConsumer(
+                repositories.businessOnboarding
             )
         )
 

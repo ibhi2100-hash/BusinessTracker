@@ -6,13 +6,15 @@ import { authMiddleware } from "../middlwares/auth.middleware.js";
 import { SessionRepository } from "../modules/auth/repository/session.repository.js";
 import { TokenService } from "../modules/auth/service/token.service.js";
 import { SessionService } from "../modules/auth/service/session.service.js"
+import { BusinessOnboardingRepository } from "../modules/sync/repositories/OnboardingRepository.js";
 
 const router = express.Router();
 const sessionRepo = new SessionRepository()
 const tokenService = new TokenService();
 const sessionService = new SessionService(sessionRepo, tokenService)
 const authRepo = new AuthRepository();
-const authService = new AuthService(authRepo, tokenService, sessionService);
+const onboardingRepo = new BusinessOnboardingRepository()
+const authService = new AuthService(authRepo, onboardingRepo, tokenService, sessionService);
 const authController = new AuthController(authService);
 
 /*=============================================

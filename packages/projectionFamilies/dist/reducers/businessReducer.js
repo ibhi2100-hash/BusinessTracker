@@ -25,6 +25,7 @@ export class BusinessReducer {
     }
     activate(current, event) {
         if (!current) {
+            console.log("This is the current businessState: ", current);
             throw new Error("Business projection not found.");
         }
         return {

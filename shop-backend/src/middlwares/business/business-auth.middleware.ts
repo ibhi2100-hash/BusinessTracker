@@ -1,3 +1,4 @@
+
 import type {
   Request,
   Response,
@@ -26,68 +27,45 @@ export const authenticateBusiness: RequestHandler = async (
   next: NextFunction
 ) => {
   try {
+
     // --------------------------------------------------
-    // 1. Verify bearer token
+    // 1. VERIFY BEARER TOKEN
     // --------------------------------------------------
 
-    
-   const requestId = req.headers["x-client-request-id"];
-const authorization = req.headers.authorization;
+    const requestId = req.headers["x-client-request-id"];
+    const authorization = req.headers.authorization;
 
-console.log("[BUSINESS AUTH HEADER DEBUG]", {
-  requestId,
-  method: req.method,
-  originalUrl: req.originalUrl,
-  headerPresent: Boolean(authorization),
-  headerLength: authorization?.length ?? 0,
-  scheme: authorization?.trim().split(/\s+/)[0] ?? null,
-  partsCount: authorization?.trim().split(/\s+/).length ?? 0,
-});
+    if (!authorization) {
+      return res.status(401).json({
+        success: false,
+        message: "Business authentication required",
+        source: "authenticateBusiness",
+        diagnostic: "MISSING_AUTHORIZATION_HEADER",
+        requestId: requestId ?? null,
+      });
+    }
 
-if (!authorization) {
-  return res.status(401).json({
-    success: false,
-    message: "Business authentication required",
-    source: "authenticateBusiness",
-    diagnostic: "MISSING_AUTHORIZATION_HEADER",
-    requestId: requestId ?? null,
-  });
-}
+    const match = authorization
+      .trim()
+      .match(/^Bearer\s+(\S+)$/i);
 
-const match = authorization.trim().match(/^Bearer\s+(\S+)$/i);
-
-if (!match) {
-  return res.status(401).json({
-    success: false,
-    message: "Invalid authorization header",
-    source: "authenticateBusiness",
-    diagnostic: "INVALID_AUTHORIZATION_FORMAT",
-    requestId: requestId ?? null,
-  });
-}
-
-const accessToken = match[1];
-
-    const parts = authorization?.trim().split(/\s+/);
-
-    if (
-      parts?.length !== 2 ||
-      parts[0] !== "Bearer" ||
-      !parts[1]
-    ) {
+    if (!match) {
       return res.status(401).json({
         success: false,
         message: "Invalid authorization header",
+        diagnostic: "INVALID_AUTHORIZATION_FORMAT",
+        requestId: requestId ?? null,
       });
     }
+
+    const accessToken = match[1];
 
     let decoded: ReturnType<
       TokenService["verifyAccessToken"]
     >;
 
     try {
-      decoded = tokenService.verifyAccessToken(parts[1]);
-    
+      decoded = tokenService.verifyAccessToken(accessToken);
     } catch {
       return res.status(401).json({
         success: false,
@@ -97,23 +75,26 @@ const accessToken = match[1];
 
     if (
       !decoded.userId ||
-      !decoded.businessId ||
-      !decoded.branchId
+      !decoded.businessId
     ) {
       return res.status(401).json({
         success: false,
         message: "Invalid business access token claims",
+        diagnostic: "MISSING_REQUIRED_BUSINESS_CLAIMS",
+        requestId: requestId ?? null,
       });
     }
 
     // --------------------------------------------------
-    // 2. Verify user
+    // 2. VERIFY USER
     // --------------------------------------------------
 
     const user = await prisma.user.findUnique({
+
       where: {
         id: decoded.userId,
       },
+
       select: {
         id: true,
         email: true,
@@ -139,7 +120,7 @@ const accessToken = match[1];
     }
 
     // --------------------------------------------------
-    // 3. Verify business membership
+    // 3. VERIFY BUSINESS MEMBERSHIP
     // --------------------------------------------------
 
     if (
@@ -153,13 +134,15 @@ const accessToken = match[1];
     }
 
     // --------------------------------------------------
-    // 4. Verify business status
+    // 4. VERIFY BUSINESS
     // --------------------------------------------------
 
     const business = await prisma.business.findUnique({
+
       where: {
         id: decoded.businessId,
       },
+
       select: {
         id: true,
         status: true,
@@ -181,17 +164,74 @@ const accessToken = match[1];
       });
     }
 
-    // ONBOARDING and ACTIVE are both allowed.
-    // Subscription and entitlement access are checked separately.
+    // --------------------------------------------------
+    // 5. VERIFY ONBOARDING
+    // --------------------------------------------------
+
+    if (!business.onboardingCompleted) {
+      return res.status(403).json({
+        success: false,
+        message: "Business onboarding is incomplete",
+      });
+    }
 
     // --------------------------------------------------
-    // 5. Verify branch ownership and status
+    // 6. RESOLVE ACCESS SCOPE
     // --------------------------------------------------
+
+    /*
+     * BUSINESS-WIDE ACCESS
+     *
+     * Owner:
+     * businessId = required
+     * branchId   = null
+     *
+     * No branch lookup is performed.
+     */
+
+    if (decoded.branchId === null || decoded.branchId === undefined) {
+
+      // A business-wide token must not be used by
+      // an account assigned to a specific branch.
+
+      if (user.branchId !== null) {
+        return res.status(403).json({
+          success: false,
+          message: "User is restricted to branch-level access",
+        });
+      }
+
+      req.user = {
+        id: user.id,
+        email: user.email,
+        businessId: business.id,
+        branchId: null,
+        role: user.role as "ADMIN" | "STAFF",
+      };
+
+      console.log("[BUSINESS AUTH] BUSINESS-WIDE ACCESS", {
+        userId: user.id,
+        businessId: business.id,
+        branchId: null,
+      });
+
+      return next();
+    }
+
+    /*
+     * BRANCH-SPECIFIC ACCESS
+     *
+     * Employee:
+     * businessId = required
+     * branchId   = required
+     */
 
     const branch = await prisma.branch.findUnique({
+
       where: {
         id: decoded.branchId,
       },
+
       select: {
         id: true,
         businessId: true,
@@ -221,14 +261,8 @@ const accessToken = match[1];
     }
 
     // --------------------------------------------------
-    // 6. Verify user's branch assignment
+    // 7. VERIFY USER BRANCH ASSIGNMENT
     // --------------------------------------------------
-
-    // A user assigned to a particular branch cannot
-    // authenticate using another branch's token.
-    //
-    // A null user.branchId represents business-wide
-    // branch access in this implementation.
 
     if (
       user.branchId &&
@@ -241,7 +275,7 @@ const accessToken = match[1];
     }
 
     // --------------------------------------------------
-    // 7. Attach database-verified identity
+    // 8. ATTACH VERIFIED IDENTITY
     // --------------------------------------------------
 
     req.user = {
@@ -252,7 +286,7 @@ const accessToken = match[1];
       role: user.role as "ADMIN" | "STAFF",
     };
 
-    console.log("[BUSINESS AUTH] AUTHENTICATION SUCCESS", {
+    console.log("[BUSINESS AUTH] BRANCH ACCESS", {
       userId: user.id,
       businessId: business.id,
       branchId: branch.id,
@@ -271,6 +305,5 @@ const accessToken = match[1];
       success: false,
       message: "Unable to verify business access",
     });
-
   }
 };

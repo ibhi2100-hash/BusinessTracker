@@ -1,129 +1,152 @@
-// session.service.ts
 
 import { SessionRepository } from "../repository/session.repository.js";
 import { TokenService } from "./token.service.js";
 import { hashToken } from "../../../utils/crypto.util.js";
 
-
-type SessionUser = {
-  id: string;
-  email: string;
-  role: string;
-  businessId?: string | null;
-  branchId?: string | null;
-};
+export interface SessionUser {
+    id: string;
+    email: string;
+    role: string;
+    businessId: string | null;
+    branchId: string | null;
+}
 
 export class SessionService {
-  constructor(
-    private sessionRepo: SessionRepository,
-    private tokenService: TokenService
-  ) {}
+    constructor(
+        private readonly sessionRepo: SessionRepository,
+        private readonly tokenService: TokenService
+    ) {}
 
-  async createSession(
-    user: any,
-    ipAddress?: string,
-    userAgent?: string
-  ) {
+    /**
+     * Creates a new authenticated session.
+     */
+    async createSession(
+        user: SessionUser,
+        ipAddress?: string,
+        userAgent?: string
+    ) {
+        if (!user.id || !user.email || !user.role) {
+            throw new Error("Invalid session user.");
+        }
 
-    const refresh =
-      this.tokenService.generateRefreshToken({
-        userId: user.id,
-        email: user.email,
-        role: user.role,
-        businessId: user.businessId,
-        branchId: user.branchId,
-      });
+        const refresh = this.tokenService.generateRefreshToken({
+            userId: user.id,
+            email: user.email,
+            role: user.role,
+            businessId: user.businessId,
+            branchId: user.branchId,
+        });
 
-    await this.sessionRepo.create({
-      userId: user.id,
-      refreshToken: hashToken(refresh.token),
-      ...(ipAddress && { ipAddress }),
-      ...(userAgent && { userAgent }),
-      expiresAt: new Date(
-        Date.now() +
-          refresh.expiresIn * 1000
-      ),
-    });
+        await this.sessionRepo.create({
+            userId: user.id,
+            refreshToken: hashToken(refresh.token),
+            ...(ipAddress ? { ipAddress } : {}),
+            ...(userAgent ? { userAgent } : {}),
+            expiresAt: new Date(
+                Date.now() + refresh.expiresIn * 1000
+            ),
+        });
 
-    return refresh;
-  }
+        return {
+            refreshToken: refresh.token,
+            refreshExpiresIn: refresh.expiresIn,
+        };
+    }
 
-async revoke(
-  refreshToken: string
-) {
+    /**
+     * Revokes a session using its refresh token.
+     */
+    async revoke(refreshToken: string): Promise<void> {
+        if (!refreshToken) {
+            return;
+        }
 
-  const hash =
-    hashToken(refreshToken);
+        const tokenHash = hashToken(refreshToken);
 
-  const session =
-    await this.sessionRepo.findByHash(
-      hash
-    );
+        const session = await this.sessionRepo.findByHash(
+            tokenHash
+        );
 
-  if (!session) {
-    return;
-  }
+        if (!session || session.revokedAt) {
+            return;
+        }
 
-  await this.sessionRepo.revoke(
-    session.id
-  );
-}
-async refresh(
-  refreshToken: string
-) {
+        await this.sessionRepo.revoke(session.id);
+    }
 
-  const payload =
-    this.tokenService.verifyRefreshToken(
-      refreshToken
-    );
+    /**
+     * Verifies and rotates a refresh token.
+     *
+     * The old refresh token becomes invalid after successful rotation.
+     */
+    async refresh(refreshToken: string) {
+        if (!refreshToken) {
+            throw new Error("Refresh token is required.");
+        }
 
-  const tokenHash =
-    hashToken(refreshToken);
+        // 1. Verify JWT signature, expiration and claims.
+        const payload =
+            this.tokenService.verifyRefreshToken(refreshToken);
 
-  const session =
-    await this.sessionRepo.findByHash(
-      tokenHash
-    );
+        // 2. Hash the presented token.
+        const tokenHash = hashToken(refreshToken);
 
-  if (!session) {
-    throw new Error("Invalid session");
-  }
+        // 3. Find the persisted session.
+        const session = await this.sessionRepo.findByHash(
+            tokenHash
+        );
 
-  if (session.revokedAt) {
-    throw new Error("Session revoked");
-  }
+        if (!session) {
+            throw new Error("Invalid session.");
+        }
 
-  if (session.expiresAt < new Date()) {
-    throw new Error("Session expired");
-  }
+        // 4. Validate session ownership.
+        if (session.userId !== payload.userId) {
+            throw new Error("Session user mismatch.");
+        }
 
-  const newRefresh =
-    this.tokenService.generateRefreshToken({
-      userId: payload.userId,
-      email: payload.email,
-      role: payload.role,
-      ...(payload.businessId && { businessId: payload.businessId }),
-      ...(payload.branchId && { branchId: payload.branchId }),
-    });
+        // 5. Reject revoked sessions.
+        if (session.revokedAt) {
+            throw new Error("Session revoked.");
+        }
 
-  await this.sessionRepo.rotate(
-    session.id,
-    hashToken(newRefresh.token),
-    new Date(
-      Date.now() +
-      newRefresh.expiresIn * 1000
-    )
-  );
+        // 6. Reject expired database sessions.
+        if (session.expiresAt <= new Date()) {
+            throw new Error("Session expired.");
+        }
 
+        // 7. Ensure the associated user still exists and is active.
+        const user = session.user;
 
-  return {
-    user: session.user,
+        if (!user || !user.isActive) {
+            throw new Error("User account is inactive.");
+        }
 
-    refreshToken:
-      newRefresh.token,
+        // 8. Generate a replacement refresh token.
+        // Use current database authorization state, not stale claims.
+        const newRefresh =
+            this.tokenService.generateRefreshToken({
+                userId: user.id,
+                email: user.email,
+                role: user.role,
+                businessId: user.businessId ?? null,
+                branchId: user.branchId ?? null,
+            });
 
-    refreshExpiresIn:
-      newRefresh.expiresIn,
-  };
-}
+        // 9. Atomically rotate the stored token hash.
+        await this.sessionRepo.rotate(
+            session.id,
+            tokenHash,
+            hashToken(newRefresh.token),
+            new Date(
+                Date.now() + newRefresh.expiresIn * 1000
+            )
+        );
+
+        return {
+            user,
+            refreshToken: newRefresh.token,
+            refreshExpiresIn: newRefresh.expiresIn,
+        };
+    }
 }

@@ -15,9 +15,12 @@ import { LedgerRepositoryImpl } from "./LedgerRepository.js";
 import { OutboxRepository } from "./OutboxRepository.js";
 import { ProductRepository } from "./ProductRepository.js";
 import { SalesRepository } from "./SalesRepsotory.js";
+import { BusinessOnboardingRepository } from "./OnboardingRepository.js";
 
 export class RepositoryRegistry {
     readonly aggregates: AggregateRepository;
+
+    readonly businessOnboarding: BusinessOnboardingRepository;
 
     readonly business: BusinessRepository;
 
@@ -54,6 +57,8 @@ export class RepositoryRegistry {
 
     constructor(){
         this.aggregates = new AggregateRepository()
+
+        this.businessOnboarding = new BusinessOnboardingRepository()
 
         this.business = new BusinessRepository()
 

@@ -224,7 +224,6 @@ export type BusinessWhereInput = {
   activatedAt?: Prisma.DateTimeNullableFilter<"Business"> | Date | string | null
   owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   branches?: Prisma.BranchListRelationFilter
-  events?: Prisma.EventListRelationFilter
   users?: Prisma.UserListRelationFilter
   products?: Prisma.ProductListRelationFilter
   inventories?: Prisma.InventoryListRelationFilter
@@ -272,7 +271,6 @@ export type BusinessOrderByWithRelationInput = {
   activatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   owner?: Prisma.UserOrderByWithRelationInput
   branches?: Prisma.BranchOrderByRelationAggregateInput
-  events?: Prisma.EventOrderByRelationAggregateInput
   users?: Prisma.UserOrderByRelationAggregateInput
   products?: Prisma.ProductOrderByRelationAggregateInput
   inventories?: Prisma.InventoryOrderByRelationAggregateInput
@@ -323,7 +321,6 @@ export type BusinessWhereUniqueInput = Prisma.AtLeast<{
   activatedAt?: Prisma.DateTimeNullableFilter<"Business"> | Date | string | null
   owner?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   branches?: Prisma.BranchListRelationFilter
-  events?: Prisma.EventListRelationFilter
   users?: Prisma.UserListRelationFilter
   products?: Prisma.ProductListRelationFilter
   inventories?: Prisma.InventoryListRelationFilter
@@ -402,7 +399,6 @@ export type BusinessCreateInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -449,7 +445,6 @@ export type BusinessUncheckedCreateInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -496,7 +491,6 @@ export type BusinessUpdateInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -543,7 +537,6 @@ export type BusinessUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -985,20 +978,6 @@ export type BusinessUpdateOneRequiredWithoutInventoriesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.BusinessUpdateToOneWithWhereWithoutInventoriesInput, Prisma.BusinessUpdateWithoutInventoriesInput>, Prisma.BusinessUncheckedUpdateWithoutInventoriesInput>
 }
 
-export type BusinessCreateNestedOneWithoutEventsInput = {
-  create?: Prisma.XOR<Prisma.BusinessCreateWithoutEventsInput, Prisma.BusinessUncheckedCreateWithoutEventsInput>
-  connectOrCreate?: Prisma.BusinessCreateOrConnectWithoutEventsInput
-  connect?: Prisma.BusinessWhereUniqueInput
-}
-
-export type BusinessUpdateOneRequiredWithoutEventsNestedInput = {
-  create?: Prisma.XOR<Prisma.BusinessCreateWithoutEventsInput, Prisma.BusinessUncheckedCreateWithoutEventsInput>
-  connectOrCreate?: Prisma.BusinessCreateOrConnectWithoutEventsInput
-  upsert?: Prisma.BusinessUpsertWithoutEventsInput
-  connect?: Prisma.BusinessWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.BusinessUpdateToOneWithWhereWithoutEventsInput, Prisma.BusinessUpdateWithoutEventsInput>, Prisma.BusinessUncheckedUpdateWithoutEventsInput>
-}
-
 export type BusinessCreateNestedOneWithoutLedgerEntriesInput = {
   create?: Prisma.XOR<Prisma.BusinessCreateWithoutLedgerEntriesInput, Prisma.BusinessUncheckedCreateWithoutLedgerEntriesInput>
   connectOrCreate?: Prisma.BusinessCreateOrConnectWithoutLedgerEntriesInput
@@ -1234,7 +1213,6 @@ export type BusinessCreateWithoutBranchesInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -1280,7 +1258,6 @@ export type BusinessUncheckedCreateWithoutBranchesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   activatedAt?: Date | string | null
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -1342,7 +1319,6 @@ export type BusinessUpdateWithoutBranchesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -1388,7 +1364,6 @@ export type BusinessUncheckedUpdateWithoutBranchesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -1435,7 +1410,6 @@ export type BusinessCreateWithoutUsersInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
   snapshots?: Prisma.SnapshotCreateNestedManyWithoutBusinessInput
@@ -1481,7 +1455,6 @@ export type BusinessUncheckedCreateWithoutUsersInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
   snapshots?: Prisma.SnapshotUncheckedCreateNestedManyWithoutBusinessInput
@@ -1531,7 +1504,6 @@ export type BusinessCreateWithoutOwnerInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -1577,7 +1549,6 @@ export type BusinessUncheckedCreateWithoutOwnerInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -1645,7 +1616,6 @@ export type BusinessUpdateWithoutUsersInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
   snapshots?: Prisma.SnapshotUpdateManyWithoutBusinessNestedInput
@@ -1691,7 +1661,6 @@ export type BusinessUncheckedUpdateWithoutUsersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
   snapshots?: Prisma.SnapshotUncheckedUpdateManyWithoutBusinessNestedInput
@@ -1769,7 +1738,6 @@ export type BusinessCreateWithoutBillingSubscriptionsInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -1815,7 +1783,6 @@ export type BusinessUncheckedCreateWithoutBillingSubscriptionsInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -1877,7 +1844,6 @@ export type BusinessUpdateWithoutBillingSubscriptionsInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -1923,7 +1889,6 @@ export type BusinessUncheckedUpdateWithoutBillingSubscriptionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -1969,7 +1934,6 @@ export type BusinessCreateWithoutBillingSubscriptionRequestsInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -2015,7 +1979,6 @@ export type BusinessUncheckedCreateWithoutBillingSubscriptionRequestsInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -2077,7 +2040,6 @@ export type BusinessUpdateWithoutBillingSubscriptionRequestsInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -2123,7 +2085,6 @@ export type BusinessUncheckedUpdateWithoutBillingSubscriptionRequestsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -2169,7 +2130,6 @@ export type BusinessCreateWithoutBillingEntitlementsInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -2215,7 +2175,6 @@ export type BusinessUncheckedCreateWithoutBillingEntitlementsInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -2277,7 +2236,6 @@ export type BusinessUpdateWithoutBillingEntitlementsInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -2323,7 +2281,6 @@ export type BusinessUncheckedUpdateWithoutBillingEntitlementsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -2369,7 +2326,6 @@ export type BusinessCreateWithoutBillingEntitlementOverridesInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -2415,7 +2371,6 @@ export type BusinessUncheckedCreateWithoutBillingEntitlementOverridesInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -2477,7 +2432,6 @@ export type BusinessUpdateWithoutBillingEntitlementOverridesInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -2523,7 +2477,6 @@ export type BusinessUncheckedUpdateWithoutBillingEntitlementOverridesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -2569,7 +2522,6 @@ export type BusinessCreateWithoutBillingInvoicesInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -2615,7 +2567,6 @@ export type BusinessUncheckedCreateWithoutBillingInvoicesInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -2677,7 +2628,6 @@ export type BusinessUpdateWithoutBillingInvoicesInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -2723,7 +2673,6 @@ export type BusinessUncheckedUpdateWithoutBillingInvoicesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -2769,7 +2718,6 @@ export type BusinessCreateWithoutBillingPaymentsInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -2815,7 +2763,6 @@ export type BusinessUncheckedCreateWithoutBillingPaymentsInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -2877,7 +2824,6 @@ export type BusinessUpdateWithoutBillingPaymentsInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -2923,7 +2869,6 @@ export type BusinessUncheckedUpdateWithoutBillingPaymentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -2969,7 +2914,6 @@ export type BusinessCreateWithoutBillingPaymentAttemptsInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -3015,7 +2959,6 @@ export type BusinessUncheckedCreateWithoutBillingPaymentAttemptsInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -3077,7 +3020,6 @@ export type BusinessUpdateWithoutBillingPaymentAttemptsInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -3123,7 +3065,6 @@ export type BusinessUncheckedUpdateWithoutBillingPaymentAttemptsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -3169,7 +3110,6 @@ export type BusinessCreateWithoutBillingPaymentAllocationsInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -3215,7 +3155,6 @@ export type BusinessUncheckedCreateWithoutBillingPaymentAllocationsInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -3277,7 +3216,6 @@ export type BusinessUpdateWithoutBillingPaymentAllocationsInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -3323,7 +3261,6 @@ export type BusinessUncheckedUpdateWithoutBillingPaymentAllocationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -3369,7 +3306,6 @@ export type BusinessCreateWithoutBillingRefundsInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -3415,7 +3351,6 @@ export type BusinessUncheckedCreateWithoutBillingRefundsInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -3477,7 +3412,6 @@ export type BusinessUpdateWithoutBillingRefundsInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -3523,7 +3457,6 @@ export type BusinessUncheckedUpdateWithoutBillingRefundsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -3569,7 +3502,6 @@ export type BusinessCreateWithoutBillingProviderCustomersInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -3615,7 +3547,6 @@ export type BusinessUncheckedCreateWithoutBillingProviderCustomersInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -3677,7 +3608,6 @@ export type BusinessUpdateWithoutBillingProviderCustomersInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -3723,7 +3653,6 @@ export type BusinessUncheckedUpdateWithoutBillingProviderCustomersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -3769,7 +3698,6 @@ export type BusinessCreateWithoutBillingEventsInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -3815,7 +3743,6 @@ export type BusinessUncheckedCreateWithoutBillingEventsInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -3877,7 +3804,6 @@ export type BusinessUpdateWithoutBillingEventsInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -3923,7 +3849,6 @@ export type BusinessUncheckedUpdateWithoutBillingEventsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -3969,7 +3894,6 @@ export type BusinessCreateWithoutBillingSubscriptionLeasesInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -4015,7 +3939,6 @@ export type BusinessUncheckedCreateWithoutBillingSubscriptionLeasesInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -4077,7 +4000,6 @@ export type BusinessUpdateWithoutBillingSubscriptionLeasesInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -4123,7 +4045,6 @@ export type BusinessUncheckedUpdateWithoutBillingSubscriptionLeasesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -4169,7 +4090,6 @@ export type BusinessCreateWithoutBillingAuditLogsInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -4215,7 +4135,6 @@ export type BusinessUncheckedCreateWithoutBillingAuditLogsInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -4277,7 +4196,6 @@ export type BusinessUpdateWithoutBillingAuditLogsInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -4323,7 +4241,6 @@ export type BusinessUncheckedUpdateWithoutBillingAuditLogsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -4369,7 +4286,6 @@ export type BusinessCreateWithoutProductsInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
   snapshots?: Prisma.SnapshotCreateNestedManyWithoutBusinessInput
@@ -4415,7 +4331,6 @@ export type BusinessUncheckedCreateWithoutProductsInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
   snapshots?: Prisma.SnapshotUncheckedCreateNestedManyWithoutBusinessInput
@@ -4477,7 +4392,6 @@ export type BusinessUpdateWithoutProductsInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
   snapshots?: Prisma.SnapshotUpdateManyWithoutBusinessNestedInput
@@ -4523,7 +4437,6 @@ export type BusinessUncheckedUpdateWithoutProductsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
   snapshots?: Prisma.SnapshotUncheckedUpdateManyWithoutBusinessNestedInput
@@ -4569,7 +4482,6 @@ export type BusinessCreateWithoutInventoriesInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   snapshots?: Prisma.SnapshotCreateNestedManyWithoutBusinessInput
@@ -4615,7 +4527,6 @@ export type BusinessUncheckedCreateWithoutInventoriesInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   snapshots?: Prisma.SnapshotUncheckedCreateNestedManyWithoutBusinessInput
@@ -4677,7 +4588,6 @@ export type BusinessUpdateWithoutInventoriesInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   snapshots?: Prisma.SnapshotUpdateManyWithoutBusinessNestedInput
@@ -4723,209 +4633,8 @@ export type BusinessUncheckedUpdateWithoutInventoriesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
-  snapshots?: Prisma.SnapshotUncheckedUpdateManyWithoutBusinessNestedInput
-  alerts?: Prisma.AlertUncheckedUpdateManyWithoutBusinessNestedInput
-  ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutBusinessNestedInput
-  sale?: Prisma.SaleUncheckedUpdateManyWithoutBusinessNestedInput
-  expense?: Prisma.ExpenseUncheckedUpdateManyWithoutBusinessNestedInput
-  employees?: Prisma.EmployeeUncheckedUpdateManyWithoutBusinessNestedInput
-  employeeInvitations?: Prisma.EmployeeInvitationUncheckedUpdateManyWithoutBusinessNestedInput
-  employeeCompensations?: Prisma.EmployeeCompensationUncheckedUpdateManyWithoutBusinessNestedInput
-  employeeCompensationHistory?: Prisma.EmployeeCompensationHistoryUncheckedUpdateManyWithoutBusinessNestedInput
-  employeeRequests?: Prisma.EmployeeRequestUncheckedUpdateManyWithoutBusinessNestedInput
-  employeeNotifications?: Prisma.EmployeeNotificationUncheckedUpdateManyWithoutBusinessNestedInput
-  billingSubscriptions?: Prisma.BillingSubscriptionUncheckedUpdateManyWithoutBusinessNestedInput
-  billingSubscriptionRequests?: Prisma.BillingSubscriptionRequestUncheckedUpdateManyWithoutBusinessNestedInput
-  billingEntitlements?: Prisma.BillingEntitlementUncheckedUpdateManyWithoutBusinessNestedInput
-  billingEntitlementOverrides?: Prisma.BillingEntitlementOverrideUncheckedUpdateManyWithoutBusinessNestedInput
-  billingInvoices?: Prisma.BillingInvoiceUncheckedUpdateManyWithoutBusinessNestedInput
-  billingPayments?: Prisma.BillingPaymentUncheckedUpdateManyWithoutBusinessNestedInput
-  billingPaymentAttempts?: Prisma.BillingPaymentAttemptUncheckedUpdateManyWithoutBusinessNestedInput
-  billingPaymentAllocations?: Prisma.BillingPaymentAllocationUncheckedUpdateManyWithoutBusinessNestedInput
-  billingRefunds?: Prisma.BillingRefundUncheckedUpdateManyWithoutBusinessNestedInput
-  billingProviderCustomers?: Prisma.BillingProviderCustomerUncheckedUpdateManyWithoutBusinessNestedInput
-  billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedUpdateManyWithoutBusinessNestedInput
-  billingEvents?: Prisma.BillingEventUncheckedUpdateManyWithoutBusinessNestedInput
-  billingAuditLogs?: Prisma.BillingAuditLogUncheckedUpdateManyWithoutBusinessNestedInput
-  supportTicket?: Prisma.SupportTicketUncheckedUpdateManyWithoutBusinessNestedInput
-  platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedUpdateManyWithoutBusinessNestedInput
-  deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedUpdateManyWithoutBusinessNestedInput
-  billindDevice?: Prisma.BillingDeviceUncheckedUpdateManyWithoutBusinessNestedInput
-  billingSyncState?: Prisma.BillingSyncStateUncheckedUpdateManyWithoutBusinessNestedInput
-}
-
-export type BusinessCreateWithoutEventsInput = {
-  id: string
-  name: string
-  address?: string | null
-  isOnboarding?: boolean
-  onboardingCompleted?: boolean
-  status?: $Enums.BusinessStatus
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  activatedAt?: Date | string | null
-  owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
-  branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  users?: Prisma.UserCreateNestedManyWithoutBusinessInput
-  products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
-  inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
-  snapshots?: Prisma.SnapshotCreateNestedManyWithoutBusinessInput
-  alerts?: Prisma.AlertCreateNestedManyWithoutBusinessInput
-  ledgerEntries?: Prisma.LedgerEntryCreateNestedManyWithoutBusinessInput
-  sale?: Prisma.SaleCreateNestedManyWithoutBusinessInput
-  expense?: Prisma.ExpenseCreateNestedManyWithoutBusinessInput
-  employees?: Prisma.EmployeeCreateNestedManyWithoutBusinessInput
-  employeeInvitations?: Prisma.EmployeeInvitationCreateNestedManyWithoutBusinessInput
-  employeeCompensations?: Prisma.EmployeeCompensationCreateNestedManyWithoutBusinessInput
-  employeeCompensationHistory?: Prisma.EmployeeCompensationHistoryCreateNestedManyWithoutBusinessInput
-  employeeRequests?: Prisma.EmployeeRequestCreateNestedManyWithoutBusinessInput
-  employeeNotifications?: Prisma.EmployeeNotificationCreateNestedManyWithoutBusinessInput
-  billingSubscriptions?: Prisma.BillingSubscriptionCreateNestedManyWithoutBusinessInput
-  billingSubscriptionRequests?: Prisma.BillingSubscriptionRequestCreateNestedManyWithoutBusinessInput
-  billingEntitlements?: Prisma.BillingEntitlementCreateNestedManyWithoutBusinessInput
-  billingEntitlementOverrides?: Prisma.BillingEntitlementOverrideCreateNestedManyWithoutBusinessInput
-  billingInvoices?: Prisma.BillingInvoiceCreateNestedManyWithoutBusinessInput
-  billingPayments?: Prisma.BillingPaymentCreateNestedManyWithoutBusinessInput
-  billingPaymentAttempts?: Prisma.BillingPaymentAttemptCreateNestedManyWithoutBusinessInput
-  billingPaymentAllocations?: Prisma.BillingPaymentAllocationCreateNestedManyWithoutBusinessInput
-  billingRefunds?: Prisma.BillingRefundCreateNestedManyWithoutBusinessInput
-  billingProviderCustomers?: Prisma.BillingProviderCustomerCreateNestedManyWithoutBusinessInput
-  billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseCreateNestedManyWithoutBusinessInput
-  billingEvents?: Prisma.BillingEventCreateNestedManyWithoutBusinessInput
-  billingAuditLogs?: Prisma.BillingAuditLogCreateNestedManyWithoutBusinessInput
-  supportTicket?: Prisma.SupportTicketCreateNestedManyWithoutBusinessInput
-  platformTenantsProjection?: Prisma.PlatformTenantProjectionCreateNestedManyWithoutBusinessInput
-  deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointCreateNestedManyWithoutBusinessInput
-  billindDevice?: Prisma.BillingDeviceCreateNestedManyWithoutBusinessInput
-  billingSyncState?: Prisma.BillingSyncStateCreateNestedManyWithoutBusinessInput
-}
-
-export type BusinessUncheckedCreateWithoutEventsInput = {
-  id: string
-  name: string
-  userId?: string | null
-  address?: string | null
-  isOnboarding?: boolean
-  onboardingCompleted?: boolean
-  status?: $Enums.BusinessStatus
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  activatedAt?: Date | string | null
-  branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
-  products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
-  inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
-  snapshots?: Prisma.SnapshotUncheckedCreateNestedManyWithoutBusinessInput
-  alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutBusinessInput
-  ledgerEntries?: Prisma.LedgerEntryUncheckedCreateNestedManyWithoutBusinessInput
-  sale?: Prisma.SaleUncheckedCreateNestedManyWithoutBusinessInput
-  expense?: Prisma.ExpenseUncheckedCreateNestedManyWithoutBusinessInput
-  employees?: Prisma.EmployeeUncheckedCreateNestedManyWithoutBusinessInput
-  employeeInvitations?: Prisma.EmployeeInvitationUncheckedCreateNestedManyWithoutBusinessInput
-  employeeCompensations?: Prisma.EmployeeCompensationUncheckedCreateNestedManyWithoutBusinessInput
-  employeeCompensationHistory?: Prisma.EmployeeCompensationHistoryUncheckedCreateNestedManyWithoutBusinessInput
-  employeeRequests?: Prisma.EmployeeRequestUncheckedCreateNestedManyWithoutBusinessInput
-  employeeNotifications?: Prisma.EmployeeNotificationUncheckedCreateNestedManyWithoutBusinessInput
-  billingSubscriptions?: Prisma.BillingSubscriptionUncheckedCreateNestedManyWithoutBusinessInput
-  billingSubscriptionRequests?: Prisma.BillingSubscriptionRequestUncheckedCreateNestedManyWithoutBusinessInput
-  billingEntitlements?: Prisma.BillingEntitlementUncheckedCreateNestedManyWithoutBusinessInput
-  billingEntitlementOverrides?: Prisma.BillingEntitlementOverrideUncheckedCreateNestedManyWithoutBusinessInput
-  billingInvoices?: Prisma.BillingInvoiceUncheckedCreateNestedManyWithoutBusinessInput
-  billingPayments?: Prisma.BillingPaymentUncheckedCreateNestedManyWithoutBusinessInput
-  billingPaymentAttempts?: Prisma.BillingPaymentAttemptUncheckedCreateNestedManyWithoutBusinessInput
-  billingPaymentAllocations?: Prisma.BillingPaymentAllocationUncheckedCreateNestedManyWithoutBusinessInput
-  billingRefunds?: Prisma.BillingRefundUncheckedCreateNestedManyWithoutBusinessInput
-  billingProviderCustomers?: Prisma.BillingProviderCustomerUncheckedCreateNestedManyWithoutBusinessInput
-  billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUncheckedCreateNestedManyWithoutBusinessInput
-  billingEvents?: Prisma.BillingEventUncheckedCreateNestedManyWithoutBusinessInput
-  billingAuditLogs?: Prisma.BillingAuditLogUncheckedCreateNestedManyWithoutBusinessInput
-  supportTicket?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutBusinessInput
-  platformTenantsProjection?: Prisma.PlatformTenantProjectionUncheckedCreateNestedManyWithoutBusinessInput
-  deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUncheckedCreateNestedManyWithoutBusinessInput
-  billindDevice?: Prisma.BillingDeviceUncheckedCreateNestedManyWithoutBusinessInput
-  billingSyncState?: Prisma.BillingSyncStateUncheckedCreateNestedManyWithoutBusinessInput
-}
-
-export type BusinessCreateOrConnectWithoutEventsInput = {
-  where: Prisma.BusinessWhereUniqueInput
-  create: Prisma.XOR<Prisma.BusinessCreateWithoutEventsInput, Prisma.BusinessUncheckedCreateWithoutEventsInput>
-}
-
-export type BusinessUpsertWithoutEventsInput = {
-  update: Prisma.XOR<Prisma.BusinessUpdateWithoutEventsInput, Prisma.BusinessUncheckedUpdateWithoutEventsInput>
-  create: Prisma.XOR<Prisma.BusinessCreateWithoutEventsInput, Prisma.BusinessUncheckedCreateWithoutEventsInput>
-  where?: Prisma.BusinessWhereInput
-}
-
-export type BusinessUpdateToOneWithWhereWithoutEventsInput = {
-  where?: Prisma.BusinessWhereInput
-  data: Prisma.XOR<Prisma.BusinessUpdateWithoutEventsInput, Prisma.BusinessUncheckedUpdateWithoutEventsInput>
-}
-
-export type BusinessUpdateWithoutEventsInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isOnboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  onboardingCompleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  status?: Prisma.EnumBusinessStatusFieldUpdateOperationsInput | $Enums.BusinessStatus
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
-  branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
-  products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
-  inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
-  snapshots?: Prisma.SnapshotUpdateManyWithoutBusinessNestedInput
-  alerts?: Prisma.AlertUpdateManyWithoutBusinessNestedInput
-  ledgerEntries?: Prisma.LedgerEntryUpdateManyWithoutBusinessNestedInput
-  sale?: Prisma.SaleUpdateManyWithoutBusinessNestedInput
-  expense?: Prisma.ExpenseUpdateManyWithoutBusinessNestedInput
-  employees?: Prisma.EmployeeUpdateManyWithoutBusinessNestedInput
-  employeeInvitations?: Prisma.EmployeeInvitationUpdateManyWithoutBusinessNestedInput
-  employeeCompensations?: Prisma.EmployeeCompensationUpdateManyWithoutBusinessNestedInput
-  employeeCompensationHistory?: Prisma.EmployeeCompensationHistoryUpdateManyWithoutBusinessNestedInput
-  employeeRequests?: Prisma.EmployeeRequestUpdateManyWithoutBusinessNestedInput
-  employeeNotifications?: Prisma.EmployeeNotificationUpdateManyWithoutBusinessNestedInput
-  billingSubscriptions?: Prisma.BillingSubscriptionUpdateManyWithoutBusinessNestedInput
-  billingSubscriptionRequests?: Prisma.BillingSubscriptionRequestUpdateManyWithoutBusinessNestedInput
-  billingEntitlements?: Prisma.BillingEntitlementUpdateManyWithoutBusinessNestedInput
-  billingEntitlementOverrides?: Prisma.BillingEntitlementOverrideUpdateManyWithoutBusinessNestedInput
-  billingInvoices?: Prisma.BillingInvoiceUpdateManyWithoutBusinessNestedInput
-  billingPayments?: Prisma.BillingPaymentUpdateManyWithoutBusinessNestedInput
-  billingPaymentAttempts?: Prisma.BillingPaymentAttemptUpdateManyWithoutBusinessNestedInput
-  billingPaymentAllocations?: Prisma.BillingPaymentAllocationUpdateManyWithoutBusinessNestedInput
-  billingRefunds?: Prisma.BillingRefundUpdateManyWithoutBusinessNestedInput
-  billingProviderCustomers?: Prisma.BillingProviderCustomerUpdateManyWithoutBusinessNestedInput
-  billingSubscriptionLeases?: Prisma.BillingSubscriptionLeaseUpdateManyWithoutBusinessNestedInput
-  billingEvents?: Prisma.BillingEventUpdateManyWithoutBusinessNestedInput
-  billingAuditLogs?: Prisma.BillingAuditLogUpdateManyWithoutBusinessNestedInput
-  supportTicket?: Prisma.SupportTicketUpdateManyWithoutBusinessNestedInput
-  platformTenantsProjection?: Prisma.PlatformTenantProjectionUpdateManyWithoutBusinessNestedInput
-  deviceSyncCheckpoints?: Prisma.DeviceSyncCheckpointUpdateManyWithoutBusinessNestedInput
-  billindDevice?: Prisma.BillingDeviceUpdateManyWithoutBusinessNestedInput
-  billingSyncState?: Prisma.BillingSyncStateUpdateManyWithoutBusinessNestedInput
-}
-
-export type BusinessUncheckedUpdateWithoutEventsInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isOnboarding?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  onboardingCompleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  status?: Prisma.EnumBusinessStatusFieldUpdateOperationsInput | $Enums.BusinessStatus
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
-  products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
-  inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
   snapshots?: Prisma.SnapshotUncheckedUpdateManyWithoutBusinessNestedInput
   alerts?: Prisma.AlertUncheckedUpdateManyWithoutBusinessNestedInput
   ledgerEntries?: Prisma.LedgerEntryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -4969,7 +4678,6 @@ export type BusinessCreateWithoutLedgerEntriesInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -5015,7 +4723,6 @@ export type BusinessUncheckedCreateWithoutLedgerEntriesInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -5077,7 +4784,6 @@ export type BusinessUpdateWithoutLedgerEntriesInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -5123,7 +4829,6 @@ export type BusinessUncheckedUpdateWithoutLedgerEntriesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -5169,7 +4874,6 @@ export type BusinessCreateWithoutSaleInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -5215,7 +4919,6 @@ export type BusinessUncheckedCreateWithoutSaleInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -5277,7 +4980,6 @@ export type BusinessUpdateWithoutSaleInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -5323,7 +5025,6 @@ export type BusinessUncheckedUpdateWithoutSaleInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -5369,7 +5070,6 @@ export type BusinessCreateWithoutExpenseInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -5415,7 +5115,6 @@ export type BusinessUncheckedCreateWithoutExpenseInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -5477,7 +5176,6 @@ export type BusinessUpdateWithoutExpenseInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -5523,7 +5221,6 @@ export type BusinessUncheckedUpdateWithoutExpenseInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -5569,7 +5266,6 @@ export type BusinessCreateWithoutSnapshotsInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -5615,7 +5311,6 @@ export type BusinessUncheckedCreateWithoutSnapshotsInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -5677,7 +5372,6 @@ export type BusinessUpdateWithoutSnapshotsInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -5723,7 +5417,6 @@ export type BusinessUncheckedUpdateWithoutSnapshotsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -5769,7 +5462,6 @@ export type BusinessCreateWithoutAlertsInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -5815,7 +5507,6 @@ export type BusinessUncheckedCreateWithoutAlertsInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -5877,7 +5568,6 @@ export type BusinessUpdateWithoutAlertsInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -5923,7 +5613,6 @@ export type BusinessUncheckedUpdateWithoutAlertsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -5969,7 +5658,6 @@ export type BusinessCreateWithoutEmployeesInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -6015,7 +5703,6 @@ export type BusinessUncheckedCreateWithoutEmployeesInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -6077,7 +5764,6 @@ export type BusinessUpdateWithoutEmployeesInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -6123,7 +5809,6 @@ export type BusinessUncheckedUpdateWithoutEmployeesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -6169,7 +5854,6 @@ export type BusinessCreateWithoutEmployeeInvitationsInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -6215,7 +5899,6 @@ export type BusinessUncheckedCreateWithoutEmployeeInvitationsInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -6277,7 +5960,6 @@ export type BusinessUpdateWithoutEmployeeInvitationsInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -6323,7 +6005,6 @@ export type BusinessUncheckedUpdateWithoutEmployeeInvitationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -6369,7 +6050,6 @@ export type BusinessCreateWithoutEmployeeCompensationsInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -6415,7 +6095,6 @@ export type BusinessUncheckedCreateWithoutEmployeeCompensationsInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -6477,7 +6156,6 @@ export type BusinessUpdateWithoutEmployeeCompensationsInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -6523,7 +6201,6 @@ export type BusinessUncheckedUpdateWithoutEmployeeCompensationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -6569,7 +6246,6 @@ export type BusinessCreateWithoutEmployeeCompensationHistoryInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -6615,7 +6291,6 @@ export type BusinessUncheckedCreateWithoutEmployeeCompensationHistoryInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -6677,7 +6352,6 @@ export type BusinessUpdateWithoutEmployeeCompensationHistoryInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -6723,7 +6397,6 @@ export type BusinessUncheckedUpdateWithoutEmployeeCompensationHistoryInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -6769,7 +6442,6 @@ export type BusinessCreateWithoutEmployeeRequestsInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -6815,7 +6487,6 @@ export type BusinessUncheckedCreateWithoutEmployeeRequestsInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -6877,7 +6548,6 @@ export type BusinessUpdateWithoutEmployeeRequestsInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -6923,7 +6593,6 @@ export type BusinessUncheckedUpdateWithoutEmployeeRequestsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -6969,7 +6638,6 @@ export type BusinessCreateWithoutEmployeeNotificationsInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -7015,7 +6683,6 @@ export type BusinessUncheckedCreateWithoutEmployeeNotificationsInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -7077,7 +6744,6 @@ export type BusinessUpdateWithoutEmployeeNotificationsInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -7123,7 +6789,6 @@ export type BusinessUncheckedUpdateWithoutEmployeeNotificationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -7169,7 +6834,6 @@ export type BusinessCreateWithoutDeviceSyncCheckpointsInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -7215,7 +6879,6 @@ export type BusinessUncheckedCreateWithoutDeviceSyncCheckpointsInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -7277,7 +6940,6 @@ export type BusinessUpdateWithoutDeviceSyncCheckpointsInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -7323,7 +6985,6 @@ export type BusinessUncheckedUpdateWithoutDeviceSyncCheckpointsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -7369,7 +7030,6 @@ export type BusinessCreateWithoutSupportTicketInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -7415,7 +7075,6 @@ export type BusinessUncheckedCreateWithoutSupportTicketInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -7477,7 +7136,6 @@ export type BusinessUpdateWithoutSupportTicketInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -7523,7 +7181,6 @@ export type BusinessUncheckedUpdateWithoutSupportTicketInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -7569,7 +7226,6 @@ export type BusinessCreateWithoutPlatformTenantsProjectionInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -7615,7 +7271,6 @@ export type BusinessUncheckedCreateWithoutPlatformTenantsProjectionInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -7677,7 +7332,6 @@ export type BusinessUpdateWithoutPlatformTenantsProjectionInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -7723,7 +7377,6 @@ export type BusinessUncheckedUpdateWithoutPlatformTenantsProjectionInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -7769,7 +7422,6 @@ export type BusinessCreateWithoutBillindDeviceInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -7815,7 +7467,6 @@ export type BusinessUncheckedCreateWithoutBillindDeviceInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -7877,7 +7528,6 @@ export type BusinessUpdateWithoutBillindDeviceInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -7923,7 +7573,6 @@ export type BusinessUncheckedUpdateWithoutBillindDeviceInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -7969,7 +7618,6 @@ export type BusinessCreateWithoutBillingSyncStateInput = {
   activatedAt?: Date | string | null
   owner?: Prisma.UserCreateNestedOneWithoutOwnedBusinessesInput
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryCreateNestedManyWithoutBusinessInput
@@ -8015,7 +7663,6 @@ export type BusinessUncheckedCreateWithoutBillingSyncStateInput = {
   updatedAt?: Date | string
   activatedAt?: Date | string | null
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
-  events?: Prisma.EventUncheckedCreateNestedManyWithoutBusinessInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutBusinessInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBusinessInput
   inventories?: Prisma.InventoryUncheckedCreateNestedManyWithoutBusinessInput
@@ -8077,7 +7724,6 @@ export type BusinessUpdateWithoutBillingSyncStateInput = {
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   owner?: Prisma.UserUpdateOneWithoutOwnedBusinessesNestedInput
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -8123,7 +7769,6 @@ export type BusinessUncheckedUpdateWithoutBillingSyncStateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -8180,7 +7825,6 @@ export type BusinessUpdateWithoutOwnerInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUpdateManyWithoutBusinessNestedInput
@@ -8226,7 +7870,6 @@ export type BusinessUncheckedUpdateWithoutOwnerInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
-  events?: Prisma.EventUncheckedUpdateManyWithoutBusinessNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutBusinessNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutBusinessNestedInput
   inventories?: Prisma.InventoryUncheckedUpdateManyWithoutBusinessNestedInput
@@ -8280,7 +7923,6 @@ export type BusinessUncheckedUpdateManyWithoutOwnerInput = {
 
 export type BusinessCountOutputType = {
   branches: number
-  events: number
   users: number
   products: number
   inventories: number
@@ -8317,7 +7959,6 @@ export type BusinessCountOutputType = {
 
 export type BusinessCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   branches?: boolean | BusinessCountOutputTypeCountBranchesArgs
-  events?: boolean | BusinessCountOutputTypeCountEventsArgs
   users?: boolean | BusinessCountOutputTypeCountUsersArgs
   products?: boolean | BusinessCountOutputTypeCountProductsArgs
   inventories?: boolean | BusinessCountOutputTypeCountInventoriesArgs
@@ -8367,13 +8008,6 @@ export type BusinessCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Ext
  */
 export type BusinessCountOutputTypeCountBranchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.BranchWhereInput
-}
-
-/**
- * BusinessCountOutputType without action
- */
-export type BusinessCountOutputTypeCountEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.EventWhereInput
 }
 
 /**
@@ -8614,7 +8248,6 @@ export type BusinessSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   activatedAt?: boolean
   owner?: boolean | Prisma.Business$ownerArgs<ExtArgs>
   branches?: boolean | Prisma.Business$branchesArgs<ExtArgs>
-  events?: boolean | Prisma.Business$eventsArgs<ExtArgs>
   users?: boolean | Prisma.Business$usersArgs<ExtArgs>
   products?: boolean | Prisma.Business$productsArgs<ExtArgs>
   inventories?: boolean | Prisma.Business$inventoriesArgs<ExtArgs>
@@ -8695,7 +8328,6 @@ export type BusinessOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs =
 export type BusinessInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.Business$ownerArgs<ExtArgs>
   branches?: boolean | Prisma.Business$branchesArgs<ExtArgs>
-  events?: boolean | Prisma.Business$eventsArgs<ExtArgs>
   users?: boolean | Prisma.Business$usersArgs<ExtArgs>
   products?: boolean | Prisma.Business$productsArgs<ExtArgs>
   inventories?: boolean | Prisma.Business$inventoriesArgs<ExtArgs>
@@ -8742,7 +8374,6 @@ export type $BusinessPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   objects: {
     owner: Prisma.$UserPayload<ExtArgs> | null
     branches: Prisma.$BranchPayload<ExtArgs>[]
-    events: Prisma.$EventPayload<ExtArgs>[]
     users: Prisma.$UserPayload<ExtArgs>[]
     products: Prisma.$ProductPayload<ExtArgs>[]
     inventories: Prisma.$InventoryPayload<ExtArgs>[]
@@ -9183,7 +8814,6 @@ export interface Prisma__BusinessClient<T, Null = never, ExtArgs extends runtime
   readonly [Symbol.toStringTag]: "PrismaPromise"
   owner<T extends Prisma.Business$ownerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Business$ownerArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   branches<T extends Prisma.Business$branchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Business$branchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  events<T extends Prisma.Business$eventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Business$eventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   users<T extends Prisma.Business$usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Business$usersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   products<T extends Prisma.Business$productsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Business$productsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inventories<T extends Prisma.Business$inventoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Business$inventoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -9696,30 +9326,6 @@ export type Business$branchesArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.BranchScalarFieldEnum | Prisma.BranchScalarFieldEnum[]
-}
-
-/**
- * Business.events
- */
-export type Business$eventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Event
-   */
-  select?: Prisma.EventSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Event
-   */
-  omit?: Prisma.EventOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.EventInclude<ExtArgs> | null
-  where?: Prisma.EventWhereInput
-  orderBy?: Prisma.EventOrderByWithRelationInput | Prisma.EventOrderByWithRelationInput[]
-  cursor?: Prisma.EventWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.EventScalarFieldEnum | Prisma.EventScalarFieldEnum[]
 }
 
 /**

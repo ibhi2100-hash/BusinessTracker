@@ -1,169 +1,294 @@
-import type{
-    ProjectionConsumer,
-} from "@business/event-bus";
 
+import type { ProjectionConsumer } from "@business/event-bus";
 import {
-    BusinessEventTypes,
+  BusinessEventTypes,
+  type Business,
+  type DomainEvent,
+  type SQLiteStatementOperation,
 } from "@business/shared-types";
 
-import type { DomainEvent } from "@business/shared-types";
-
-import type {
-    BusinessPayload,
-} from "@business/projection-families";
 import { BusinessReducer } from "@business/projection-families";
+import type { BusinessPayload } from "@business/projection-families";
 
-import {
-    SQLiteBusinessRepository,
-} from "../repositories/SQLiteProjectionRepository/SQLiteBusinessRepository";
+import { SQLiteBusinessRepository } from "../repositories/SQLiteProjectionRepository/SQLiteBusinessRepository";
+import { changeNotifier } from "./changeNoifier";
 
-import {
-    changeNotifier,
-} from "./changeNoifier";
+export class BusinessConsumer implements ProjectionConsumer<DomainEvent> {
+  readonly name = "businesses";
 
-import type { SQLiteStatementOperation } from "../../../../storage/statement/worker/WorkerProtocol";
+  private readonly repository: SQLiteBusinessRepository;
+  private readonly reducer = new BusinessReducer();
 
+  /**
+   * Temporary state for one live projection batch.
+   *
+   * This state is populated by prepareLiveState(),
+   * updated by buildOperations(), and cleared after
+   * commit or rollback.
+   */
+  private readonly liveStates = new Map<string, Business | null>();
 
-export class BusinessConsumer
-    implements ProjectionConsumer<DomainEvent> {
+  /**
+   * Separate state for historical projection rebuilding.
+   */
+  private buildStates = new Map<string, Business | null>();
 
-    readonly name = "businesses";
-    private readonly repository: SQLiteBusinessRepository
-    constructor(
-        repository: SQLiteBusinessRepository
-    ) {
-        this.repository = repository
+  constructor(repository: SQLiteBusinessRepository) {
+    this.repository = repository;
+  }
+
+  private getBusinessId(event: DomainEvent): string {
+    const businessId = event.aggregateId || event.businessId;
+
+    if (!businessId) {
+      throw new Error(
+        `BusinessConsumer: missing business ID for event ${event.type}.`
+      );
     }
 
+    return businessId;
+  }
 
-    // =========================================================
-    // LIVE EVENT PROCESSING
-    // =========================================================
+  /**
+   * LIVE PROCESSING
+   *
+   * Called once with the complete batch before buildOperations().
+   *
+   * For an activation event, load the existing projection.
+   * For a creation event, start from null.
+   *
+   * The map remains available while buildOperations() processes
+   * the events individually.
+   */
+  async prepareLiveState(
+    events: readonly DomainEvent[]
+  ): Promise<void> {
+    this.liveStates.clear();
 
-    async handle(
-        events: readonly DomainEvent<BusinessPayload>[]
-    ): Promise<void> {
+    for (const event of events) {
+      if (
+        event.type !== BusinessEventTypes.BUSINESS_CREATED &&
+        event.type !== BusinessEventTypes.BUSINESS_ACTIVATION
+      ) {
+        continue;
+      }
 
-        for (const event of events) {
+      const businessId = this.getBusinessId(event);
 
-            switch (event.type) {
+      // Initialize each business only once, preserving event order.
+      if (this.liveStates.has(businessId)) {
+        continue;
+      }
 
-                case BusinessEventTypes.BUSINESS_CREATED: {
+      if (event.type === BusinessEventTypes.BUSINESS_CREATED) {
+        this.liveStates.set(businessId, null);
+        continue;
+      }
 
-                    const business =
-                        new BusinessReducer().reduce(
-                            null,
-                            event
-                        );
+      const existingBusiness =
+        await this.repository.findById(businessId);
 
-                    await this.repository.upsert(
-                        business
-                    );
+      if (!existingBusiness) {
+        throw new Error(
+          `BusinessConsumer.prepareLiveState: ` +
+          `Business projection ${businessId} does not exist. ` +
+          `The BUSINESS_CREATED event must be projected first.`
+        );
+      }
 
-                    changeNotifier.notify([
-                        "businesses",
-                    ]);
-
-                    break;
-                }
-
-
-                case BusinessEventTypes.BUSINESS_ACTIVATION: {
-
-                    const businessState =
-                        await this.repository.findById(
-                            event.businessId
-                        );
-
-                    const businessActivation =
-                        new BusinessReducer().reduce(
-                            businessState,
-                            event
-                        );
-                    await this.repository.activateBusiness(
-                        businessActivation
-                    );
-                    changeNotifier.notify([
-                        "businesses",
-                    ]);
-
-                    break;
-                }
-            }
-        }
+      this.liveStates.set(businessId, existingBusiness);
     }
+  }
 
+  /**
+   * COMPATIBILITY PATH
+   *
+   * The configured atomic ProjectionEventBus does not call
+   * this method during normal publication.
+   */
+  async handle(
+    events: readonly DomainEvent<BusinessPayload>[]
+  ): Promise<void> {
+    for (const event of events) {
+      switch (event.type) {
+        case BusinessEventTypes.BUSINESS_CREATED: {
+          const business = this.reducer.reduce(null, event);
 
-    // =========================================================
-    // PROJECTION REBUILD
-    // =========================================================
+          await this.repository.upsert(business);
 
-    buildOperations(
-        events: readonly DomainEvent<BusinessPayload>[]
-    ): SQLiteStatementOperation[] {
-
-        const operations:
-            SQLiteStatementOperation[] = [];
-
-        /*
-         * IMPORTANT:
-         *
-         * Do NOT do:
-         *
-         * await repository.findById(...)
-         *
-         * here.
-         *
-         * The rebuild database is being reconstructed.
-         * The projection must be derived from the event stream.
-         */
-
-        let businessState: ReturnType<
-            BusinessReducer["reduce"]
-        > | null = null;
-
-
-        for (const event of events) {
-
-            switch (event.type) {
-
-                case BusinessEventTypes.BUSINESS_CREATED: {
-
-                    businessState =
-                        new BusinessReducer().reduce(
-                            null,
-                            event
-                        );
-
-                    operations.push(
-                        this.repository.upsertOperation(
-                            businessState
-                        )
-                    );
-
-                    break;
-                }
-
-
-                case BusinessEventTypes.BUSINESS_ACTIVATION: {
-
-                    businessState =
-                        new BusinessReducer().reduce(
-                            businessState,
-                            event
-                        );
-
-                    operations.push(
-                        this.repository.activateBusinessOperation(
-                            businessState
-                        )
-                    );
-
-                    break;
-                }
-            }
+          changeNotifier.notify(["businesses"]);
+          break;
         }
 
-        return operations;
+        case BusinessEventTypes.BUSINESS_ACTIVATION: {
+          const businessId = this.getBusinessId(event);
+
+          const current =
+            await this.repository.findById(businessId);
+
+          if (!current) {
+            throw new Error(
+              `BusinessConsumer.handle: Business ${businessId} not found.`
+            );
+          }
+
+          const activated =
+            this.reducer.reduce(current, event);
+
+          await this.repository.activateBusiness(activated);
+
+          changeNotifier.notify(["businesses"]);
+          break;
+        }
+      }
     }
+  }
+
+  /**
+   * LIVE ATOMIC OPERATION GENERATION
+   *
+   * The event bus calls this method instead of handle()
+   * when a batchExecutor is configured.
+   */
+  buildOperations(
+    events: readonly DomainEvent<BusinessPayload>[]
+  ): SQLiteStatementOperation[] {
+    const operations: SQLiteStatementOperation[] = [];
+
+    for (const event of events) {
+      switch (event.type) {
+        case BusinessEventTypes.BUSINESS_CREATED: {
+          const businessId = this.getBusinessId(event);
+
+          const business =
+            this.reducer.reduce(null, event);
+
+          this.liveStates.set(businessId, business);
+
+          operations.push(
+            this.repository.upsertOperation(business)
+          );
+
+          break;
+        }
+
+        case BusinessEventTypes.BUSINESS_ACTIVATION: {
+          const businessId = this.getBusinessId(event);
+
+          const current =
+            this.liveStates.get(businessId);
+
+          if (!current) {
+            throw new Error(
+              `BusinessConsumer.buildOperations: ` +
+              `Business projection ${businessId} not found. ` +
+              `Ensure BUSINESS_CREATED was committed before activation.`
+            );
+          }
+
+          const activated =
+            this.reducer.reduce(current, event);
+
+          this.liveStates.set(businessId, activated);
+
+          operations.push(
+            this.repository.activateBusinessOperation(activated)
+          );
+
+          break;
+        }
+      }
+    }
+
+    return operations;
+  }
+
+  /**
+   * Called only after the complete projection transaction commits.
+   */
+  afterCommit(events: readonly DomainEvent[]): void {
+    const changed = events.some(
+      event =>
+        event.type === BusinessEventTypes.BUSINESS_CREATED ||
+        event.type === BusinessEventTypes.BUSINESS_ACTIVATION
+    );
+
+    this.liveStates.clear();
+
+    if (changed) {
+      changeNotifier.notify(["businesses"]);
+    }
+  }
+
+  /**
+   * Clear temporary state if the projection transaction fails.
+   */
+  afterRollback(): void {
+    this.liveStates.clear();
+  }
+
+  /**
+   * HISTORICAL REBUILD
+   *
+   * This state is deliberately independent of liveStates.
+   * Do not query the existing projection during rebuild.
+   */
+  buildHistoricalOperations(
+    events: readonly DomainEvent<BusinessPayload>[]
+  ): SQLiteStatementOperation[] {
+    const operations: SQLiteStatementOperation[] = [];
+
+    for (const event of events) {
+      const businessId = this.getBusinessId(event);
+
+      switch (event.type) {
+        case BusinessEventTypes.BUSINESS_CREATED: {
+          const business =
+            this.reducer.reduce(null, event);
+
+          this.buildStates.set(businessId, business);
+
+          operations.push(
+            this.repository.upsertOperation(business)
+          );
+
+          break;
+        }
+
+        case BusinessEventTypes.BUSINESS_ACTIVATION: {
+          const current =
+            this.buildStates.get(businessId);
+
+          if (!current) {
+            throw new Error(
+              `Business historical rebuild: ` +
+              `BUSINESS_CREATED is missing before activation ` +
+              `for business ${businessId}.`
+            );
+          }
+
+          const activated =
+            this.reducer.reduce(current, event);
+
+          this.buildStates.set(businessId, activated);
+
+          operations.push(
+            this.repository.activateBusinessOperation(activated)
+          );
+
+          break;
+        }
+      }
+    }
+
+    return operations;
+  }
+
+  /**
+   * The existing ProjectionEventBus calls this during historical
+   * rebuild, so preserve the normal interface.
+   */
+  resetBuildState(): void {
+    this.buildStates.clear();
+  }
 }

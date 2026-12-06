@@ -220,9 +220,17 @@ export class ProjectionEventBus {
 
                 for (const consumer of consumers) {
 
-                    const consumerOperations =
-                        consumer.buildOperations([event]);
+                    const historicalConsumer = consumer as
+                        ProjectionConsumer<DomainEvent> & {
+                            buildHistoricalOperations?: (
+                                events: readonly DomainEvent[]
+                            ) => SQLiteStatementOperation[];
+                        };
 
+                    const consumerOperations =
+                        historicalConsumer.buildHistoricalOperations
+                            ? historicalConsumer.buildHistoricalOperations([event])
+                            : consumer.buildOperations([event]);
                     operations.push(
                         ...consumerOperations
                     );
