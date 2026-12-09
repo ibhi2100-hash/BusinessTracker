@@ -667,6 +667,14 @@ export interface InitializeBillingPaymentResponse {
   };
 }
 
+interface BillingIdentity {
+  businessId: string;
+
+  // Optional because a business can exist
+  // without any branches.
+  branchId?: string | null;
+}
+
 
 
 /* =========================================================
@@ -1014,14 +1022,7 @@ export class BillingApi {
     );
   }
 
-  if (
-    options.branchId &&
-    response.snapshot.device.branchId !== options.branchId
-  ) {
-    throw new Error(
-      "Billing synchronization rejected: branch identity mismatch"
-    );
-  }
+ 
 
   /* -----------------------------------------------------
     STEP 4: NORMALIZE BACKEND RESPONSE
