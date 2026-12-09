@@ -351,6 +351,35 @@ export class EventRepository {
       throw new Error("Event createdAt must be a valid date.");
     }
   }
+
+  async findByBusinessAndTypes(
+    businessId: string,
+    types: string[],
+): Promise<BackendEvent[]> {
+
+    if (!businessId.trim()) {
+        throw new Error("businessId is required.");
+    }
+
+    if (types.length === 0) {
+        return [];
+    }
+
+    const rows = await prisma.event.findMany({
+        where: {
+            businessId,
+            type: {
+                in: types,
+            },
+        },
+
+        orderBy: {
+            businessPosition: "asc",
+        },
+    });
+
+    return rows.map(EventMapper.fromRow);
+}
 }
 
 

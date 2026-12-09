@@ -100,14 +100,9 @@ export class BusinessComposer {
         )
 
         projectionBus.subscribe(
-            new EmployeeConsumer(
-                repositories.employees
-            )
-        )
-
-        projectionBus.subscribe(
             new BusinessOnboardingConsumer(
-                repositories.businessOnboarding
+                repositories.businessOnboarding,
+                repositories.events
             )
         )
 

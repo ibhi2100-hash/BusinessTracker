@@ -113,28 +113,51 @@ export class OutboxRepository {
 
 
     async markFailed(
-        eventId: string,
-        error: string
-    ): Promise<void> {
+    eventId: string,
+    error: string,
+    maxAttempts: number = 5
+): Promise<void> {
 
-        await prisma.outbox.update({
+    await prisma.$transaction(async (tx) => {
+
+        const existing = await tx.outbox.findUnique({
+            where: {
+                eventId,
+            },
+        });
+
+        if (!existing) {
+            throw new Error(
+                `Outbox event ${eventId} does not exist`
+            );
+        }
+
+        if (existing.status === "PROCESSED") {
+            return;
+        }
+
+        const nextAttempts = existing.attempts + 1;
+
+        const permanentlyFailed =
+            nextAttempts >= maxAttempts;
+
+        await tx.outbox.update({
             where: {
                 eventId,
             },
 
             data: {
-                status: "FAILED",
+                status: permanentlyFailed
+                    ? "FAILED"
+                    : "PENDING",
 
-                attempts: {
-                    increment: 1,
-                },
+                attempts: nextAttempts,
 
-                failedAt:
-                    new Date(),
+                failedAt: new Date(),
 
-                lastError:
-                    error,
+                lastError: error,
             },
         });
-    }
+    });
+}
 }

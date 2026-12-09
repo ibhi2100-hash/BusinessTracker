@@ -2,55 +2,93 @@
 import bcrypt from "bcryptjs";
 
 import { AuthRepository } from "../repository/auth.repository.js";
+
 import { LoginDto } from "../dto/login.dto.js";
 import { RegisterDto } from "../dto/register.dto.js";
+
 import { User } from "../entity/user.js";
 
 import { SessionService } from "./session.service.js";
 import { TokenService } from "./token.service.js";
 
-import {
-    BusinessOnboardingRepository,
-    CompleteBusinessOnboardingInput,
-} from "../../sync/repositories/OnboardingRepository.js";
 
+/*
+ * ============================================================
+ * AUTHENTICATION TYPES
+ * ============================================================
+ */
 
 type AuthResult = {
     user: User;
+
     accessToken: string;
     accessExpiresIn: number;
+
     refreshToken: string;
     refreshExpiresIn: number;
 };
+
 
 type LoginMetadata = {
     ipAddress?: string;
     userAgent?: string;
 };
 
+
+/*
+ * ============================================================
+ * AUTH SERVICE
+ * ============================================================
+ *
+ * RESPONSIBILITIES
+ *
+ * 1. Registration.
+ * 2. Login.
+ * 3. Current user context.
+ * 4. Access token issuance.
+ * 5. Refresh-token rotation.
+ * 6. Business authorization activation.
+ *
+ * AUTHORIZATION STATE ALWAYS COMES FROM DATABASE.
+ *
+ * ============================================================
+ */
+
 export class AuthService {
+
     constructor(
         private readonly authRepo: AuthRepository,
-        private readonly businessOnboardingRepository: BusinessOnboardingRepository,
+
         private readonly tokenService: TokenService,
+
         private readonly sessionService: SessionService
     ) {}
 
-    /**
-     * Registers a new business owner.
+
+    /*
+     * ========================================================
+     * 1. REGISTER BUSINESS OWNER
+     * ========================================================
      *
-     * At this stage, the user has not completed business onboarding.
+     * Initial authorization:
      *
-     * JWT scope:
      * businessId = null
-     * branchId = null
+     * branchId   = null
+     *
+     * The user receives an onboarding token.
+     *
+     * ========================================================
      */
+
     async registerBusinessOwner(
         dto: RegisterDto,
         metadata?: LoginMetadata
     ) {
+
         if (!dto.email || !dto.password) {
-            throw new Error("Email and password are required.");
+            throw new Error(
+                "Email and password are required."
+            );
         }
 
         const existing = await this.authRepo.findByEmail(
@@ -58,7 +96,9 @@ export class AuthService {
         );
 
         if (existing) {
-            throw new Error("Email already in use.");
+            throw new Error(
+                "Email already in use."
+            );
         }
 
         const hashedPassword = await bcrypt.hash(
@@ -71,48 +111,72 @@ export class AuthService {
             password: hashedPassword,
         });
 
-        const access = this.tokenService.generateAccessToken({
-            userId: user.id,
-            email: user.email,
-            role: user.role,
-            businessId: null,
-            branchId: null,
-        });
 
-        const refresh = await this.sessionService.createSession(
-            {
+        /*
+         * Generate initial onboarding access token.
+         */
+
+        const access =
+            this.tokenService.generateOnboardingAccessToken({
+
+                userId: user.id,
+                email: user.email,
+                role: user.role,
+
+                businessId: null,
+                branchId: null,
+            });
+
+
+        /*
+         * Create initial refresh-token session.
+         */
+
+        const refresh =
+            await this.sessionService.createSession({
+
                 id: user.id,
                 email: user.email,
                 role: user.role,
-                businessId: user.businessId ?? null,
-                branchId: user.branchId ?? null,
-            },
-            metadata?.ipAddress,
-            metadata?.userAgent
-        );
+
+                businessId: null,
+                branchId: null,
+
+            }, metadata?.ipAddress, metadata?.userAgent);
+
 
         return {
+
             user,
+
             accessToken: access.token,
             accessExpiresIn: access.expiresIn,
+
             refreshToken: refresh.refreshToken,
             refreshExpiresIn: refresh.refreshExpiresIn,
         };
     }
 
-    /**
-     * Authenticates an existing user.
+
+    /*
+     * ========================================================
+     * 2. LOGIN USER
+     * ========================================================
      *
-     * The user's current business and branch scope
-     * comes from the database.
+     * The database determines authorization.
+     *
+     * ========================================================
      */
+
     async loginUser(
         dto: LoginDto,
         metadata?: LoginMetadata
     ): Promise<AuthResult> {
 
         if (!dto.email || !dto.password) {
-            throw new Error("Invalid credentials.");
+            throw new Error(
+                "Invalid credentials."
+            );
         }
 
         const user = await this.authRepo.findByEmail(
@@ -120,7 +184,15 @@ export class AuthService {
         );
 
         if (!user || !user.password) {
-            throw new Error("Invalid credentials.");
+            throw new Error(
+                "Invalid credentials."
+            );
+        }
+
+        if (!user.isActive) {
+            throw new Error(
+                "User account is inactive."
+            );
         }
 
         const validPassword = await bcrypt.compare(
@@ -129,78 +201,115 @@ export class AuthService {
         );
 
         if (!validPassword) {
-            throw new Error("Invalid credentials.");
+            throw new Error(
+                "Invalid credentials."
+            );
         }
 
-        const businessId = user.businessId ?? null;
-        const branchId = user.branchId ?? null;
 
-        // A branch assignment without a business is invalid.
-        if (!businessId && branchId) {
-            throw new Error("Invalid user business context.");
-        }
+        /*
+         * Validate the current database authorization
+         * and generate exactly one access token.
+         */
 
-        // Validate an assigned branch before issuing a token.
-        if (businessId && branchId) {
-            const context = await this.getCurrentUser(user.id);
-
-            if (
-                !context.activeBranch ||
-                context.activeBranch.id !== branchId ||
-                context.activeBranch.businessId !== businessId
-            ) {
-                throw new Error("Invalid user branch assignment.");
-            }
-        }
-
-        const access = this.tokenService.generateAccessToken({
-            userId: user.id,
-            email: user.email,
-            role: user.role,
-            businessId,
-            branchId,
-        });
-
-        const refresh = await this.sessionService.createSession(
-            {
-                id: user.id,
-                email: user.email,
-                role: user.role,
-                businessId,
-                branchId,
-            },
-            metadata?.ipAddress,
-            metadata?.userAgent
+        const issued = await this.issueAccessToken(
+            user.id
         );
 
+        const currentUser = issued.context.user;
+
+
+        /*
+         * Create refresh session from current DB state.
+         */
+
+        const refresh =
+            await this.sessionService.createSession({
+
+                id: currentUser.id,
+                email: currentUser.email,
+                role: currentUser.role,
+
+                businessId: currentUser.businessId ?? null,
+                branchId: currentUser.branchId ?? null,
+
+            }, metadata?.ipAddress, metadata?.userAgent);
+
+
         return {
-            user,
-            accessToken: access.token,
-            accessExpiresIn: access.expiresIn,
+
+            user: currentUser,
+
+            accessToken: issued.token,
+            accessExpiresIn: issued.expiresIn,
+
             refreshToken: refresh.refreshToken,
             refreshExpiresIn: refresh.refreshExpiresIn,
         };
     }
 
-    /**
-     * Retrieves the latest user, business and branch information.
+
+    /*
+     * ========================================================
+     * 3. GET CURRENT USER
+     * ========================================================
      *
-     * A business owner has no assigned branch.
-     * Employees receive only their assigned active branch.
+     * Retrieves the latest database identity and business
+     * context.
+     *
+     * Owner:
+     * branchId = null
+     *
+     * Branch employee:
+     * branchId = assigned branch
+     *
+     * ========================================================
      */
+
     async getCurrentUser(userId: string) {
-        const user = await this.authRepo.findById(userId);
+
+        const user = await this.authRepo.findById(
+            userId
+        );
 
         if (!user) {
-            throw new Error("User not found.");
+            throw new Error(
+                "User not found."
+            );
         }
+
+        if (!user.isActive) {
+            throw new Error(
+                "User account is inactive."
+            );
+        }
+
+
+        /*
+         * Find the business owned by or associated
+         * with the user.
+         */
 
         const business = await this.authRepo.findBusiness(
             user.id
         );
 
-        // User has not completed onboarding.
-        if (!user.businessId || !user.onboardingCompleted) {
+
+        /*
+         * User has not completed business onboarding.
+         */
+
+        if (
+            !user.businessId ||
+            !user.onboardingCompleted
+        ) {
+
+            if (user.branchId) {
+                throw new Error(
+                    "Invalid user context: branch exists without completed business onboarding."
+                );
+            }
+
             return {
                 user,
                 business,
@@ -209,13 +318,46 @@ export class AuthService {
             };
         }
 
-        const branches = await this.authRepo.getBusinessBranches(
-            user.businessId
-        );
 
-        // Business-wide users are not automatically assigned
-        // to the first branch.
+        /*
+         * Verify business ownership and onboarding.
+         */
+
+        if (
+            !business ||
+            business.id !== user.businessId
+        ) {
+            throw new Error(
+                "User business membership is invalid."
+            );
+        }
+
+        if (!business.onboardingCompleted) {
+            throw new Error(
+                "Business onboarding is incomplete."
+            );
+        }
+
+
+        /*
+         * Retrieve all business branches.
+         */
+
+        const branches =
+            await this.authRepo.getBusinessBranches(
+                user.businessId
+            );
+
+
+        /*
+         * Business-wide user.
+         *
+         * Owner and business-wide administrators
+         * are not automatically assigned to a branch.
+         */
+
         if (!user.branchId) {
+
             return {
                 user,
                 business,
@@ -224,18 +366,30 @@ export class AuthService {
             };
         }
 
-        // Branch-specific users must have a valid assigned branch.
+
+        /*
+         * Branch-specific user.
+         */
+
         const activeBranch = branches.find(
-            (branch) =>
+            branch =>
                 branch.id === user.branchId &&
                 branch.businessId === user.businessId
         );
+
 
         if (!activeBranch) {
             throw new Error(
                 "User's assigned branch is unavailable or invalid."
             );
         }
+
+        if (!activeBranch.isActive) {
+            throw new Error(
+                "User's assigned branch is inactive."
+            );
+        }
+
 
         return {
             user,
@@ -245,159 +399,373 @@ export class AuthService {
         };
     }
 
-    /**
-     * Refreshes an authenticated session.
+
+    /*
+     * ========================================================
+     * 4. REFRESH AUTHENTICATED SESSION
+     * ========================================================
      *
-     * The latest database state determines the new access token.
+     * The latest database authorization determines
+     * the new access token.
+     *
+     * ========================================================
      */
+
     async refreshSession(refreshToken: string) {
+
+        /*
+         * Rotate the existing refresh session.
+         *
+         * SessionService reads the current user from
+         * the database and generates a replacement token.
+         */
+
         const session = await this.sessionService.refresh(
             refreshToken
         );
 
-        const userId = session.user.id;
 
-        // Reload current authoritative user and business state.
-        const context = await this.getCurrentUser(userId);
+        /*
+         * Issue a new access token using authoritative
+         * database authorization.
+         */
 
-        const access = await this.issueAccessToken(userId);
+        const issued = await this.issueAccessToken(
+            session.user.id
+        );
+
+        const context = issued.context;
+
+
+        /*
+         * Verify the session and authorization context.
+         */
+
+        if (
+            context.user.id !== session.user.id ||
+            context.user.businessId !==
+                (session.user.businessId ?? null) ||
+            context.user.branchId !==
+                (session.user.branchId ?? null)
+        ) {
+            throw new Error(
+                "Session authorization context changed during refresh."
+            );
+        }
+
 
         return {
+
             user: context.user,
+
             business: context.business,
+
             activeBranch: context.activeBranch,
+
             branches: context.branches,
 
-            accessToken: access.token,
-            accessExpiresIn: access.expiresIn,
+            accessToken: issued.token,
+            accessExpiresIn: issued.expiresIn,
 
             refreshToken: session.refreshToken,
             refreshExpiresIn: session.refreshExpiresIn,
         };
     }
 
-    /**
-     * Revokes the current refresh-token session.
-     */
-    async logout(refreshToken: string) {
-        await this.sessionService.revoke(refreshToken);
-    }
 
-    /**
-     * Activates the authenticated business context after onboarding.
+    /*
+     * ========================================================
+     * 5. ACTIVATE BUSINESS CONTEXT
+     * ========================================================
      *
-     * IMPORTANT:
-     * A business owner remains business-wide.
-     * The existence of an initial branch does not assign
-     * the owner to that branch.
+     * Called after BusinessOnboardingConsumer commits
+     * the business, branch and user projections.
+     *
+     * Existing onboarding session is rotated.
+     *
+     * No second session is created.
+     *
+     * ========================================================
      */
-    async activateBusinessContext(userId: string) {
-        const context = await this.getCurrentUser(userId);
 
-        const { user, business } = context;
+    async activateBusinessContext(
+        userId: string,
+        currentRefreshToken: string
+    ) {
+
+        if (!userId) {
+            throw new Error(
+                "Authenticated user ID is required."
+            );
+        }
+
+        if (!currentRefreshToken) {
+            throw new Error(
+                "Current refresh token is required."
+            );
+        }
+
+
+        /*
+         * 1. Verify refresh token ownership BEFORE
+         * rotating the session.
+         *
+         * This prevents a user from supplying another
+         * user's refresh token and rotating their session.
+         */
+
+        const refreshPayload =
+            this.tokenService.verifyRefreshToken(
+                currentRefreshToken
+            );
+
+        if (refreshPayload.userId !== userId) {
+            throw new Error(
+                "Refresh token does not belong to the authenticated user."
+            );
+        }
+
+
+        /*
+         * 2. Read the latest database authorization.
+         */
+
+        const issued = await this.issueAccessToken(
+            userId
+        );
+
+        const context = issued.context;
+
+
+        /*
+         * 3. Ensure onboarding has actually completed.
+         */
 
         if (
-            !user.businessId ||
-            !user.onboardingCompleted ||
-            !business
+            !context.user.businessId ||
+            !context.user.onboardingCompleted ||
+            !context.business ||
+            context.business.id !== context.user.businessId ||
+            !context.business.onboardingCompleted
         ) {
             throw new Error(
                 "Business registration is still processing."
             );
         }
 
-        const access = this.tokenService.generateBusinessAccessToken({
-            userId: user.id,
-            email: user.email,
-            role: user.role,
-            businessId: user.businessId,
-            branchId: null,
-        });
 
-        return {
-            accessToken: access.token,
-            accessExpiresIn: access.expiresIn,
-            user,
-            business,
-            activeBranch: null,
-            branches: context.branches,
-        };
-    }
+        /*
+         * 4. Rotate the existing registration session.
+         *
+         * Old refresh token becomes invalid.
+         * New refresh token contains current business claims.
+         */
 
-    /**
-     * Completes initial business onboarding.
-     *
-     * The onboarding repository commits the business,
-     * initial branch and owner membership in one transaction.
-     *
-     * JWT issuance happens only after that transaction succeeds.
-     */
-    async completeBusinessOnboarding(
-        input: CompleteBusinessOnboardingInput
-    ) {
-        const result =
-            await this.businessOnboardingRepository
-                .completeInitialOnboarding(input);
-
-        // Reload the committed user from the database.
-        const context = await this.getCurrentUser(
-            result.userId
+        const session = await this.sessionService.refresh(
+            currentRefreshToken
         );
 
-        const { user, business } = context;
 
-        if (
-            !business ||
-            user.businessId !== result.businessId ||
-            !user.onboardingCompleted
-        ) {
+        /*
+         * 5. Verify session ownership.
+         */
+
+        if (session.user.id !== userId) {
             throw new Error(
-                "Business onboarding could not be verified."
+                "Session user mismatch."
             );
         }
 
-        // Owner receives business-wide authorization.
-        const access = this.tokenService.generateBusinessAccessToken({
-            userId: user.id,
-            email: user.email,
-            role: user.role,
-            businessId: user.businessId,
-            branchId: null,
-        });
+
+        /*
+         * 6. Verify the refreshed session contains
+         * the expected authorization state.
+         */
+
+        if (
+            session.user.businessId !== context.user.businessId ||
+            (session.user.branchId ?? null) !==
+                (context.user.branchId ?? null)
+        ) {
+            throw new Error(
+                "Business authorization changed during session activation."
+            );
+        }
+
+
+        /*
+         * 7. Return the new authentication context.
+         */
 
         return {
-            accessToken: access.token,
-            accessExpiresIn: access.expiresIn,
 
-            user,
-            business,
+            accessToken: issued.token,
+            accessExpiresIn: issued.expiresIn,
 
-            activeBranch: null,
+            refreshToken: session.refreshToken,
+            refreshExpiresIn: session.refreshExpiresIn,
+
+            user: context.user,
+
+            business: context.business,
+
+            activeBranch: context.activeBranch,
+
             branches: context.branches,
         };
     }
 
-    /**
-     * Issues an access token using current database authorization.
-     */
-    private async issueAccessToken(userId: string) {
-        const context = await this.getCurrentUser(userId);
 
-        const { user } = context;
+    /*
+     * ========================================================
+     * 6. LOGOUT
+     * ========================================================
+     */
+
+    async logout(refreshToken: string) {
+
+        await this.sessionService.revoke(
+            refreshToken
+        );
+    }
+
+
+    /*
+     * ========================================================
+     * 7. CENTRALIZED ACCESS TOKEN ISSUANCE
+     * ========================================================
+     *
+     * Authorization is derived exclusively from
+     * the latest database state.
+     *
+     * STATES:
+     *
+     * 1. No business:
+     *    Onboarding token.
+     *
+     * 2. Business + null branch:
+     *    Business-wide token.
+     *
+     * 3. Business + assigned branch:
+     *    Branch-specific token.
+     *
+     * ========================================================
+     */
+
+    private async issueAccessToken(
+        userId: string
+    ) {
+
+        const context = await this.getCurrentUser(
+            userId
+        );
+
+        const {
+            user,
+            business,
+            branches,
+        } = context;
+
 
         const businessId = user.businessId ?? null;
         const branchId = user.branchId ?? null;
 
-        if (!businessId && branchId) {
-            throw new Error("Invalid user business context.");
+
+        /*
+         * STAGE 1:
+         * User has not completed business onboarding.
+         */
+
+        if (!businessId) {
+
+            if (branchId) {
+                throw new Error(
+                    "Invalid authorization context: branch exists without business."
+                );
+            }
+
+            return {
+
+                ...this.tokenService.generateOnboardingAccessToken({
+
+                    userId: user.id,
+                    email: user.email,
+                    role: user.role,
+
+                    businessId: null,
+                    branchId: null,
+                }),
+
+                context,
+            };
         }
 
-        return this.tokenService.generateAccessToken({
-            userId: user.id,
-            email: user.email,
-            role: user.role,
-            businessId,
-            branchId,
-        });
+
+        /*
+         * STAGE 2:
+         * Business must exist and onboarding must
+         * be complete.
+         */
+
+        if (
+            !user.onboardingCompleted ||
+            !business ||
+            business.id !== businessId ||
+            !business.onboardingCompleted
+        ) {
+            throw new Error(
+                "Business authorization context is incomplete or invalid."
+            );
+        }
+
+
+        /*
+         * STAGE 3:
+         * Validate assigned branch when one exists.
+         *
+         * Null branchId means business-wide access.
+         */
+
+        if (branchId) {
+
+            const assignedBranch = branches.find(
+                branch =>
+                    branch.id === branchId &&
+                    branch.businessId === businessId
+            );
+
+            if (!assignedBranch) {
+                throw new Error(
+                    "Assigned branch does not belong to this business."
+                );
+            }
+
+            if (!assignedBranch.isActive) {
+                throw new Error(
+                    "Assigned branch is unavailable or inactive."
+                );
+            }
+        }
+
+
+        /*
+         * STAGE 4:
+         * Generate business-scoped access token.
+         */
+
+        return {
+
+            ...this.tokenService.generateBusinessAccessToken({
+
+                userId: user.id,
+                email: user.email,
+                role: user.role,
+
+                businessId,
+                branchId,
+            }),
+
+            context,
+        };
     }
 }

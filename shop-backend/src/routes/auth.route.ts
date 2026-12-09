@@ -13,8 +13,7 @@ const sessionRepo = new SessionRepository()
 const tokenService = new TokenService();
 const sessionService = new SessionService(sessionRepo, tokenService)
 const authRepo = new AuthRepository();
-const onboardingRepo = new BusinessOnboardingRepository()
-const authService = new AuthService(authRepo, onboardingRepo, tokenService, sessionService);
+const authService = new AuthService(authRepo, tokenService, sessionService);
 const authController = new AuthController(authService);
 
 /*=============================================

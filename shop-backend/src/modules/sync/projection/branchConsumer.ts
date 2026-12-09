@@ -1,61 +1,54 @@
-
 import {
-  EventConsumer,
+    EventConsumer,
 } from "@business/event-bus";
 
 import {
-  BusinessEventTypes,
-  DomainEvent,
+    BusinessEventTypes,
+    DomainEvent,
 } from "@business/shared-types";
 
 import {
-  BranchReducer,
+    BranchReducer,
 } from "@business/projection-families";
 
 import {
-  BranchRepository,
+    BranchRepository,
 } from "../repositories/BranchRepository.js";
 
 export class BranchConsumer
-  implements EventConsumer<DomainEvent>
+    implements EventConsumer<DomainEvent>
 {
-  readonly name = "branches";
+    readonly name = "branches";
 
-  constructor(
-    private readonly repository: BranchRepository
-  ) {}
+    constructor(
+        private readonly repository: BranchRepository
+    ) {}
 
-  async handle(
-    events: readonly DomainEvent<any>[]
-  ): Promise<void> {
-    const containsBusinessCreation = events.some(
-      event =>
-        event.type === BusinessEventTypes.BUSINESS_CREATED
-    );
+    async handle(
+        events: readonly DomainEvent<any>[]
+    ): Promise<void> {
 
-    for (const event of events) {
-      if (
-        event.type !== BusinessEventTypes.BRANCH_CREATED
-      ) {
-        continue;
-      }
+        for (const event of events) {
 
-      // Initial branch is handled atomically with its business.
-      if (containsBusinessCreation) {
-        continue;
-      }
+            if (
+                event.type !== BusinessEventTypes.BRANCH_CREATED
+            ) {
+                continue;
+            }
 
-      // Subsequent branch creation uses the normal projection.
-      const branch =
-        new BranchReducer().reduce(null, event);
+            const branch =
+                new BranchReducer().reduce(
+                    null,
+                    event
+                );
 
-      if (!branch) {
-        throw new Error(
-          "Branch reducer returned an empty projection."
-        );
-      }
+            if (!branch) {
+                throw new Error(
+                    "Branch reducer returned an empty projection."
+                );
+            }
 
-      await this.repository.upsert(branch);
+            await this.repository.upsert(branch);
+        }
     }
-  }
 }

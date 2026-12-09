@@ -236,21 +236,19 @@ export class OfflineSyncService {
                                             aggregateVersion,
                                             tx,
                                         );
-
+                                console.log("This Event Just Got Saved in the Store: ", savedEvent)
 
                                 /*
                                  * =================================================
                                  * 3. APPEND OUTBOX
                                  * =================================================
                                  */
-
                                 await this.repositories
                                     .outbox
                                     .append(
                                         savedEvent,
                                         tx,
                                     );
-
 
                                 return savedEvent;
 

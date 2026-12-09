@@ -91,15 +91,27 @@ export class SessionService {
         // 2. Hash the presented token.
         const tokenHash = hashToken(refreshToken);
 
-        // 3. Find the persisted session.
-        const session = await this.sessionRepo.findByHash(
-            tokenHash
-        );
+        console.log("[SESSION REFRESH DIAGNOSTIC]", {
+            tokenReceived: Boolean(refreshToken),
+            tokenLength: refreshToken.length,
+            tokenLooksLikeJwt: refreshToken.split(".").length === 3,
+            tokenHashPrefix: tokenHash.slice(0, 12),
+        });
+
+        const session = await this.sessionRepo.findByHash(tokenHash);
+
+        console.log("[SESSION LOOKUP]", {
+            found: Boolean(session),
+            userId: session?.userId ?? null,
+            revoked: session?.revokedAt ?? null,
+            expired: session
+                ? session.expiresAt <= new Date()
+                : null,
+        });
 
         if (!session) {
             throw new Error("Invalid session.");
         }
-
         // 4. Validate session ownership.
         if (session.userId !== payload.userId) {
             throw new Error("Session user mismatch.");

@@ -1,3 +1,4 @@
+
 import {
     Prisma,
 } from "../../../infrastructure/postgresql/prisma/generated/client.js";
@@ -27,24 +28,16 @@ import {
  */
 
 export interface CompleteBusinessOnboardingInput {
-
     ownerUserId: string;
-
     business: Business;
-
     initialBranch: Branch;
 }
 
 
 export interface CompletedBusinessOnboarding {
-
     userId: string;
-
     businessId: string;
-
-    // The owner is not assigned to a specific branch.
     branchId: null;
-
     onboardingCompleted: true;
 }
 
@@ -56,17 +49,18 @@ export interface CompletedBusinessOnboarding {
  *
  * RESPONSIBILITIES
  *
- * 1. Persist the business projection.
- * 2. Persist the initial branch projection.
- * 3. Assign the business to its owner.
- * 4. Mark the owner's onboarding as completed.
+ * 1. Verify business ownership.
+ * 2. Verify initial branch ownership.
+ * 3. Persist the business projection.
+ * 4. Persist the initial branch projection.
+ * 5. Assign businessId to the owner.
+ * 6. Keep owner branchId null.
+ * 7. Complete user onboarding.
+ * 8. Complete business onboarding.
  *
- * ALL FOUR OPERATIONS EXECUTE IN ONE DATABASE TRANSACTION.
+ * ALL OPERATIONS EXECUTE IN ONE TRANSACTION.
  *
- * IMPORTANT:
- * This repository does not issue authentication tokens.
- * AuthService issues tokens after this method successfully
- * commits.
+ * NO TOKEN ISSUANCE HERE.
  *
  * ============================================================
  */
@@ -86,23 +80,23 @@ export class BusinessOnboardingRepository {
 
         /*
          * ------------------------------------------------------
-         * VALIDATE INPUT
+         * 1. VALIDATE INPUT
          * ------------------------------------------------------
          */
 
-        if (!ownerUserId) {
+        if (!ownerUserId?.trim()) {
             throw new Error(
                 "Business onboarding failed: ownerUserId is required."
             );
         }
 
-        if (!business?.id) {
+        if (!business?.id?.trim()) {
             throw new Error(
                 "Business onboarding failed: business ID is required."
             );
         }
 
-        if (!initialBranch?.id) {
+        if (!initialBranch?.id?.trim()) {
             throw new Error(
                 "Business onboarding failed: initial branch ID is required."
             );
@@ -110,17 +104,17 @@ export class BusinessOnboardingRepository {
 
         if (business.userId !== ownerUserId) {
             throw new Error(
-                "Business onboarding failed: business owner does not match the authenticated user."
+                "Business onboarding failed: business owner does not match the event creator."
             );
         }
 
         if (initialBranch.businessId !== business.id) {
             throw new Error(
-                "Business onboarding failed: initial branch does not belong to the business."
+                "Business onboarding failed: initial branch belongs to another business."
             );
         }
 
-        if (!initialBranch.isDefault) {
+        if (initialBranch.isDefault !== true) {
             throw new Error(
                 "Business onboarding failed: initial branch must be the default branch."
             );
@@ -129,16 +123,17 @@ export class BusinessOnboardingRepository {
 
         /*
          * ------------------------------------------------------
-         * ATOMIC DATABASE TRANSACTION
+         * 2. ATOMIC DATABASE TRANSACTION
          * ------------------------------------------------------
          */
 
         return prisma.$transaction(
             async (tx: Prisma.TransactionClient) => {
 
+
                 /*
                  * --------------------------------------------------
-                 * 1. VERIFY OWNER
+                 * 2.1 VERIFY OWNER ACCOUNT
                  * --------------------------------------------------
                  */
 
@@ -153,6 +148,7 @@ export class BusinessOnboardingRepository {
                         businessId: true,
                         branchId: true,
                         onboardingCompleted: true,
+                        isActive: true,
                     },
                 });
 
@@ -163,10 +159,16 @@ export class BusinessOnboardingRepository {
                     );
                 }
 
+                if (!owner.isActive) {
+                    throw new Error(
+                        "Business onboarding failed: owner account is inactive."
+                    );
+                }
+
 
                 /*
                  * --------------------------------------------------
-                 * 2. PREVENT BUSINESS OWNERSHIP CONFLICTS
+                 * 2.2 PREVENT OWNERSHIP CONFLICTS
                  * --------------------------------------------------
                  */
 
@@ -179,10 +181,25 @@ export class BusinessOnboardingRepository {
                     );
                 }
 
+                /*
+                 * An owner must not be assigned to an unrelated
+                 * branch while completing initial onboarding.
+                 *
+                 * An existing assignment to this business is also
+                 * rejected if it violates the business-wide owner
+                 * authorization model.
+                 */
+
+                if (owner.branchId) {
+                    throw new Error(
+                        "Business onboarding failed: business owner must not have a branch assignment."
+                    );
+                }
+
 
                 /*
                  * --------------------------------------------------
-                 * 3. VERIFY EXISTING BUSINESS OWNERSHIP
+                 * 2.3 VERIFY BUSINESS OWNERSHIP
                  * --------------------------------------------------
                  */
 
@@ -205,14 +222,14 @@ export class BusinessOnboardingRepository {
                     existingBusiness.userId !== ownerUserId
                 ) {
                     throw new Error(
-                        "Business onboarding failed: this business belongs to another user."
+                        "Business onboarding failed: business belongs to another user."
                     );
                 }
 
 
                 /*
                  * --------------------------------------------------
-                 * 4. VERIFY INITIAL BRANCH OWNERSHIP
+                 * 2.4 VERIFY INITIAL BRANCH OWNERSHIP
                  * --------------------------------------------------
                  */
 
@@ -226,6 +243,7 @@ export class BusinessOnboardingRepository {
                         select: {
                             id: true,
                             businessId: true,
+                            isDefault: true,
                         },
                     });
 
@@ -242,80 +260,139 @@ export class BusinessOnboardingRepository {
 
                 /*
                  * --------------------------------------------------
-                 * 5. WRITE BUSINESS PROJECTION
+                 * 2.5 WRITE BUSINESS PROJECTION
                  * --------------------------------------------------
                  */
 
                 await tx.business.upsert(
-
-                    BusinessMapper.toUpsertArgs(
-                        business
-                    )
+                    BusinessMapper.toUpsertArgs(business)
                 );
+                // Explicitly complete business onboarding.
+// The authentication middleware checks this field.
+await tx.business.update({
+    where: {
+        id: business.id,
+    },
+    data: {
+        onboardingCompleted: true,
+    },
+});
 
 
                 /*
                  * --------------------------------------------------
-                 * 6. WRITE INITIAL BRANCH PROJECTION
+                 * 2.6 WRITE INITIAL BRANCH PROJECTION
                  * --------------------------------------------------
                  */
 
                 await tx.branch.upsert(
-
-                    BranchMapper.toUpsertArgs(
-                        initialBranch
-                    )
+                    BranchMapper.toUpsertArgs(initialBranch)
                 );
 
 
                 /*
                  * --------------------------------------------------
-                 * 7. ASSIGN BUSINESS TO OWNER
+                 * 2.7 ASSIGN BUSINESS TO OWNER
                  * --------------------------------------------------
                  *
-                 * Owner is business-scoped, not branch-scoped.
+                 * Owner authorization:
                  *
                  * businessId = business.id
                  * branchId   = null
                  *
-                 * The initial branch exists independently as
-                 * the default branch of this business.
+                 * The initial branch is the default branch
+                 * of the business, not the owner's assignment.
+                 *
+                 * updateMany provides a conditional write and
+                 * protects against ownership changes.
                  * --------------------------------------------------
                  */
 
-                await tx.user.update({
+                const userUpdate =
+                    await tx.user.updateMany({
 
-                    where: {
-                        id: ownerUserId,
-                    },
+                        where: {
+                            id: ownerUserId,
 
-                    data: {
+                            OR: [
+                                {
+                                    businessId: null,
+                                },
+                                {
+                                    businessId: business.id,
+                                },
+                            ],
 
-                        businessId: business.id,
+                            branchId: null,
+                            isActive: true,
+                        },
 
-                        branchId: null,
+                        data: {
+                            businessId: business.id,
+                            branchId: null,
+                            onboardingCompleted: true,
+                        },
+                    });
 
-                        onboardingCompleted: true,
-                    },
-                });
+
+                if (userUpdate.count !== 1) {
+                    throw new Error(
+                        "Business onboarding failed: user business assignment could not be completed."
+                    );
+                }
 
 
                 /*
                  * --------------------------------------------------
-                 * 8. RETURN COMMITTED AUTH CONTEXT
+                 * 2.8 VERIFY FINAL DATABASE STATE
+                 * --------------------------------------------------
+                 */
+
+                const updatedUser =
+                    await tx.user.findUnique({
+
+                        where: {
+                            id: ownerUserId,
+                        },
+
+                        select: {
+                            id: true,
+                            businessId: true,
+                            branchId: true,
+                            onboardingCompleted: true,
+                        },
+                    });
+
+
+                if (
+                    !updatedUser ||
+                    updatedUser.businessId !== business.id ||
+                    updatedUser.branchId !== null ||
+                    !updatedUser.onboardingCompleted
+                ) {
+                    throw new Error(
+                        "Business onboarding failed: final user authorization state is invalid."
+                    );
+                }
+
+
+                /*
+                 * --------------------------------------------------
+                 * 2.9 RETURN COMMITTED AUTHORIZATION CONTEXT
                  * --------------------------------------------------
                  */
 
                 return {
 
-                    userId: ownerUserId,
+                    userId: updatedUser.id,
 
-                    businessId: business.id,
+                    businessId: updatedUser.businessId,
 
                     branchId: null,
 
                     onboardingCompleted: true,
                 };
+
             },
 
             {

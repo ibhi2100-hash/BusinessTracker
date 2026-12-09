@@ -4,68 +4,50 @@ import { BackendToDomainEventTransformer } from "../../../lib/BackendEventTransf
 
 export class ProjectionWorker {
 
+    private readonly MAX_ATTEMPTS = 5;
+
     constructor(
         private readonly repositories: RepositoryRegistry,
         private readonly projectionBus: ProjectionEventBus
     ) {}
 
-
     async processPending(): Promise<void> {
 
         const pending =
-            await this.repositories
-                .outbox
-                .getPending(100);
+            await this.repositories.outbox.getPending(100);
+
+        console.log(
+            "Pending events:",
+            pending.length
+        );
 
         for (const item of pending) {
 
             try {
 
-
-                /*
-                 * =================================================
-                 * LOAD AUTHORITATIVE EVENT
-                 * =================================================
-                 */
-
                 const event =
-                    await this.repositories
-                        .events
-                        .getById(item.eventId);
-
+                    await this.repositories.events.getById(
+                        item.eventId
+                    );
 
                 if (!event) {
-
                     throw new Error(
                         `Event ${item.eventId} does not exist`
                     );
                 }
 
+                const domainEvent =
+                    BackendToDomainEventTransformer(event);
 
-                /*
-                 * =================================================
-                 * PUBLISH TO PROJECTIONS
-                 * =================================================
-                 */
+                await this.projectionBus.publish(domainEvent);
 
-                const domainEvent = BackendToDomainEventTransformer(event);
-                await this.projectionBus.publish(
-                    domainEvent
+                await this.repositories.outbox.markProcessed(
+                    item.eventId
                 );
 
-
-                /*
-                 * =================================================
-                 * MARK OUTBOX PROCESSED
-                 * =================================================
-                 */
-
-                await this.repositories
-                    .outbox
-                    .markProcessed(
-                        item.eventId
-                    );
-
+                console.log(
+                    `Projection succeeded: ${item.eventId}`
+                );
 
             } catch (error) {
 
@@ -74,13 +56,16 @@ export class ProjectionWorker {
                         ? error.message
                         : String(error);
 
+                console.error(
+                    `Projection failed: ${item.eventId}`,
+                    message
+                );
 
-                await this.repositories
-                    .outbox
-                    .markFailed(
-                        item.eventId,
-                        message
-                    );
+                await this.repositories.outbox.markFailed(
+                    item.eventId,
+                    message,
+                    this.MAX_ATTEMPTS
+                );
             }
         }
     }

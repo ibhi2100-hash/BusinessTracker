@@ -345,8 +345,8 @@ async function startServer(): Promise<void> {
         projectionRunning = true;
 
         try {
-
             await businessModule.projectionWorker.processPending();
+        
 
         } catch (error) {
 

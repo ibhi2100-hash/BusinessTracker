@@ -1,15 +1,38 @@
-import type { Request, Response } from "express";
+
+import type {
+  Request,
+  Response,
+} from "express";
+
 import { AuthService } from "../service/auth.service.js";
+
 import {
   setAuthCookies,
   setRefreshCookie,
 } from "../../../lib/cookies.js";
 
+interface AuthenticatedRequest extends Request {
+  user?: {
+    id: string;
+    email?: string;
+    businessId?: string | null;
+    branchId?: string | null;
+    role?: string;
+  };
+}
+
 export class AuthController {
   constructor(
-    private authService: AuthService
+    private readonly authService: AuthService
   ) {}
 
+  /**
+   * Register a new business owner.
+   *
+   * The user initially receives an onboarding token:
+   * businessId = null
+   * branchId = null
+   */
   async register(
     req: Request,
     res: Response
@@ -22,57 +45,66 @@ export class AuthController {
 
       if (!result) {
         return res.status(400).json({
-          message: "Registration failed",
+          success: false,
+          message: "Registration failed.",
         });
       }
 
       const {
         user,
-        accessToken: token,
-        accessExpiresIn: expiresIn,
+        accessToken,
+        accessExpiresIn,
         refreshToken,
-        refreshExpiresIn: refreshExpiresIn,
       } = result;
 
       setAuthCookies(
         res,
-        token,
+        accessToken,
         refreshToken
       );
 
       return res.status(201).json({
+        success: true,
         user: this.safeUser(user),
-        accessToken: token,
-        accessExpiresIn: expiresIn,
+        accessToken,
+        accessExpiresIn,
       });
+
     } catch (error) {
       if (
         error instanceof Error &&
-        error.message ===
-          "Email already in use"
+        error.message === "Email already in use"
       ) {
         return res.status(409).json({
+          success: false,
           message: error.message,
         });
       }
 
       return res.status(400).json({
+        success: false,
         message:
           error instanceof Error
             ? error.message
-            : String(error),
+            : "Registration failed.",
       });
     }
   }
 
+  /**
+   * Login.
+   *
+   * The service determines whether the user
+   * receives an onboarding or business token
+   * based on the persisted database state.
+   */
   async login(
     req: Request,
     res: Response
   ): Promise<Response> {
     try {
       const ipAddress = req.ip;
-      const userAgent =
-        req.get("user-agent");
+      const userAgent = req.get("user-agent");
 
       const result =
         await this.authService.loginUser(
@@ -87,41 +119,51 @@ export class AuthController {
           }
         );
 
-      setRefreshCookie(
+      setAuthCookies(
         res,
+        result.accessToken,
         result.refreshToken
       );
 
-      return res.json({
-        user: this.safeUser(
-          result.user
-        ),
-        accessToken:
-          result.accessToken,
-        accessExpiresIn:
-          result.accessExpiresIn
+      return res.status(200).json({
+        success: true,
+        user: this.safeUser(result.user),
+        accessToken: result.accessToken,
+        accessExpiresIn: result.accessExpiresIn,
       });
+
     } catch (error) {
       return res.status(401).json({
+        success: false,
         message:
           error instanceof Error
             ? error.message
-            : "Login failed",
+            : "Login failed.",
       });
     }
   }
 
+  /**
+   * Refresh the current session.
+   *
+   * The service:
+   * 1. Verifies the refresh token.
+   * 2. Reads the latest user authorization state.
+   * 3. Issues the appropriate access token.
+   * 4. Rotates the existing refresh token.
+   */
   async refresh(
     req: Request,
     res: Response
   ): Promise<Response> {
     try {
       const refreshToken =
-        req.cookies.refreshToken;
+        req.cookies?.refreshToken;
+
       if (!refreshToken) {
         return res.status(401).json({
-          message:
-            "Missing refresh token",
+          success: false,
+          message: "Missing refresh token.",
         });
       }
 
@@ -130,38 +172,43 @@ export class AuthController {
           refreshToken
         );
 
-      setRefreshCookie(
+      setAuthCookies(
         res,
+        result.accessToken,
         result.refreshToken
       );
 
-      return res.json({
-        accessToken:
-          result.accessToken,
-        accessExpiresIn:
-          result.accessExpiresIn,
-        user: this.safeUser(
-          result.user
-        ),
+      return res.status(200).json({
+        success: true,
+        accessToken: result.accessToken,
+        accessExpiresIn: result.accessExpiresIn,
+        user: this.safeUser(result.user),
+        business: result.business,
+        activeBranch: result.activeBranch,
+        branches: result.branches,
       });
+
     } catch (error) {
-      console.log("This is the refreshed Error: ", error)
       return res.status(401).json({
+        success: false,
         message:
           error instanceof Error
             ? error.message
-            : "Refresh failed",
+            : "Session refresh failed.",
       });
     }
   }
 
+  /**
+   * Logout and revoke the current session.
+   */
   async logout(
     req: Request,
     res: Response
   ): Promise<Response> {
     try {
       const refreshToken =
-        req.cookies.refreshToken;
+        req.cookies?.refreshToken;
 
       if (refreshToken) {
         await this.authService.logout(
@@ -169,73 +216,44 @@ export class AuthController {
         );
       }
 
-      res.clearCookie(
-        "refreshToken",
-        {
-          httpOnly: true,
-          secure:
-            process.env.NODE_ENV ===
-            "production",
-          sameSite: "lax",
-        }
-      );
-
-      return res.json({
-        success: true,
+      res.clearCookie("refreshToken", {
+        httpOnly: true,
+        secure:
+          process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
       });
-    } catch (error) {
-      return res.status(500).json({
-        message:
-          error instanceof Error
-            ? error.message
-            : "Logout failed",
+
+      res.clearCookie("accessToken", {
+        httpOnly: true,
+        secure:
+          process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
       });
-    }
-  }
-
-  async me(
-    req: any,
-    res: Response
-  ): Promise<Response> {
-    try {
-      const authUser =
-        req.user;
-
-      if (!authUser) {
-        return res.status(401).json({
-          message:
-            "User does not exist",
-        });
-      }
-
-      const result =
-        await this.authService.getCurrentUser(
-          authUser.id
-        );
 
       return res.status(200).json({
-        user: this.safeUser(
-          result.user
-        ),
-        activeBranch:
-          result.activeBranch,
-        branches:
-          result.branches,
-        business:
-          result.business,
+        success: true,
+        message: "Logged out successfully.",
       });
+
     } catch (error) {
-      return res.status(401).json({
+      return res.status(500).json({
+        success: false,
         message:
           error instanceof Error
             ? error.message
-            : "Invalid session",
+            : "Logout failed.",
       });
     }
   }
 
-  async activateBusinessContext(
-    req: Request,
+  /**
+   * Get the currently authenticated user's
+   * latest persisted business context.
+   */
+  async me(
+    req: AuthenticatedRequest,
     res: Response
   ): Promise<Response> {
     try {
@@ -249,11 +267,97 @@ export class AuthController {
       }
 
       const result =
-        await this.authService.activateBusinessContext(userId);
+        await this.authService.getCurrentUser(
+          userId
+        );
 
       return res.status(200).json({
         success: true,
-        ...result,
+        user: this.safeUser(result.user),
+        business: result.business,
+        activeBranch: result.activeBranch,
+        branches: result.branches,
+      });
+
+    } catch (error) {
+      return res.status(401).json({
+        success: false,
+        message:
+          error instanceof Error
+            ? error.message
+            : "Unable to retrieve current user.",
+      });
+    }
+  }
+
+  /**
+   * Activate the user's business authorization context.
+   *
+   * This endpoint must use the normal authMiddleware,
+   * NOT authenticateBusiness, because the user may
+   * still have an onboarding token with null businessId.
+   *
+   * The onboarding consumer must have already committed:
+   * - Business projection
+   * - Initial branch projection
+   * - User.businessId
+   * - User.branchId
+   * - User.onboardingCompleted
+   * - Business.onboardingCompleted
+   */
+  async activateBusinessContext(
+    req: AuthenticatedRequest,
+    res: Response
+  ): Promise<Response> {
+    try {
+      const userId = req.user?.id;
+
+      if (!userId) {
+        return res.status(401).json({
+          success: false,
+          message: "Authentication required.",
+        });
+      }
+
+      const refreshToken =
+        req.cookies?.refreshToken;
+
+      if (!refreshToken) {
+        return res.status(401).json({
+          success: false,
+          message: "Missing refresh token.",
+        });
+      }
+
+      const result =
+        await this.authService.activateBusinessContext(
+          userId,
+          refreshToken
+        );
+
+      // Replace both authentication cookies with
+      // the newly issued business-context credentials.
+      setAuthCookies(
+        res,
+        result.accessToken,
+        result.refreshToken
+      );
+
+      return res.status(200).json({
+        success: true,
+        message: "Business context activated successfully.",
+
+        user: this.safeUser(result.user),
+
+        business: result.business,
+
+        activeBranch: result.activeBranch,
+
+        branches: result.branches,
+
+        accessToken: result.accessToken,
+
+        accessExpiresIn: result.accessExpiresIn,
       });
 
     } catch (error) {
@@ -266,8 +370,15 @@ export class AuthController {
       });
     }
   }
+
+  /**
+   * Remove sensitive authentication fields
+   * before returning user data to the frontend.
+   */
   private safeUser(user: any) {
-    if (!user) return null;
+    if (!user) {
+      return null;
+    }
 
     const {
       password,

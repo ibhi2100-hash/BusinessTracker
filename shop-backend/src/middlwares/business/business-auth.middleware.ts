@@ -58,7 +58,7 @@ export const authenticateBusiness: RequestHandler = async (
       });
     }
 
-    const accessToken = match[1];
+    const accessToken = match[1]!;
 
     let decoded: ReturnType<
       TokenService["verifyAccessToken"]

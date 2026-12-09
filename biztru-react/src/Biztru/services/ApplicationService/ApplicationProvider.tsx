@@ -1,3 +1,4 @@
+
 import {
     useCallback,
     useEffect,
@@ -11,6 +12,7 @@ import type {
 
 import {
     useNavigate,
+    useLocation,
 } from "react-router-dom";
 
 import Context from "./ApplicationContext";
@@ -55,9 +57,18 @@ import {
 import type {
     ApplicationSessionState,
 } from "../../context/AplicationSessionContext";
-import { BillingSyncLifecycle } from "../../../components/providers/BillingSyncLifecycle";
-import { FetchBillingBackendClient } from "./API/billing/BillingBackendClient";
-import { authSession } from "../refreshService";
+
+import {
+    BillingSyncLifecycle,
+} from "../../../components/providers/BillingSyncLifecycle";
+
+import {
+    FetchBillingBackendClient,
+} from "./API/billing/BillingBackendClient";
+
+import {
+    authSession,
+} from "../refreshService";
 
 
 interface Props {
@@ -65,23 +76,104 @@ interface Props {
 }
 
 
+/**
+ * ================================================================
+ * NAVIGATION HELPERS
+ * ================================================================
+ */
+
+/**
+ * Routes representing the application's entry point.
+ *
+ * When the browser opens one of these routes, the application
+ * should restore its last known route from local persistence.
+ */
+function isApplicationRootRoute(
+    pathname: string
+): boolean {
+
+    return (
+        pathname === "/" ||
+        pathname === "/index.html"
+    );
+}
+
+
+/**
+ * Normalize a route before persisting it.
+ *
+ * This preserves:
+ * - pathname
+ * - query parameters
+ * - hash
+ */
+function normalizeRoute(
+    route: string
+): string {
+
+    const value = route.trim();
+
+    if (!value) {
+        return "/";
+    }
+
+    if (!value.startsWith("/")) {
+        return `/${value}`;
+    }
+
+    return value;
+}
+
+
+/**
+ * ================================================================
+ * APPLICATION PROVIDER
+ * ================================================================
+ */
+
 export function ApplicationProvider({
     children,
 }: Props) {
 
     const navigate = useNavigate();
 
-    /*
-     * ================================================================
-     * NAVIGATION
-     * ================================================================
+    const location = useLocation();
+
+
+    /**
+     * ============================================================
+     * BROWSER ENTRY ROUTE
+     * ============================================================
      *
-     * Keep a stable reference to the latest navigate function.
+     * Capture the original browser URL before bootstrap begins.
      *
-     * The bootstrap effect intentionally runs once. Therefore we
-     * cannot safely capture a potentially stale navigate function
-     * without this ref.
+     * This must remain stable during this provider lifecycle.
+     *
+     * Example:
+     *
+     * Paystack redirects to:
+     *
+     * /business/billing/payment/return?reference=abc
+     *
+     * The application boots.
+     *
+     * This ref ensures the old locally persisted checkout route
+     * cannot override the payment callback.
      */
+
+    const initialLocationRef = useRef({
+        pathname: location.pathname,
+        search: location.search,
+        hash: location.hash,
+    });
+
+
+    /**
+     * ============================================================
+     * NAVIGATION REFERENCE
+     * ============================================================
+     */
+
     const navigateRef = useRef(navigate);
 
     useEffect(() => {
@@ -89,10 +181,10 @@ export function ApplicationProvider({
     }, [navigate]);
 
 
-    /*
-     * ================================================================
+    /**
+     * ============================================================
      * APPLICATION STATE
-     * ================================================================
+     * ============================================================
      */
 
     const [
@@ -101,292 +193,204 @@ export function ApplicationProvider({
     ] = useState<Application | null>(null);
 
 
-    /*
-     * ================================================================
+    /**
+     * ============================================================
      * SESSION STATE
-     * ================================================================
-     *
-     * This is the React-facing projection of the durable session.
-     *
-     * IMPORTANT:
-     *
-     * The durable database remains the source of truth.
-     *
-     * This state exists so React can render the current durable
-     * session without having every component directly query SQLite.
+     * ============================================================
      */
+
     const [
         session,
         setSession,
     ] = useState<ApplicationSessionState | null>(null);
 
 
-    /*
-     * ================================================================
+    /**
+     * ============================================================
      * APPLICATION READY STATE
-     * ================================================================
-     *
-     * The application becomes renderable only after:
-     *
-     * 1. Client infrastructure has booted.
-     * 2. Business infrastructure has been restored.
-     * 3. Application has been created.
-     * 4. Durable session has been restored.
+     * ============================================================
      */
+
     const [
         ready,
         setReady,
     ] = useState(false);
 
 
-    /*
-     * ================================================================
+    /**
+     * ============================================================
      * BOOT STATE
-     * ================================================================
+     * ============================================================
      */
 
     const [
         boot,
         setBoot,
     ] = useState<BootState>({
-        stage:
-            BootStage.STARTING,
-
-        progress:
-            0,
-
-        title:
-            "Starting BizTru...",
-
-        completed:
-            false,
-
-        totalTasks:
-            0,
-
-        completedTasks:
-            0,
+        stage: BootStage.STARTING,
+        progress: 0,
+        title: "Starting BizTru...",
+        completed: false,
+        totalTasks: 0,
+        completedTasks: 0,
     });
 
 
-    /*
-     * ================================================================
+    /**
+     * ============================================================
      * SESSION REFRESH
-     * ================================================================
-     *
-     * This function DOES NOT bootstrap the application again.
-     *
-     * It simply reconstructs the React-facing session from the
-     * application's current durable state.
-     *
-     * Correct lifecycle:
-     *
-     * durable mutation
-     *       ↓
-     * runtime/business synchronization
-     *       ↓
-     * refreshSession()
-     *       ↓
-     * React receives new session
-     *       ↓
-     * navigation
+     * ============================================================
      */
-  const refreshSession = useCallback(
-    async (): Promise<ApplicationSessionState> => {
 
-        if (!application) {
-            throw new Error(
-                "Cannot refresh session before application is ready."
-            );
-        }
+    const refreshSession = useCallback(
+        async (): Promise<ApplicationSessionState> => {
 
-        const nextSession =
-            await application.session.restore();
+            if (!application) {
+                throw new Error(
+                    "Cannot refresh session before application is ready."
+                );
+            }
 
-        setSession(nextSession);
+            const nextSession =
+                await application.session.restore();
 
-        return nextSession;
-    },
-    [application]
-);
-    /*
-     * ================================================================
+            setSession(nextSession);
+
+            return nextSession;
+        },
+        [application]
+    );
+
+
+    /**
+     * ============================================================
      * APPLICATION BOOTSTRAP
-     * ================================================================
+     * ============================================================
      *
-     * Boot happens once for this ApplicationProvider lifecycle.
+     * Boot responsibilities:
      *
-     * Do NOT add application/session to this dependency array.
+     * 1. Reconstruct client infrastructure.
+     * 2. Reconstruct business infrastructure.
+     * 3. Restore authentication.
+     * 4. Restore durable session.
+     * 5. Resolve browser-entry or persisted navigation.
+     * 6. Persist the resolved route.
+     * 7. Publish the application.
      *
-     * Doing so would cause the entire infrastructure boot pipeline
-     * to execute again whenever session state changes.
+     * The bootstrap effect intentionally runs once.
      */
+
     useEffect(() => {
 
         let mounted = true;
         let cancelled = false;
 
-        /*
-         * This reference owns the application created by THIS
-         * bootstrap execution.
-         *
-         * It is deliberately separate from React state because
-         * cleanup must be able to dispose the application even
-         * before setApplication() has completed.
-         */
         let app: Application | undefined;
-
-
-        /*
-         * ------------------------------------------------------------
-         * ABORT CONTROLLER
-         * ------------------------------------------------------------
-         */
 
         const controller =
             new AbortController();
 
 
-        /*
-         * ============================================================
+        /**
+         * ========================================================
          * BOOT LISTENER
-         * ============================================================
+         * ========================================================
          */
 
         const listener: BootListener = {
 
             onStarted(totalTasks) {
 
-                if (!mounted) {
-                    return;
-                }
+                if (!mounted) return;
 
                 setBoot(previous => ({
                     ...previous,
 
-                    stage:
-                        BootStage.STARTING,
+                    stage: BootStage.STARTING,
 
                     totalTasks,
 
-                    completedTasks:
-                        0,
+                    completedTasks: 0,
 
-                    progress:
-                        0,
+                    progress: 0,
 
-                    title:
-                        "Starting BizTru...",
+                    title: "Starting BizTru...",
 
-                    completed:
-                        false,
+                    completed: false,
 
-                    error:
-                        undefined,
+                    error: undefined,
                 }));
             },
 
 
-            onTaskStarted(
-                task,
-                progress
-            ) {
+            onTaskStarted(task, progress) {
 
-                if (!mounted) {
-                    return;
-                }
+                if (!mounted) return;
 
                 setBoot(previous => ({
                     ...previous,
 
-                    stage:
-                        progress.stage,
+                    stage: progress.stage,
 
-                    title:
-                        task.title,
+                    title: task.title,
 
-                    progress:
-                        progress.percentage,
+                    progress: progress.percentage,
 
                     completedTasks:
-                        Math.round(
-                            progress.completed
-                        ),
+                        Math.round(progress.completed),
 
                     totalTasks:
-                        Math.round(
-                            progress.total
-                        ),
+                        Math.round(progress.total),
                 }));
             },
 
 
-            onTaskCompleted(
-                task,
-                progress
-            ) {
+            onTaskCompleted(task, progress) {
 
-                if (!mounted) {
-                    return;
-                }
+                if (!mounted) return;
 
                 setBoot(previous => ({
                     ...previous,
 
-                    stage:
-                        progress.stage,
+                    stage: progress.stage,
 
-                    title:
-                        task.title,
+                    title: task.title,
 
-                    progress:
-                        progress.percentage,
+                    progress: progress.percentage,
 
                     completedTasks:
-                        Math.round(
-                            progress.completed
-                        ),
+                        Math.round(progress.completed),
 
                     totalTasks:
-                        Math.round(
-                            progress.total
-                        ),
+                        Math.round(progress.total),
                 }));
             },
 
 
             onCompleted() {
 
-                if (!mounted) {
-                    return;
-                }
+                if (!mounted) return;
 
                 setBoot(previous => ({
                     ...previous,
 
-                    stage:
-                        BootStage.COMPLETED,
+                    stage: BootStage.COMPLETED,
 
-                    progress:
-                        100,
+                    progress: 100,
 
-                    completed:
-                        true,
+                    completed: true,
                 }));
             },
 
 
             onFailed(error) {
 
-                if (!mounted) {
-                    return;
-                }
+                if (!mounted) return;
 
                 setBoot(previous => ({
                     ...previous,
 
-                    stage:
-                        BootStage.FAILED,
+                    stage: BootStage.FAILED,
 
                     error:
                         error instanceof Error
@@ -397,21 +401,22 @@ export function ApplicationProvider({
         };
 
 
-        /*
-         * ============================================================
+        /**
+         * ========================================================
          * BOOT PROCESS
-         * ============================================================
+         * ========================================================
          */
 
         async function bootstrap(): Promise<void> {
 
             try {
 
-                /*
-                 * ----------------------------------------------------
+                /**
+                 * ------------------------------------------------
                  * 1. CREATE BOOT MANAGER
-                 * ----------------------------------------------------
+                 * ------------------------------------------------
                  */
+
                 const backendClient =
                     new FetchBillingBackendClient(
                         import.meta.env.VITE_API_URL
@@ -425,10 +430,10 @@ export function ApplicationProvider({
                     );
 
 
-                /*
-                 * ----------------------------------------------------
-                 * 2. EXECUTE APPLICATION BOOT PIPELINE
-                 * ----------------------------------------------------
+                /**
+                 * ------------------------------------------------
+                 * 2. EXECUTE BOOT PIPELINE
+                 * ------------------------------------------------
                  */
 
                 const result =
@@ -438,10 +443,10 @@ export function ApplicationProvider({
                     );
 
 
-                /*
-                 * ----------------------------------------------------
-                 * 3. HANDLE CANCELLATION AFTER BOOT
-                 * ----------------------------------------------------
+                /**
+                 * ------------------------------------------------
+                 * 3. HANDLE CANCELLATION
+                 * ------------------------------------------------
                  */
 
                 if (
@@ -451,8 +456,7 @@ export function ApplicationProvider({
 
                     if (result.application) {
 
-                        await result
-                            .application
+                        await result.application
                             .client
                             .runtime
                             .dispose();
@@ -462,77 +466,129 @@ export function ApplicationProvider({
                 }
 
 
-                /*
-                 * ----------------------------------------------------
+                /**
+                 * ------------------------------------------------
                  * 4. ACQUIRE APPLICATION
-                 * ----------------------------------------------------
+                 * ------------------------------------------------
                  */
 
-                app =
-                    result.application;
-
+                app = result.application;
 
                 if (!app) {
-
                     throw new Error(
                         "Boot manager completed without an application."
                     );
                 }
 
 
-                /*
-                 * ----------------------------------------------------
-                 * 5. RESTORE DURABLE SESSION
-                 * ----------------------------------------------------
-                 *
-                 * SessionApi resolves:
-                 *
-                 * client_session
-                 *       ↓
-                 * user
-                 *       ↓
-                 * business
-                 *       ↓
-                 * branch
-                 *       ↓
-                 * ApplicationSessionState
+                /**
+                 * ------------------------------------------------
+                 * 5. RESTORE AUTHENTICATION
+                 * ------------------------------------------------
                  */
-                const accessToken = await authSession.initialize();
+
+                const accessToken =
+                    await authSession.initialize();
 
                 if (!accessToken) {
+
                     console.warn(
                         "[ApplicationProvider] No authenticated session available."
                     );
                 }
 
+
+                /**
+                 * ------------------------------------------------
+                 * 6. RESTORE DURABLE SESSION
+                 * ------------------------------------------------
+                 */
+
                 const restoredSession =
                     await app.session.restore();
 
-                /*
-                 * ----------------------------------------------------
-                 * 6. RESTORE LAST APPLICATION ROUTE
-                 * ----------------------------------------------------
+
+                /**
+                 * ------------------------------------------------
+                 * 7. READ LAST PERSISTED ROUTE
+                 * ------------------------------------------------
                  */
 
                 const {
                     lastRoute,
-                } =
-                    await app
-                        .client
-                        .repositories
+                } = await app.client.repositories
+                    .applicationState
+                    .getLastRoute();
+
+
+                /**
+                 * ------------------------------------------------
+                 * 8. RESOLVE NAVIGATION INTENT
+                 * ------------------------------------------------
+                 *
+                 * Priority:
+                 *
+                 * 1. Explicit browser URL.
+                 * 2. Last persisted application route.
+                 * 3. Application default route.
+                 *
+                 * An explicit URL includes:
+                 *
+                 * /business/billing/payment/return?reference=abc
+                 *
+                 * The saved checkout route must never override it.
+                 */
+
+                const browserEntry =
+                    initialLocationRef.current;
+
+                const browserRoute =
+                    normalizeRoute(
+                        browserEntry.pathname +
+                        browserEntry.search +
+                        browserEntry.hash
+                    );
+
+                const isRootEntry =
+                    isApplicationRootRoute(
+                        browserEntry.pathname
+                    );
+
+                const normalizedLastRoute =
+                    lastRoute
+                        ? normalizeRoute(lastRoute)
+                        : null;
+
+                const routeToRestore =
+                    !isRootEntry
+                        ? browserRoute
+                        : normalizedLastRoute;
+
+
+                /**
+                 * ------------------------------------------------
+                 * 9. PERSIST RESOLVED ROUTE
+                 * ------------------------------------------------
+                 *
+                 * The route the application resumes on becomes
+                 * the new durable last known route.
+                 *
+                 * saveLastRoute() must be implemented in your
+                 * applicationState repository.
+                 */
+
+                if (routeToRestore) {
+
+                    await app.client.repositories
                         .applicationState
-                        .getLastRoute();
+                        .setLastRoute(routeToRestore);
+                }
 
 
-                /*
-                 * ----------------------------------------------------
-                 * 7. FINAL CANCELLATION CHECK
-                 * ----------------------------------------------------
-                 *
-                 * There are multiple async boundaries above.
-                 *
-                 * The component may have unmounted while any of
-                 * those operations were running.
+                /**
+                 * ------------------------------------------------
+                 * 10. FINAL CANCELLATION CHECK
+                 * ------------------------------------------------
                  */
 
                 if (
@@ -541,10 +597,7 @@ export function ApplicationProvider({
                     controller.signal.aborted
                 ) {
 
-                    await app
-                        .client
-                        .runtime
-                        .dispose();
+                    await app.client.runtime.dispose();
 
                     app = undefined;
 
@@ -552,64 +605,72 @@ export function ApplicationProvider({
                 }
 
 
-                /*
-                 * ----------------------------------------------------
-                 * 8. PUBLISH APPLICATION
-                 * ----------------------------------------------------
+                /**
+                 * ------------------------------------------------
+                 * 11. PUBLISH APPLICATION
+                 * ------------------------------------------------
                  */
 
                 setApplication(app);
 
 
-                /*
-                 * ----------------------------------------------------
-                 * 9. PUBLISH SESSION
-                 * ----------------------------------------------------
+                /**
+                 * ------------------------------------------------
+                 * 12. PUBLISH SESSION
+                 * ------------------------------------------------
                  */
 
-                setSession(
-                    restoredSession
-                );
+                setSession(restoredSession);
 
 
-                /*
-                 * ----------------------------------------------------
-                 * 10. MARK APPLICATION READY
-                 * ----------------------------------------------------
+                /**
+                 * ------------------------------------------------
+                 * 13. MARK APPLICATION READY
+                 * ------------------------------------------------
                  */
 
                 setReady(true);
 
 
-                /*
-                 * ----------------------------------------------------
-                 * 11. RESTORE LAST ROUTE
-                 * ----------------------------------------------------
+                /**
+                 * ------------------------------------------------
+                 * 14. NAVIGATE TO RESOLVED ROUTE
+                 * ------------------------------------------------
                  *
-                 * Route restoration happens only AFTER the
-                 * application and session have been published.
+                 * If browser entry is already the requested route,
+                 * do not unnecessarily navigate.
                  *
-                 * Navigation itself does not restore session state.
+                 * If the browser opened at root, restore the
+                 * persisted route.
                  */
-                if (lastRoute) {
+
+                if (
+                    routeToRestore &&
+                    browserRoute !== routeToRestore
+                ) {
 
                     navigateRef.current(
-                        lastRoute,
+                        routeToRestore,
                         {
                             replace: true,
                         }
                     );
                 }
 
+
+                console.info(
+                    "[ApplicationProvider] Navigation restored:",
+                    routeToRestore ?? "Application default route"
+                );
+
             } catch (error) {
 
-                /*
-                 * ----------------------------------------------------
+                /**
+                 * ------------------------------------------------
                  * CANCELLATION
-                 * ----------------------------------------------------
-                 *
-                 * Cancellation during unmount is expected.
+                 * ------------------------------------------------
                  */
+
                 if (
                     cancelled ||
                     controller.signal.aborted
@@ -619,30 +680,27 @@ export function ApplicationProvider({
 
 
                 console.error(
-                    "Application bootstrap failed:",
+                    "[ApplicationProvider] Bootstrap failed:",
                     error
                 );
 
 
-                /*
-                 * ----------------------------------------------------
+                /**
+                 * ------------------------------------------------
                  * DISPOSE PARTIALLY CREATED APPLICATION
-                 * ----------------------------------------------------
+                 * ------------------------------------------------
                  */
 
                 if (app) {
 
                     try {
 
-                        await app
-                            .client
-                            .runtime
-                            .dispose();
+                        await app.client.runtime.dispose();
 
                     } catch (disposeError) {
 
                         console.error(
-                            "Failed to dispose application after boot failure:",
+                            "[ApplicationProvider] Runtime disposal failed:",
                             disposeError
                         );
                     }
@@ -651,21 +709,18 @@ export function ApplicationProvider({
                 }
 
 
-                /*
-                 * ----------------------------------------------------
+                /**
+                 * ------------------------------------------------
                  * PUBLISH BOOT FAILURE
-                 * ----------------------------------------------------
+                 * ------------------------------------------------
                  */
 
-                if (!mounted) {
-                    return;
-                }
+                if (!mounted) return;
 
                 setBoot(previous => ({
                     ...previous,
 
-                    stage:
-                        BootStage.FAILED,
+                    stage: BootStage.FAILED,
 
                     error:
                         error instanceof Error
@@ -676,19 +731,19 @@ export function ApplicationProvider({
         }
 
 
-        /*
-         * ============================================================
+        /**
+         * ========================================================
          * START BOOT
-         * ============================================================
+         * ========================================================
          */
 
         void bootstrap();
 
 
-        /*
-         * ============================================================
+        /**
+         * ========================================================
          * CLEANUP
-         * ============================================================
+         * ========================================================
          */
 
         return () => {
@@ -698,19 +753,9 @@ export function ApplicationProvider({
 
             controller.abort();
 
-
-            /*
-             * Dispose the application owned by this specific
-             * bootstrap execution.
-             *
-             * This is intentionally not dependent on React state.
-             */
             if (app) {
 
-                void app
-                    .client
-                    .runtime
-                    .dispose();
+                void app.client.runtime.dispose();
 
                 app = undefined;
             }
@@ -719,14 +764,12 @@ export function ApplicationProvider({
     }, []);
 
 
-    /*
+    /**
      * ================================================================
      * BOOT SCREEN
      * ================================================================
-     *
-     * Nothing below the application provider is rendered until the
-     * infrastructure and durable session have been reconstructed.
      */
+
     if (!ready) {
 
         return (
@@ -737,14 +780,12 @@ export function ApplicationProvider({
     }
 
 
-    /*
+    /**
      * ================================================================
      * DEFENSIVE READY CHECK
      * ================================================================
-     *
-     * `ready` and the actual state are intentionally checked
-     * independently.
      */
+
     if (
         application === null ||
         session === null
@@ -754,7 +795,7 @@ export function ApplicationProvider({
     }
 
 
-    /*
+    /**
      * ================================================================
      * APPLICATION TREE
      * ================================================================
@@ -775,13 +816,20 @@ export function ApplicationProvider({
                         application.syncService
                     }
                 >
+
                     <BillingSyncLifecycle
-                        billingSync={application.billingSync}
+                        billingSync={
+                            application.billingSync
+                        }
 
-                        branchId={session.branch?.id!}
+                        branchId={
+                            session.branch?.id!
+                        }
 
-                        deviceId={session.deviceId!}
-                        />
+                        deviceId={
+                            session.deviceId!
+                        }
+                    />
 
                     {children}
 

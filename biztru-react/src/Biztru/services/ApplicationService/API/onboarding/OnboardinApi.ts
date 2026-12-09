@@ -12,6 +12,9 @@ import {
 } from "@business/shared-types";
 
 import type {
+  BusinessPayload,
+} from "@business/projection-families"
+import type {
   CreateBusinessRequest,
 } from "../types";
 
@@ -20,38 +23,7 @@ import type {
   BranchPayload,
 } from "../branch/branchRequest";
 
-/* ============================================================
-   BUSINESS EVENT PAYLOAD
-   ============================================================ */
 
-interface BusinessPayload {
-  id: string;
-
-  name: string;
-  legalName?: string | null;
-
-  businessType?: string | null;
-  industry?: string | null;
-  legalStructure?: string | null;
-
-  countryCode: string;
-  countryName: string;
-
-  currencyCode: string;
-  currencyName: string;
-  currencySymbol: string;
-
-  timezone: string;
-
-  address?: string | null;
-
-  email?: string | null;
-  phone?: string | null;
-  website?: string | null;
-
-  registrationNumber?: string | null;
-  taxId?: string | null;
-}
 
 /* ============================================================
    WORKSPACE CREATION REQUEST

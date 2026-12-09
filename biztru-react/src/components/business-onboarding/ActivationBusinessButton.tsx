@@ -24,6 +24,18 @@ export function ActivateBusinessButton() {
   const handleActivate = async () => {
     if (!businessId || !branchId || loading) return;
 
+    const accessToken = authSession.getAccessToken();
+
+    if (!accessToken || typeof accessToken !== "string") {
+      throw new Error("Business access token is unavailable");
+    }
+
+    const headers = new Headers();
+
+    headers.set("Accept", "application/json");
+    headers.set("Content-Type", "application/json");
+    headers.set("Authorization", `Bearer ${accessToken}`);
+
       try {
         setLoading(true);
         setError("");
@@ -31,18 +43,30 @@ export function ActivateBusinessButton() {
         // 1. Activate the business.
         await app.onboarding.activateBusiness(businessId);
 
-        // 2. Refresh the JWT after activation.
-        // The backend will now resolve the user's business context.
-        const accessToken = await authSession.refresh();
-
-        if (!accessToken) {
-          throw new Error(
-            "Business activated, but authentication could not be refreshed. Please try again."
-          );
-        }
-
         // 3. Refresh the application-level session.
         await refreshSession();
+
+        try {
+        const res = await fetch(
+          `${import.meta.env.VITE_API_URL}/auth/business-context/activate`,
+          {
+            method: "POST",
+            headers,
+            credentials: "include"
+          }
+        );
+
+        const result = await res.json();
+
+        if (!res.ok) {
+          throw new Error(result.message || "Registration failed");
+        }
+      } catch (err) {
+        console.error("Failed to activate business context:", err);
+        throw new Error(
+          "Business activated, but failed to set business context. Please try again."
+        );
+      }
 
       toast.success("Business activated successfully");
       navigate("/owner-dashboard");

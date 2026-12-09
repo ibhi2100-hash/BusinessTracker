@@ -73,14 +73,6 @@ export class FetchBillingBackendClient
 
     headers.set("X-Client-Request-ID", requestId);
 
-    console.log("[BILLING REQUEST DEBUG]", {
-      requestId,
-      url: `${this.baseUrl}${path}`,
-      method: options.method,
-      hasIdempotencyKey: headers.has("Idempotency-Key"),
-      idempotencyKey: headers.get("Idempotency-Key"),
-      hasAuthorizationHeader: headers.has("Authorization"),
-    });
 
     const response = await fetch(`${this.baseUrl}${path}`, {
       ...options,

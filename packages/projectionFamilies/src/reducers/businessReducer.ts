@@ -2,9 +2,33 @@ import { Business, BusinessEventTypes, DomainEvent } from "@business/shared-type
 import { ProjectionReducer } from "../contracts/ProjectionReducer.js";
 export interface BusinessPayload {
   id: string;
+
   name: string;
-  address: string;
+  legalName?: string | null;
+
+  businessType?: string | null;
+  industry?: string | null;
+  legalStructure?: string | null;
+
+  countryCode: string;
+  countryName: string;
+
+  currencyCode: string;
+  currencyName: string;
+  currencySymbol: string;
+
+  timezone: string;
+
+  address?: string | null;
+
+  email?: string | null;
+  phone?: string | null;
+  website?: string | null;
+
+  registrationNumber?: string | null;
+  taxId?: string | null;
 }
+
 export class BusinessReducer 
 implements ProjectionReducer<Business, DomainEvent<BusinessPayload>>{
 
@@ -43,7 +67,7 @@ implements ProjectionReducer<Business, DomainEvent<BusinessPayload>>{
             event.payload.name,
 
         address:
-            event.payload.address,
+            event.payload.address ?? null,
 
         userId:
             event.actor.userId,

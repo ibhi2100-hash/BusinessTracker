@@ -14,7 +14,7 @@ export class BusinessReducer {
         return {
             id: event.aggregateId,
             name: event.payload.name,
-            address: event.payload.address,
+            address: event.payload.address ?? null,
             userId: event.actor.userId,
             status: "ONBOARDING",
             isOnboarding: true,
