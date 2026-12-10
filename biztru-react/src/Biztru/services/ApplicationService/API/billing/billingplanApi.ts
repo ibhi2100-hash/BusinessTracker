@@ -1,4 +1,3 @@
-
 import { BusinessManager } from "../../../../Composer/BusinessManager";
 
 import type {
@@ -27,27 +26,16 @@ export type BillingRequestType =
   | "DOWNGRADE"
   | "RENEWAL";
 
+type BackendDate = string | number | null;
+
 /* =========================================================
    DEVICE TYPES
 ========================================================= */
 
-/**
- * The backend device ID is sufficient to verify an
- * already registered device.
- *
- * fingerprint and name are only needed when registering
- * a device that does not already exist.
- */
 export interface BillingDeviceIdentity {
   deviceId: string;
-
   fingerprint?: string;
   name?: string;
-
-  /**
-   * Optional durable persistence callback.
-   * Used if registration returns a different canonical ID.
-   */
   persistDeviceId?: (deviceId: string) => Promise<void>;
 }
 
@@ -118,17 +106,23 @@ export interface BillingSubscriptionRecord {
   billingCycle: string;
   currency: string;
   priceMinor: string;
+
   trialStart: number | null;
   trialEnd: number | null;
+
   currentPeriodStart: number | null;
   currentPeriodEnd: number | null;
+
   gracePeriodEnd: number | null;
   cancelAtPeriodEnd: boolean;
+
   activatedAt: number | null;
   cancelledAt: number | null;
   expiredAt: number | null;
+
   aggregateVersion: number;
   lastEventId: string | null;
+
   createdAt: number;
   updatedAt: number;
 }
@@ -137,20 +131,61 @@ export interface BillingSubscriptionRecord {
    ENTITLEMENT TYPES
 ========================================================= */
 
+/**
+ * Local SQLite representation.
+ *
+ * SQLite stores the entitlement value as JSON text.
+ * For example:
+ *
+ * true       -> "true"
+ * false      -> "false"
+ * 1000       -> "1000"
+ * "value"    -> "\"value\""
+ * {a: 1}     -> "{\"a\":1}"
+ */
 export interface BillingEntitlementRecord {
   id: string;
   businessId: string;
   subscriptionId: string;
   entitlementKey: string;
   valueJson: string;
+
   source: "PLAN" | "OVERRIDE";
   status: "ACTIVE" | "REVOKED" | "EXPIRED";
+
   validFrom: number;
   validUntil: number | null;
+
   aggregateVersion: number;
   lastEventId: string | null;
+
   createdAt: number;
   updatedAt: number;
+}
+
+/**
+ * Backend representation.
+ *
+ * The backend sends `value`, not `valueJson`.
+ */
+export interface BackendBillingEntitlement {
+  id: string;
+  businessId: string;
+  subscriptionId: string;
+  entitlementKey: string;
+  value: unknown;
+
+  source: "PLAN" | "OVERRIDE";
+  status: "ACTIVE" | "REVOKED" | "EXPIRED";
+
+  validFrom: string | number;
+  validUntil: BackendDate;
+
+  aggregateVersion: number;
+  lastEventId: string | null;
+
+  createdAt: string | number;
+  updatedAt: string | number;
 }
 
 export interface BillingOverrideRecord {
@@ -159,13 +194,18 @@ export interface BillingOverrideRecord {
   subscriptionId: string;
   entitlementKey: string;
   valueJson: string;
+
   status: "ACTIVE" | "REVOKED" | "EXPIRED";
+
   reason: string | null;
   startsAt: number;
   expiresAt: number | null;
+
   createdBy: string | null;
+
   aggregateVersion: number;
   lastEventId: string | null;
+
   createdAt: number;
   updatedAt: number;
 }
@@ -181,19 +221,24 @@ export interface BillingInvoiceRecord {
   invoiceNumber: string;
   status: string;
   currency: string;
+
   subtotalMinor: string;
   taxMinor: string;
   discountMinor: string;
   totalMinor: string;
   amountPaidMinor: string;
   amountDueMinor: string;
+
   periodStart: number | null;
   periodEnd: number | null;
+
   issuedAt: number | null;
   dueAt: number | null;
   paidAt: number | null;
+
   aggregateVersion: number;
   lastEventId: string | null;
+
   createdAt: number;
   updatedAt: number;
 }
@@ -205,23 +250,36 @@ export interface BillingInvoiceRecord {
 export interface BillingPaymentRecord {
   id: string;
   businessId: string;
-  subscriptionId: string;
+
+  /**
+   * The backend can return null for payments that have
+   * not yet been associated directly with a subscription.
+   */
+  subscriptionId: string | null;
+
   invoiceId: string | null;
+
   provider: string | null;
   providerReference: string | null;
   method: string | null;
+
   status: string;
   currency: string;
+
   amountMinor: string;
   refundedMinor: string;
+
   initiatedAt: number | null;
   confirmedAt: number | null;
   failedAt: number | null;
   reversedAt: number | null;
   refundedAt: number | null;
+
   failureReason: string | null;
+
   aggregateVersion: number;
   lastEventId: string | null;
+
   createdAt: number;
   updatedAt: number;
 }
@@ -233,17 +291,23 @@ export interface BillingPaymentRecord {
 export interface BillingSubscriptionRequestRecord {
   id: string;
   businessId: string;
+
   requestedPlanId: string;
   requestedPlanVersion: number;
+
   requestType: BillingRequestType;
   status: string;
+
   requestedBy: string;
   reviewedBy: string | null;
   reviewedAt: number | null;
+
   rejectionReason: string | null;
   effectiveAt: number | null;
+
   aggregateVersion: number;
   lastEventId: string | null;
+
   createdAt: number;
   updatedAt: number;
 }
@@ -256,17 +320,24 @@ export interface BillingLeaseRecord {
   id: string;
   businessId: string;
   subscriptionId: string;
+
   branchId: string | null;
   deviceId: string;
-  issuedAt: number
+
+  issuedAt: number;
   expiresAt: number;
   gracePeriodEnd: number | null;
+
   status: "ACTIVE" | "EXPIRED" | "REVOKED";
+
   entitlementSnapshotJson: string;
   signedToken: string;
+
   revokedAt: number | null;
+
   aggregateVersion: number;
   lastEventId: string | null;
+
   createdAt: number;
   updatedAt: number;
 }
@@ -275,17 +346,13 @@ export interface BillingLeaseRecord {
    SNAPSHOT TYPES
 ========================================================= */
 
-/**
- * The backend returns one consistent billing snapshot.
- *
- * applySnapshot must apply the entire snapshot in one
- * local SQLite transaction.
- */
 export interface BillingSyncSnapshot {
   mode: "snapshot";
+
   businessId: string;
   branchId: string | null;
   deviceId: string;
+
   serverTime: number;
   cursor: string | null;
 
@@ -293,11 +360,14 @@ export interface BillingSyncSnapshot {
   planVersions: BillingPlanVersionRecord[];
 
   subscription: BillingSubscriptionRecord | null;
+
   entitlements: BillingEntitlementRecord[];
   overrides: BillingOverrideRecord[];
+
   invoices: BillingInvoiceRecord[];
   payments: BillingPaymentRecord[];
   requests: BillingSubscriptionRequestRecord[];
+
   leases: BillingLeaseRecord[];
 }
 
@@ -306,7 +376,9 @@ export interface BillingSyncResult {
   deviceId: string;
   syncedAt: number;
   cursor: string | null;
+
   subscription: BillingSubscriptionRecord | null;
+
   entitlementCount: number;
   invoiceCount: number;
   paymentCount: number;
@@ -321,6 +393,7 @@ export interface CreateSubscriptionRequest {
   planId: string;
   planVersion: number;
   requestType: BillingRequestType;
+
   subscriptionId?: string;
   branchId?: string;
   note?: string;
@@ -346,12 +419,6 @@ export interface BillingLocalFilters {
    BACKEND TRANSPORT
 ========================================================= */
 
-/**
- * Implement this using the existing authenticated HTTP client.
- *
- * Every request must attach the current business user's
- * authorization token.
- */
 export interface BillingBackendClient {
   get<T>(
     path: string,
@@ -435,22 +502,28 @@ export interface BillingLocalGateway {
   ): Promise<BillingPlanVersionRecord[]>;
 }
 
-
-type BackendDate = string | number | null;
+/* =========================================================
+   BACKEND SNAPSHOT DTOs
+========================================================= */
 
 interface BackendPlanVersion {
   id: string;
   planId: string;
   planVersion: number;
+
   priceMinor: string;
   currency: string;
   billingCycle: LocalBillingCycle;
+
   intervalCount: number;
   trialDays: number;
+
   maxStaff: number;
   maxBranch: number;
   maxProduct: number;
+
   features: Record<string, unknown>;
+
   publishedAt: BackendDate;
   createdAt: string | number;
 }
@@ -461,8 +534,148 @@ interface BackendPlan extends Omit<
 > {
   createdAt: string | number;
   updatedAt: string | number;
+
   versions: BackendPlanVersion[];
 }
+
+type BackendSubscription = Omit<
+  BillingSubscriptionRecord,
+  | "trialStart"
+  | "trialEnd"
+  | "currentPeriodStart"
+  | "currentPeriodEnd"
+  | "gracePeriodEnd"
+  | "activatedAt"
+  | "cancelledAt"
+  | "expiredAt"
+  | "createdAt"
+  | "updatedAt"
+> & {
+  trialStart: BackendDate;
+  trialEnd: BackendDate;
+
+  currentPeriodStart: BackendDate;
+  currentPeriodEnd: BackendDate;
+
+  gracePeriodEnd: BackendDate;
+
+  activatedAt: BackendDate;
+  cancelledAt: BackendDate;
+  expiredAt: BackendDate;
+
+  createdAt: string | number;
+  updatedAt: string | number;
+
+  /**
+   * Backend may include the complete related plan version.
+   * The local subscription record does not store this object.
+   */
+  planVersionRecord?: BackendPlanVersion;
+};
+
+type BackendOverride = Omit<
+  BillingOverrideRecord,
+  "startsAt" | "expiresAt" | "createdAt" | "updatedAt"
+> & {
+  startsAt: string | number;
+  expiresAt: BackendDate;
+
+  createdAt: string | number;
+  updatedAt: string | number;
+};
+
+type BackendInvoice = Omit<
+  BillingInvoiceRecord,
+  | "periodStart"
+  | "periodEnd"
+  | "issuedAt"
+  | "dueAt"
+  | "paidAt"
+  | "createdAt"
+  | "updatedAt"
+> & {
+  periodStart: BackendDate;
+  periodEnd: BackendDate;
+
+  issuedAt: BackendDate;
+  dueAt: BackendDate;
+  paidAt: BackendDate;
+
+  createdAt: string | number;
+  updatedAt: string | number;
+
+  /**
+   * Relationship returned by the backend.
+   * Not part of the current local invoice record.
+   */
+  subscriptionRequestId?: string | null;
+};
+
+type BackendPayment = Omit<
+  BillingPaymentRecord,
+  | "subscriptionId"
+  | "initiatedAt"
+  | "confirmedAt"
+  | "failedAt"
+  | "reversedAt"
+  | "refundedAt"
+  | "createdAt"
+  | "updatedAt"
+> & {
+  subscriptionId: string | null;
+
+  initiatedAt: BackendDate;
+  confirmedAt: BackendDate;
+  failedAt: BackendDate;
+  reversedAt: BackendDate;
+  refundedAt: BackendDate;
+
+  createdAt: string | number;
+  updatedAt: string | number;
+
+  /**
+   * Additional backend payment accounting fields.
+   * They are not currently stored in the local payment record.
+   */
+  providerFeeMinor?: string | null;
+  netAmountMinor?: string | null;
+};
+
+type BackendRequest = Omit<
+  BillingSubscriptionRequestRecord,
+  "reviewedAt" | "effectiveAt" | "createdAt" | "updatedAt"
+> & {
+  reviewedAt: BackendDate;
+  effectiveAt: BackendDate;
+
+  createdAt: string | number;
+  updatedAt: string | number;
+
+  /**
+   * The backend may include this relationship.
+   * The current local request record does not store it.
+   */
+  subscriptionId?: string | null;
+};
+
+type BackendLease = Omit<
+  BillingLeaseRecord,
+  | "issuedAt"
+  | "expiresAt"
+  | "gracePeriodEnd"
+  | "revokedAt"
+  | "createdAt"
+  | "updatedAt"
+> & {
+  issuedAt: string | number;
+  expiresAt: string | number;
+
+  gracePeriodEnd: BackendDate;
+  revokedAt: BackendDate;
+
+  createdAt: string | number;
+  updatedAt: string | number;
+};
 
 interface BackendBillingSnapshotPayload {
   schemaVersion: number;
@@ -473,123 +686,38 @@ interface BackendBillingSnapshotPayload {
 
   plans: BackendPlan[];
 
-  subscription: (
-    Omit<
-      BillingSubscriptionRecord,
-      | "trialStart" | "trialEnd"
-      | "currentPeriodStart" | "currentPeriodEnd"
-      | "gracePeriodEnd" | "activatedAt"
-      | "cancelledAt" | "expiredAt"
-      | "createdAt" | "updatedAt"
-    > & {
-      trialStart: BackendDate;
-      trialEnd: BackendDate;
-      currentPeriodStart: BackendDate;
-      currentPeriodEnd: BackendDate;
-      gracePeriodEnd: BackendDate;
-      activatedAt: BackendDate;
-      cancelledAt: BackendDate;
-      expiredAt: BackendDate;
-      createdAt: string | number;
-      updatedAt: string | number;
-    }
-  ) | null;
+  subscription: BackendSubscription | null;
 
-  entitlements: Array<
-    Omit<
-      BillingEntitlementRecord,
-      "validFrom" | "validUntil" | "createdAt" | "updatedAt"
-    > & {
-      validFrom: string | number;
-      validUntil: BackendDate;
-      createdAt: string | number;
-      updatedAt: string | number;
-    }
-  >;
+  entitlements: BackendBillingEntitlement[];
+  overrides: BackendOverride[];
 
-  overrides: Array<
-    Omit<
-      BillingOverrideRecord,
-      "startsAt" | "expiresAt" | "createdAt" | "updatedAt"
-    > & {
-      startsAt: string | number;
-      expiresAt: BackendDate;
-      createdAt: string | number;
-      updatedAt: string | number;
-    }
-  >;
-
-  invoices: Array<
-    Omit<
-      BillingInvoiceRecord,
-      | "periodStart" | "periodEnd" | "issuedAt"
-      | "dueAt" | "paidAt" | "createdAt" | "updatedAt"
-    > & {
-      periodStart: BackendDate;
-      periodEnd: BackendDate;
-      issuedAt: BackendDate;
-      dueAt: BackendDate;
-      paidAt: BackendDate;
-      createdAt: string | number;
-      updatedAt: string | number;
-    }
-  >;
-
-  payments: Array<
-    Omit<
-      BillingPaymentRecord,
-      | "initiatedAt" | "confirmedAt" | "failedAt"
-      | "reversedAt" | "refundedAt" | "createdAt" | "updatedAt"
-    > & {
-      initiatedAt: BackendDate;
-      confirmedAt: BackendDate;
-      failedAt: BackendDate;
-      reversedAt: BackendDate;
-      refundedAt: BackendDate;
-      createdAt: string | number;
-      updatedAt: string | number;
-    }
-  >;
-
-  requests: Array<
-    Omit<
-      BillingSubscriptionRequestRecord,
-      "reviewedAt" | "effectiveAt" | "createdAt" | "updatedAt"
-    > & {
-      reviewedAt: BackendDate;
-      effectiveAt: BackendDate;
-      createdAt: string | number;
-      updatedAt: string | number;
-    }
-  >;
+  invoices: BackendInvoice[];
+  payments: BackendPayment[];
+  requests: BackendRequest[];
 
   device: BillingRegisteredDevice;
 
-  lease: (
-    Omit<
-      BillingLeaseRecord,
-      | "issuedAt" | "expiresAt" | "gracePeriodEnd"
-      | "revokedAt" | "createdAt" | "updatedAt"
-    > & {
-      issuedAt: string | number;
-      expiresAt: string | number;
-      gracePeriodEnd: BackendDate;
-      revokedAt: BackendDate;
-      createdAt: string | number;
-      updatedAt: string | number;
-    }
-  ) ;
+  /**
+   * The backend returns null when no lease has been issued.
+   */
+  lease: BackendLease | null;
 }
 
 interface BackendBillingSyncResponse {
   mode: "SNAPSHOT";
   cursor: string | null;
   serverTime: string | number;
+
   snapshot: BackendBillingSnapshotPayload;
 }
 
+/* =========================================================
+   PAYMENT API TYPES
+========================================================= */
+
 export interface CreateSubscriptionResponse {
   message: string;
+
   request: {
     id: string;
     requestedPlanId: string;
@@ -611,14 +739,8 @@ export interface VerifyBillingPaymentRequest {
 
 export interface VerifyBillingPaymentResponse {
   success: boolean;
-
-  /**
-   * Whether the provider has confirmed successful payment.
-   */
   verified: boolean;
-
   paymentId: string;
-
   providerStatus: string;
 
   providerResult?: {
@@ -630,10 +752,6 @@ export interface VerifyBillingPaymentResponse {
     [key: string]: unknown;
   };
 
-  /**
-   * These fields should be returned when the backend
-   * confirmation coordinator has completed its work.
-   */
   status?: BillingPaymentVerificationStatus;
 
   subscriptionStatus?: BillingSubscriptionStatus | null;
@@ -666,10 +784,6 @@ export interface InitializeBillingPaymentResponse {
     currency: string;
   };
 }
-
-
-
-
 
 /* =========================================================
    API
@@ -704,31 +818,93 @@ export class BillingApi {
     return app;
   }
 
- private assertBusiness(
-  snapshot: BillingSyncSnapshot,
-  businessId: string
-): void {
-
-  if (!snapshot?.businessId) {
-    throw new Error(
-      "Billing synchronization rejected: backend snapshot has no businessId"
-    );
-  }
-
-  if (snapshot.businessId !== businessId) {
-    throw new Error(
-      `Billing synchronization rejected: business identity mismatch. Local=${businessId}, Backend=${snapshot.businessId}`
-    );
-  }
-}
-
-  private assertNotAborted(
-    signal?: AbortSignal
+  private assertBusiness(
+    snapshot: BillingSyncSnapshot,
+    businessId: string
   ): void {
+    if (!snapshot?.businessId) {
+      throw new Error(
+        "Billing synchronization rejected: backend snapshot has no businessId"
+      );
+    }
+
+    if (snapshot.businessId !== businessId) {
+      throw new Error(
+        `Billing synchronization rejected: business identity mismatch. Local=${businessId}, Backend=${snapshot.businessId}`
+      );
+    }
+  }
+
+  private assertNotAborted(signal?: AbortSignal): void {
     if (signal?.aborted) {
       throw new DOMException(
         "Billing operation aborted",
         "AbortError"
+      );
+    }
+  }
+
+  /**
+   * Convert backend ISO timestamps or numeric timestamps
+   * into epoch milliseconds.
+   */
+  private toEpoch(
+    value: string | number | null
+  ): number | null {
+    if (value === null) {
+      return null;
+    }
+
+    const timestamp =
+      typeof value === "number"
+        ? value
+        : Date.parse(value);
+
+    if (!Number.isFinite(timestamp)) {
+      throw new Error(
+        `Invalid billing timestamp received from backend: ${String(value)}`
+      );
+    }
+
+    return timestamp;
+  }
+
+  private toRequiredEpoch(
+    value: string | number
+  ): number {
+    const timestamp = this.toEpoch(value);
+
+    if (timestamp === null) {
+      throw new Error(
+        "Required billing timestamp is missing"
+      );
+    }
+
+    return timestamp;
+  }
+
+  /**
+   * Serialize a backend entitlement value for SQLite.
+   *
+   * This is the important fix for:
+   * SQLITE_CONSTRAINT_NOTNULL:
+   * billing_entitlements.valueJson
+   */
+  private serializeEntitlementValue(
+    value: unknown,
+    entitlementKey: string
+  ): string {
+    try {
+      const serialized = JSON.stringify(value);
+
+      if (serialized === undefined) {
+        throw new Error("JSON serialization returned undefined");
+      }
+
+      return serialized;
+    } catch {
+      throw new Error(
+        `Unable to serialize billing entitlement value: ${entitlementKey}`
       );
     }
   }
@@ -740,10 +916,10 @@ export class BillingApi {
   /**
    * Device registration policy:
    *
-   * A. If fingerprint and name are provided:
+   * A. fingerprint + name supplied:
    *    POST /business/billing/devices/register
    *
-   * B. If only deviceId is provided:
+   * B. only deviceId supplied:
    *    GET /business/billing/devices/:deviceId
    *
    * A deviceId by itself cannot register a new device.
@@ -763,8 +939,6 @@ export class BillingApi {
     if (!requestedDeviceId) {
       throw new Error("Device ID is required");
     }
-    identity.fingerprint = "the fingerprints now is coming  recently";
-    identity.name = "currently working on pc";
 
     this.assertNotAborted(signal);
 
@@ -859,8 +1033,8 @@ export class BillingApi {
     }
 
     /*
-     * For verification-only requests, the requested ID must
-     * identify the same backend device.
+     * Verification-only requests must return the exact
+     * device ID that was requested.
      */
     if (!hasFingerprint && device.id !== requestedDeviceId) {
       throw new Error(
@@ -881,10 +1055,6 @@ export class BillingApi {
       );
     }
 
-    /*
-     * Persist canonical identity when registration details
-     * were supplied, or when the backend returned a different ID.
-     */
     if (
       identity.persistDeviceId &&
       (
@@ -902,17 +1072,6 @@ export class BillingApi {
      2. BACKEND SYNCHRONIZATION
   ===================================================== */
 
-  /**
-   * Synchronization sequence:
-   *
-   * 1. Verify or register device.
-   * 2. Obtain canonical backend device ID.
-   * 3. Request billing snapshot.
-   * 4. Validate snapshot identity.
-   * 5. Apply snapshot in one SQLite transaction.
-   *
-   * deviceId is the only required device argument.
-   */
   async syncBilling(options: {
     deviceId: string;
     fingerprint?: string;
@@ -930,7 +1089,6 @@ export class BillingApi {
     this.assertNotAborted(options.signal);
 
     const businessId = app.businessId;
-
     const requestedDeviceId = options.deviceId?.trim();
 
     if (!requestedDeviceId) {
@@ -957,128 +1115,128 @@ export class BillingApi {
 
     this.assertNotAborted(options.signal);
 
-    
-  /* -----------------------------------------------------
-    STEP 2: REQUEST BACKEND SNAPSHOT
-  ----------------------------------------------------- */
+    /* -----------------------------------------------------
+       STEP 2: REQUEST BACKEND SNAPSHOT
+    ----------------------------------------------------- */
 
-  const response =
-    await this.backend.post<BackendBillingSyncResponse>(
-      "/business/billing/sync",
-      {
-        deviceId,
-        cursor: null,
-      },
-      {
-        signal: options.signal,
-      }
-    );
+    const response =
+      await this.backend.post<BackendBillingSyncResponse>(
+        "/business/billing/sync",
+        {
+          deviceId,
+          cursor: null,
+        },
+        {
+          signal: options.signal,
+        }
+      );
 
-  this.assertNotAborted(options.signal);
+    this.assertNotAborted(options.signal);
 
-  if (!response || response.mode !== "SNAPSHOT") {
-    throw new Error(
-      "Backend returned an invalid billing synchronization response"
-    );
-  }
+    if (!response || response.mode !== "SNAPSHOT") {
+      throw new Error(
+        "Backend returned an invalid billing synchronization response"
+      );
+    }
 
-  /* -----------------------------------------------------
-    STEP 3: VALIDATE BACKEND IDENTITY
-  ----------------------------------------------------- */
+    /* -----------------------------------------------------
+       STEP 3: VALIDATE BACKEND IDENTITY
+    ----------------------------------------------------- */
 
-  if (!response.snapshot?.business?.id) {
-    throw new Error(
-      "Billing synchronization rejected: missing business identity"
-    );
-  }
+    if (!response.snapshot?.business?.id) {
+      throw new Error(
+        "Billing synchronization rejected: missing business identity"
+      );
+    }
 
-  if (!response.snapshot?.device?.id) {
-    throw new Error(
-      "Billing synchronization rejected: missing device identity"
-    );
-  }
+    if (!response.snapshot?.device?.id) {
+      throw new Error(
+        "Billing synchronization rejected: missing device identity"
+      );
+    }
 
-  if (response.snapshot.business.id !== businessId) {
-    throw new Error(
-      `Billing synchronization rejected: business identity mismatch. Local=${businessId}, Backend=${response.snapshot.business.id}`
-    );
-  }
+    if (response.snapshot.business.id !== businessId) {
+      throw new Error(
+        `Billing synchronization rejected: business identity mismatch. Local=${businessId}, Backend=${response.snapshot.business.id}`
+      );
+    }
 
-  if (response.snapshot.device.businessId !== businessId) {
-    throw new Error(
-      "Billing synchronization rejected: device business ownership mismatch"
-    );
-  }
+    if (response.snapshot.device.businessId !== businessId) {
+      throw new Error(
+        "Billing synchronization rejected: device business ownership mismatch"
+      );
+    }
 
-  if (response.snapshot.device.id !== deviceId) {
-    throw new Error(
-      "Billing synchronization rejected: device identity mismatch"
-    );
-  }
+    if (response.snapshot.device.id !== deviceId) {
+      throw new Error(
+        "Billing synchronization rejected: device identity mismatch"
+      );
+    }
 
- 
+    if (response.snapshot.device.status !== "ACTIVE") {
+      throw new Error(
+        "Billing synchronization rejected: device is not active"
+      );
+    }
 
-  /* -----------------------------------------------------
-    STEP 4: NORMALIZE BACKEND RESPONSE
-  ----------------------------------------------------- */
+    /* -----------------------------------------------------
+       STEP 4: NORMALIZE BACKEND RESPONSE
+    ----------------------------------------------------- */
 
-  const snapshot = this.normalizeSnapshot(response);
+    const snapshot = this.normalizeSnapshot(response);
 
-  this.assertBusiness(snapshot, businessId);
+    this.assertBusiness(snapshot, businessId);
 
-  /* -----------------------------------------------------
-    STEP 5: VALIDATE SNAPSHOT COLLECTIONS
-  ----------------------------------------------------- */
+    /* -----------------------------------------------------
+       STEP 5: VALIDATE SNAPSHOT COLLECTIONS
+    ----------------------------------------------------- */
 
-  if (
-    !Array.isArray(snapshot.plans) ||
-    !Array.isArray(snapshot.planVersions) ||
-    !Array.isArray(snapshot.entitlements) ||
-    !Array.isArray(snapshot.overrides) ||
-    !Array.isArray(snapshot.invoices) ||
-    !Array.isArray(snapshot.payments) ||
-    !Array.isArray(snapshot.requests)
-  ) {
-    throw new Error(
-      "Billing snapshot contains invalid collection data"
-    );
-  }
+    if (
+      !Array.isArray(snapshot.plans) ||
+      !Array.isArray(snapshot.planVersions) ||
+      !Array.isArray(snapshot.entitlements) ||
+      !Array.isArray(snapshot.overrides) ||
+      !Array.isArray(snapshot.invoices) ||
+      !Array.isArray(snapshot.payments) ||
+      !Array.isArray(snapshot.requests) ||
+      !Array.isArray(snapshot.leases)
+    ) {
+      throw new Error(
+        "Billing snapshot contains invalid collection data"
+      );
+    }
 
-  /* -----------------------------------------------------
-    STEP 6: APPLY SNAPSHOT TO SQLITE
-  ----------------------------------------------------- */
+    /* -----------------------------------------------------
+       STEP 6: APPLY SNAPSHOT TO SQLITE
+    ----------------------------------------------------- */
 
-  this.assertNotAborted(options.signal);
+    this.assertNotAborted(options.signal);
 
-  await this.local.applySnapshot(app, snapshot);
+    await this.local.applySnapshot(app, snapshot);
 
-  /* -----------------------------------------------------
-    STEP 7: RETURN RESULT
-  ----------------------------------------------------- */
+    /* -----------------------------------------------------
+       STEP 7: RETURN RESULT
+    ----------------------------------------------------- */
 
-  return {
-    businessId,
-    deviceId,
-    syncedAt: snapshot.serverTime,
-    cursor: snapshot.cursor,
-    subscription: snapshot.subscription,
-    entitlementCount: snapshot.entitlements.length,
-    invoiceCount: snapshot.invoices.length,
-    paymentCount: snapshot.payments.length,
-    leaseCount: snapshot.leases?.length ?? 0,
-  };
+    return {
+      businessId,
+      deviceId,
+      syncedAt: snapshot.serverTime,
+      cursor: snapshot.cursor,
 
+      subscription: snapshot.subscription,
+
+      entitlementCount: snapshot.entitlements.length,
+      invoiceCount: snapshot.invoices.length,
+      paymentCount: snapshot.payments.length,
+      leaseCount: snapshot.leases.length,
+    };
   }
 
   /* =====================================================
      3. REFRESH DEVICE LEASE
   ===================================================== */
 
-  /**
-   * Synchronizes the device first, then requests a lease.
-   *
-   * This uses the device router's issueLease endpoint.
-   */
   async refreshLease(
     request: RefreshBillingLeaseRequest
   ): Promise<BillingLeaseRecord> {
@@ -1092,29 +1250,25 @@ export class BillingApi {
       throw new Error("Device ID is required");
     }
 
+    if (!request.branchId?.trim()) {
+      throw new Error("Branch ID is required");
+    }
+
     /*
-     * Verify device and synchronize the latest billing state.
+     * Synchronize the latest billing state and verify device.
+     * A snapshot may legitimately contain lease: null.
      */
     const sync = await this.syncBilling({
       branchId: request.branchId,
       deviceId: request.deviceId,
     });
 
-    /*
-     * Actual route from BillingDeviceController:
-     *
-     * POST /business/billing/devices/:deviceId/lease
-     *
-     * The controller spreads the service result into the
-     * response. The response must contain a lease property
-     * or the service result itself must be adapted here.
-     */
     const response = await this.backend.post<
       {
         success?: boolean;
         message?: string;
-        lease?: BillingLeaseRecord;
-      } & Partial<BillingLeaseRecord>
+        lease?: BackendLease;
+      } & Partial<BackendLease>
     >(
       `/business/billing/devices/${encodeURIComponent(
         sync.deviceId
@@ -1128,26 +1282,23 @@ export class BillingApi {
       );
     }
 
-    /*
-     * Supports either:
-     * { success: true, lease: {...} }
-     * or a controller response that spreads lease fields.
-     */
-    const lease =
+    const rawLease =
       response.lease ??
       (
         response.id &&
         response.businessId &&
         response.deviceId
-          ? response as BillingLeaseRecord
+          ? response as BackendLease
           : null
       );
 
-    if (!lease) {
+    if (!rawLease) {
       throw new Error(
         "Backend did not return a valid device lease"
       );
     }
+
+    const lease = this.normalizeLease(rawLease);
 
     if (lease.businessId !== app.businessId) {
       throw new Error(
@@ -1171,13 +1322,6 @@ export class BillingApi {
      4. SUBSCRIPTION REQUESTS
   ===================================================== */
 
-  /**
-   * Requests a subscription transition.
-   *
-   * This does not directly activate or change a subscription.
-   * The platform reviews and approves the request.
-   */
-  
   async requestSubscription(
     request: CreateSubscriptionRequest
   ): Promise<CreateSubscriptionResponse> {
@@ -1225,13 +1369,14 @@ export class BillingApi {
         requestedPlanVersion: request.planVersion,
         requestType: request.requestType,
         subscriptionId: request.subscriptionId,
+        branchId: request.branchId,
+        note: request.note,
       },
       {
         idempotencyKey,
       }
     );
   }
-
 
   /* =====================================================
      5. LOCAL SUBSCRIPTION READS
@@ -1322,9 +1467,8 @@ export class BillingApi {
     }
 
     /*
-     * Filters are retained in the public API for compatibility.
-     * Apply them in the local gateway when repository-level
-     * filtering is implemented.
+     * Filters are retained for public API compatibility.
+     * The local gateway currently receives only businessId.
      */
     void filters;
 
@@ -1387,12 +1531,9 @@ export class BillingApi {
     }
 
     /*
-     * The existing gateway signature only accepts businessId
-     * and now. It cannot filter by branchId/deviceId.
-     *
-     * Keep this method compatible with the current gateway.
-     * Add branchId/deviceId to the gateway if scoped lookup
-     * is required.
+     * The current gateway signature cannot scope the lookup
+     * by branchId and deviceId. These parameters are retained
+     * for API compatibility until the gateway is extended.
      */
     void branchId;
     void deviceId;
@@ -1469,25 +1610,37 @@ export class BillingApi {
     return {
       subscription,
       lease,
+
       hasLease: Boolean(
         lease &&
         lease.status === "ACTIVE" &&
         lease.expiresAt > now
       ),
+
       leaseExpired: Boolean(
         lease && lease.expiresAt <= now
       ),
     };
   }
 
-  async subscribe(planId: string): Promise<any>{
-
+  /**
+   * A plan ID alone is insufficient to create a subscription
+   * request because the backend requires a plan version and
+   * request type.
+   */
+  async subscribe(_planId: string): Promise<never> {
+    throw new Error(
+      "Use requestSubscription() with a plan ID, plan version, and request type."
+    );
   }
+
+  /* =====================================================
+     13. PAYMENT INITIALIZATION
+  ===================================================== */
 
   async initializePayment(
     request: InitializeBillingPaymentRequest
   ): Promise<InitializeBillingPaymentResponse> {
-
     await this.getApp();
 
     if (!request.requestId?.trim()) {
@@ -1503,33 +1656,36 @@ export class BillingApi {
     }
 
     const response =
-        await this.backend.post<InitializeBillingPaymentResponse>(
-          "/business/billing/payments/initialize",
-          {
-            requestId: request.requestId,
-            provider: request.provider,
-          },
-          {
-            idempotencyKey: `subscription-checkout:${request.requestId}`,
-          }
+      await this.backend.post<InitializeBillingPaymentResponse>(
+        "/business/billing/payments/initialize",
+        {
+          requestId: request.requestId,
+          provider: request.provider,
+        },
+        {
+          idempotencyKey: `subscription-checkout:${request.requestId}`,
+        }
+      );
 
-        );
-
-      if (
-        !response.success ||
-        !response.checkout?.authorizationUrl ||
-        !response.checkout?.reference
-      ) {
-        throw new Error(
-          response.message ||
-          "Payment initialization failed."
-        );
-      }
-
-      return response;
+    if (
+      !response.success ||
+      !response.checkout?.authorizationUrl ||
+      !response.checkout?.reference
+    ) {
+      throw new Error(
+        response.message ||
+        "Payment initialization failed."
+      );
     }
 
-   async verifyPayment(
+    return response;
+  }
+
+  /* =====================================================
+     14. PAYMENT VERIFICATION
+  ===================================================== */
+
+  async verifyPayment(
     reference: string,
     options?: {
       signal?: AbortSignal;
@@ -1570,38 +1726,32 @@ export class BillingApi {
     }
 
     return response;
-  } 
-
-
-  private toEpoch(value: string | number | null): number | null {
-    if (value === null) {
-      return null;
-    }
-
-    const timestamp =
-      typeof value === "number"
-        ? value
-        : Date.parse(value);
-
-    if (!Number.isFinite(timestamp)) {
-      throw new Error(
-        `Invalid billing timestamp received from backend: ${String(value)}`
-      );
-    }
-
-    return timestamp;
   }
 
-  private toRequiredEpoch(
-    value: string | number
-  ): number {
-    const timestamp = this.toEpoch(value);
+  /* =====================================================
+     15. SNAPSHOT NORMALIZATION
+  ===================================================== */
 
-    if (timestamp === null) {
-      throw new Error("Required billing timestamp is missing");
-    }
+  private normalizeLease(
+    lease: BackendLease
+  ): BillingLeaseRecord {
+    return {
+      ...lease,
 
-    return timestamp;
+      issuedAt: this.toRequiredEpoch(lease.issuedAt),
+      expiresAt: this.toRequiredEpoch(lease.expiresAt),
+
+      gracePeriodEnd: this.toEpoch(
+        lease.gracePeriodEnd
+      ),
+
+      revokedAt: this.toEpoch(
+        lease.revokedAt
+      ),
+
+      createdAt: this.toRequiredEpoch(lease.createdAt),
+      updatedAt: this.toRequiredEpoch(lease.updatedAt),
+    };
   }
 
   private normalizeSnapshot(
@@ -1615,129 +1765,387 @@ export class BillingApi {
       );
     }
 
-    const plans: BillingPlanRecord[] = source.plans.map(
-      ({ versions: _versions, ...plan }) => ({
-        ...plan,
-        createdAt: this.toRequiredEpoch(plan.createdAt),
-        updatedAt: this.toRequiredEpoch(plan.updatedAt),
-      })
-    );
+    /* -----------------------------------------------------
+       PLANS
+    ----------------------------------------------------- */
+
+    const plans: BillingPlanRecord[] =
+      source.plans.map(
+        ({ versions: _versions, ...plan }) => ({
+          ...plan,
+
+          createdAt: this.toRequiredEpoch(plan.createdAt),
+          updatedAt: this.toRequiredEpoch(plan.updatedAt),
+        })
+      );
+
+    /* -----------------------------------------------------
+       PLAN VERSIONS
+    ----------------------------------------------------- */
 
     const planVersions: BillingPlanVersionRecord[] =
       source.plans.flatMap((plan) =>
         plan.versions.map((version) => ({
           ...version,
-          publishedAt: this.toEpoch(version.publishedAt),
-          createdAt: this.toRequiredEpoch(version.createdAt),
+
+          /*
+           * Backend sends features as a JSON object.
+           * Keep it as an object here. The SQLite repository
+           * must serialize it into featuresJson when inserting.
+           */
+          features: version.features ?? {},
+
+          publishedAt: this.toEpoch(
+            version.publishedAt
+          ),
+
+          createdAt: this.toRequiredEpoch(
+            version.createdAt
+          ),
         }))
       );
+
+    /* -----------------------------------------------------
+       SUBSCRIPTION
+    ----------------------------------------------------- */
 
     const subscription: BillingSubscriptionRecord | null =
       source.subscription
         ? {
             ...source.subscription,
-            trialStart: this.toEpoch(source.subscription.trialStart),
-            trialEnd: this.toEpoch(source.subscription.trialEnd),
+
+            trialStart: this.toEpoch(
+              source.subscription.trialStart
+            ),
+
+            trialEnd: this.toEpoch(
+              source.subscription.trialEnd
+            ),
+
             currentPeriodStart: this.toEpoch(
               source.subscription.currentPeriodStart
             ),
+
             currentPeriodEnd: this.toEpoch(
               source.subscription.currentPeriodEnd
             ),
+
             gracePeriodEnd: this.toEpoch(
               source.subscription.gracePeriodEnd
             ),
-            activatedAt: this.toEpoch(source.subscription.activatedAt),
-            cancelledAt: this.toEpoch(source.subscription.cancelledAt),
-            expiredAt: this.toEpoch(source.subscription.expiredAt),
-            createdAt: this.toRequiredEpoch(source.subscription.createdAt),
-            updatedAt: this.toRequiredEpoch(source.subscription.updatedAt),
+
+            activatedAt: this.toEpoch(
+              source.subscription.activatedAt
+            ),
+
+            cancelledAt: this.toEpoch(
+              source.subscription.cancelledAt
+            ),
+
+            expiredAt: this.toEpoch(
+              source.subscription.expiredAt
+            ),
+
+            createdAt: this.toRequiredEpoch(
+              source.subscription.createdAt
+            ),
+
+            updatedAt: this.toRequiredEpoch(
+              source.subscription.updatedAt
+            ),
           }
         : null;
 
+    /* -----------------------------------------------------
+       ENTITLEMENTS
+    ----------------------------------------------------- */
+
     const entitlements: BillingEntitlementRecord[] =
-      source.entitlements.map((item) => ({
-        ...item,
-        validFrom: this.toRequiredEpoch(item.validFrom),
-        validUntil: this.toEpoch(item.validUntil),
-        createdAt: this.toRequiredEpoch(item.createdAt),
-        updatedAt: this.toRequiredEpoch(item.updatedAt),
-      }));
+      source.entitlements.map((item) => {
+        if (
+          !Object.prototype.hasOwnProperty.call(
+            item,
+            "value"
+          )
+        ) {
+          throw new Error(
+            `Backend entitlement is missing value: ${item.entitlementKey}`
+          );
+        }
+
+        const valueJson =
+          this.serializeEntitlementValue(
+            item.value,
+            item.entitlementKey
+          );
+
+        return {
+          id: item.id,
+          businessId: item.businessId,
+          subscriptionId: item.subscriptionId,
+          entitlementKey: item.entitlementKey,
+
+          /*
+           * Critical mapping:
+           * backend value -> local SQLite valueJson
+           */
+          valueJson,
+
+          source: item.source,
+          status: item.status,
+
+          validFrom: this.toRequiredEpoch(
+            item.validFrom
+          ),
+
+          validUntil: this.toEpoch(
+            item.validUntil
+          ),
+
+          aggregateVersion: item.aggregateVersion,
+          lastEventId: item.lastEventId,
+
+          createdAt: this.toRequiredEpoch(
+            item.createdAt
+          ),
+
+          updatedAt: this.toRequiredEpoch(
+            item.updatedAt
+          ),
+        };
+      });
+
+    /* -----------------------------------------------------
+       OVERRIDES
+    ----------------------------------------------------- */
 
     const overrides: BillingOverrideRecord[] =
       source.overrides.map((item) => ({
-        ...item,
-        startsAt: this.toRequiredEpoch(item.startsAt),
-        expiresAt: this.toEpoch(item.expiresAt),
-        createdAt: this.toRequiredEpoch(item.createdAt),
-        updatedAt: this.toRequiredEpoch(item.updatedAt),
+        id: item.id,
+        businessId: item.businessId,
+        subscriptionId: item.subscriptionId,
+        entitlementKey: item.entitlementKey,
+        valueJson: item.valueJson,
+
+        status: item.status,
+        reason: item.reason,
+
+        startsAt: this.toRequiredEpoch(
+          item.startsAt
+        ),
+
+        expiresAt: this.toEpoch(
+          item.expiresAt
+        ),
+
+        createdBy: item.createdBy,
+
+        aggregateVersion: item.aggregateVersion,
+        lastEventId: item.lastEventId,
+
+        createdAt: this.toRequiredEpoch(
+          item.createdAt
+        ),
+
+        updatedAt: this.toRequiredEpoch(
+          item.updatedAt
+        ),
       }));
+
+    /* -----------------------------------------------------
+       INVOICES
+    ----------------------------------------------------- */
 
     const invoices: BillingInvoiceRecord[] =
       source.invoices.map((item) => ({
-        ...item,
-        periodStart: this.toEpoch(item.periodStart),
-        periodEnd: this.toEpoch(item.periodEnd),
-        issuedAt: this.toEpoch(item.issuedAt),
-        dueAt: this.toEpoch(item.dueAt),
-        paidAt: this.toEpoch(item.paidAt),
-        createdAt: this.toRequiredEpoch(item.createdAt),
-        updatedAt: this.toRequiredEpoch(item.updatedAt),
+        id: item.id,
+        businessId: item.businessId,
+        subscriptionId: item.subscriptionId,
+
+        invoiceNumber: item.invoiceNumber,
+        status: item.status,
+        currency: item.currency,
+
+        subtotalMinor: item.subtotalMinor,
+        taxMinor: item.taxMinor,
+        discountMinor: item.discountMinor,
+        totalMinor: item.totalMinor,
+        amountPaidMinor: item.amountPaidMinor,
+        amountDueMinor: item.amountDueMinor,
+
+        periodStart: this.toEpoch(
+          item.periodStart
+        ),
+
+        periodEnd: this.toEpoch(
+          item.periodEnd
+        ),
+
+        issuedAt: this.toEpoch(
+          item.issuedAt
+        ),
+
+        dueAt: this.toEpoch(
+          item.dueAt
+        ),
+
+        paidAt: this.toEpoch(
+          item.paidAt
+        ),
+
+        aggregateVersion: item.aggregateVersion,
+        lastEventId: item.lastEventId,
+
+        createdAt: this.toRequiredEpoch(
+          item.createdAt
+        ),
+
+        updatedAt: this.toRequiredEpoch(
+          item.updatedAt
+        ),
       }));
+
+    /* -----------------------------------------------------
+       PAYMENTS
+    ----------------------------------------------------- */
 
     const payments: BillingPaymentRecord[] =
       source.payments.map((item) => ({
-        ...item,
-        initiatedAt: this.toEpoch(item.initiatedAt),
-        confirmedAt: this.toEpoch(item.confirmedAt),
-        failedAt: this.toEpoch(item.failedAt),
-        reversedAt: this.toEpoch(item.reversedAt),
-        refundedAt: this.toEpoch(item.refundedAt),
-        createdAt: this.toRequiredEpoch(item.createdAt),
-        updatedAt: this.toRequiredEpoch(item.updatedAt),
+        id: item.id,
+        businessId: item.businessId,
+        subscriptionId: item.subscriptionId,
+
+        invoiceId: item.invoiceId,
+
+        provider: item.provider,
+        providerReference: item.providerReference,
+        method: item.method,
+
+        status: item.status,
+        currency: item.currency,
+
+        amountMinor: item.amountMinor,
+        refundedMinor: item.refundedMinor,
+
+        initiatedAt: this.toEpoch(
+          item.initiatedAt
+        ),
+
+        confirmedAt: this.toEpoch(
+          item.confirmedAt
+        ),
+
+        failedAt: this.toEpoch(
+          item.failedAt
+        ),
+
+        reversedAt: this.toEpoch(
+          item.reversedAt
+        ),
+
+        refundedAt: this.toEpoch(
+          item.refundedAt
+        ),
+
+        failureReason: item.failureReason,
+
+        aggregateVersion: item.aggregateVersion,
+        lastEventId: item.lastEventId,
+
+        createdAt: this.toRequiredEpoch(
+          item.createdAt
+        ),
+
+        updatedAt: this.toRequiredEpoch(
+          item.updatedAt
+        ),
       }));
+
+    /* -----------------------------------------------------
+       SUBSCRIPTION REQUESTS
+    ----------------------------------------------------- */
 
     const requests: BillingSubscriptionRequestRecord[] =
       source.requests.map((item) => ({
-        ...item,
-        reviewedAt: this.toEpoch(item.reviewedAt),
-        effectiveAt: this.toEpoch(item.effectiveAt),
-        createdAt: this.toRequiredEpoch(item.createdAt),
-        updatedAt: this.toRequiredEpoch(item.updatedAt),
+        id: item.id,
+        businessId: item.businessId,
+
+        requestedPlanId: item.requestedPlanId,
+        requestedPlanVersion: item.requestedPlanVersion,
+
+        requestType: item.requestType,
+        status: item.status,
+
+        requestedBy: item.requestedBy,
+        reviewedBy: item.reviewedBy,
+
+        reviewedAt: this.toEpoch(
+          item.reviewedAt
+        ),
+
+        rejectionReason: item.rejectionReason,
+
+        effectiveAt: this.toEpoch(
+          item.effectiveAt
+        ),
+
+        aggregateVersion: item.aggregateVersion,
+        lastEventId: item.lastEventId,
+
+        createdAt: this.toRequiredEpoch(
+          item.createdAt
+        ),
+
+        updatedAt: this.toRequiredEpoch(
+          item.updatedAt
+        ),
       }));
 
-    const leases: BillingLeaseRecord[] | null =
+    /* -----------------------------------------------------
+       LEASES
+    ----------------------------------------------------- */
+
+    /*
+     * The backend snapshot contains one lease or null.
+     *
+     * The local snapshot contract contains an array.
+     * Do not manufacture a lease when the backend returns null.
+     */
+    const leases: BillingLeaseRecord[] =
       source.lease
-        ? [{
-            ...source.lease,
-            issuedAt: this.toRequiredEpoch(source.lease.issuedAt),
-            expiresAt: this.toRequiredEpoch(source.lease.expiresAt),
-            gracePeriodEnd: this.toEpoch(
-              source.lease.gracePeriodEnd
-            ),
-            revokedAt: this.toEpoch(source.lease.revokedAt),
-            createdAt: this.toRequiredEpoch(source.lease.createdAt),
-            updatedAt: this.toRequiredEpoch(source.lease.updatedAt),
-          }]
+        ? [this.normalizeLease(source.lease)]
         : [];
+
+    /* -----------------------------------------------------
+       FINAL SNAPSHOT
+    ----------------------------------------------------- */
 
     return {
       mode: "snapshot",
+
       businessId: source.business.id,
       deviceId: source.device.id,
       branchId: source.device.branchId,
-      serverTime: this.toRequiredEpoch(response.serverTime),
+
+      serverTime: this.toRequiredEpoch(
+        response.serverTime
+      ),
+
       cursor: response.cursor,
+
       plans,
       planVersions,
+
       subscription,
+
       entitlements,
       overrides,
+
       invoices,
       payments,
       requests,
+
       leases,
     };
   }
-
 }

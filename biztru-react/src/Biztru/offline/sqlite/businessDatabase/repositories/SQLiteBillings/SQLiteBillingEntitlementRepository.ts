@@ -67,14 +67,21 @@ export class SQLiteBillingEntitlementRepository {
   }
 }
 
+
 export class LocalBillingEntitlementMapper {
-  static toInsert(record: BillingEntitlementRecord): unknown[] {
+
+  static toInsert(
+    record: BillingEntitlementRecord
+  ): unknown[] {
+
+    this.validate(record);
+
     return [
       record.id,
       record.businessId,
       record.subscriptionId,
       record.entitlementKey,
-      JSON.stringify(record.valueJson),
+      record.valueJson,
       record.source,
       record.status,
       record.validFrom,
@@ -82,14 +89,72 @@ export class LocalBillingEntitlementMapper {
       record.aggregateVersion,
       record.lastEventId,
       record.createdAt,
-      record.updatedAt
+      record.updatedAt,
     ];
   }
 
-  static validate(record: BillingEntitlementRecord): void {
-    if (!record.id || !record.businessId) throw new Error("Billing projection requires id and businessId.");
-    if (!Number.isSafeInteger(record.aggregateVersion) || record.aggregateVersion < 0) throw new Error("Invalid aggregateVersion.");
-    if (!Number.isSafeInteger(record.createdAt) || !Number.isSafeInteger(record.updatedAt)) throw new Error("Invalid billing projection timestamps.");
-    try { JSON.parse(record.valueJson); } catch { throw new Error("Invalid valueJson JSON."); }
+  static validate(
+    record: BillingEntitlementRecord
+  ): void {
+
+    if (!record.id || !record.businessId) {
+      throw new Error(
+        "Billing entitlement requires id and businessId."
+      );
+    }
+
+    if (!record.subscriptionId) {
+      throw new Error(
+        "Billing entitlement requires subscriptionId."
+      );
+    }
+
+    if (!record.entitlementKey) {
+      throw new Error(
+        "Billing entitlement requires entitlementKey."
+      );
+    }
+
+    if (typeof record.valueJson !== "string") {
+      throw new Error(
+        `Missing serialized entitlement value: ${record.entitlementKey}`
+      );
+    }
+
+    try {
+      JSON.parse(record.valueJson);
+    } catch {
+      throw new Error(
+        `Invalid entitlement JSON: ${record.entitlementKey}`
+      );
+    }
+
+    if (
+      !Number.isSafeInteger(record.aggregateVersion) ||
+      record.aggregateVersion < 0
+    ) {
+      throw new Error("Invalid aggregateVersion.");
+    }
+
+    if (
+      !Number.isSafeInteger(record.validFrom) ||
+      (
+        record.validUntil !== null &&
+        !Number.isSafeInteger(record.validUntil)
+      )
+    ) {
+      throw new Error(
+        "Invalid entitlement timestamps."
+      );
+    }
+
+    if (
+      !Number.isSafeInteger(record.createdAt) ||
+      !Number.isSafeInteger(record.updatedAt)
+    ) {
+      throw new Error(
+        "Invalid entitlement creation/update timestamps."
+      );
+    }
   }
 }
