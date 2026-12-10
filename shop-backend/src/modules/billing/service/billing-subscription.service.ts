@@ -184,6 +184,7 @@ export class BillingSubscriptionService {
           where: { id: request.id },
           data: {
             status: BillingRequestStatus.APPROVED,
+            subscriptionId: subscription.id,
             reviewedBy: input.reviewerId,
             reviewedAt: now,
             rejectionReason: null,

@@ -20,7 +20,7 @@ interface IssueLeaseInput {
   businessId: string;
   subscriptionId: string;
   deviceId: string;
-  branchId?: string;
+  branchId: string | null;
 }
 
 interface LeasePayload {

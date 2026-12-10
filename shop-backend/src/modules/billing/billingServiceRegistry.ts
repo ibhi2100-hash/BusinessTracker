@@ -19,6 +19,7 @@ import { BillingProvider } from "../../infrastructure/postgresql/prisma/generate
 
 import { BillingProviderRegistry } from "./providers/billingProviderRegistry.js";
 import { PaystackAdapter } from "./providers/paystack/paystack.adapter.js";
+import { BillingPaymentConfirmationService } from "./service/billing-payment-confirmation.service.js";
 
 
 export class BillingServiceRegistry {
@@ -34,7 +35,7 @@ export class BillingServiceRegistry {
   readonly billingProvider: BillingProviderService;
   readonly billingInvoiceService: BillingInvoiceService;
   readonly subscriptionCheckoutService: SubscriptionCheckoutService;
-
+  readonly billingPaymentConfirmationService: BillingPaymentConfirmationService;
   constructor(
     private readonly repositories: BillingRepositoryRegistry
   ) {
@@ -99,6 +100,13 @@ export class BillingServiceRegistry {
         this.billingPayment,
         this.billingProvider,
         callbackUrl,
+      );
+
+    this.billingPaymentConfirmationService =
+      new BillingPaymentConfirmationService(
+        this.billingProvider,
+        this.billingEntitlementService,
+        this.billingLease
       );
   }
 }

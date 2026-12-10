@@ -256,9 +256,9 @@ export interface BillingLeaseRecord {
   id: string;
   businessId: string;
   subscriptionId: string;
-  branchId: string;
+  branchId: string | null;
   deviceId: string;
-  issuedAt: number;
+  issuedAt: number
   expiresAt: number;
   gracePeriodEnd: number | null;
   status: "ACTIVE" | "EXPIRED" | "REVOKED";
@@ -667,13 +667,7 @@ export interface InitializeBillingPaymentResponse {
   };
 }
 
-interface BillingIdentity {
-  businessId: string;
 
-  // Optional because a business can exist
-  // without any branches.
-  branchId?: string | null;
-}
 
 
 
@@ -1092,10 +1086,6 @@ export class BillingApi {
 
     if (!app.businessId) {
       throw new Error("Business ID is missing");
-    }
-
-    if (!request.branchId?.trim()) {
-      throw new Error("Branch ID is required");
     }
 
     if (!request.deviceId?.trim()) {

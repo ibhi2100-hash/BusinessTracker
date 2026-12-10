@@ -55,7 +55,8 @@ export class BillingControllerRegistry {
             new BillingPaymentController(
                 this.services.billingPayment,
                 this.services.billingProvider,
-                this.services.subscriptionCheckoutService
+                this.services.subscriptionCheckoutService,
+                this.services.billingPaymentConfirmationService
             );
 
         this.billingLeasesController = 

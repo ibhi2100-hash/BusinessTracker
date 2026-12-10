@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Search,
   Receipt,
@@ -42,7 +42,7 @@ import { useRouteAccess } from "../../hooks/useAuthGuard";
 import { toast } from "sonner";
 
 type StatusFilter = "all" | "completed" | "voided" | "refunded";
-type DateRangeFilter = "all" | "today" | "7days" | "30days" | "yearly";
+type DateRangeFilter = "today" | "weekly" | "monthly" | "yearly" | "all";
 
 type RefundFormState = {
   quantity: string;
@@ -104,9 +104,11 @@ function formatDate(value: string | number) {
 }
 
 /**
- * Builds inclusive local-calendar date boundaries and converts them to ISO.
- * "7 days" and "30 days" include today plus the preceding 6 or 29 days.
- * "Yearly" means the current calendar year through the end of today.
+ * Builds inclusive local-calendar date boundaries as Unix epoch milliseconds.
+ * The sales table stores createdAt as an INTEGER timestamp, so the query
+ * boundaries must use the same numeric representation.
+ * Weekly starts on Monday, monthly starts on the first day of this month,
+ * and yearly starts on January 1. Every range ends at the end of today.
  */
 function getLocalDateRange(
   range: DateRangeFilter,
@@ -137,11 +139,13 @@ function getLocalDateRange(
   switch (range) {
     case "today":
       break;
-    case "7days":
-      start.setDate(start.getDate() - 6);
+    case "weekly": {
+      const daysSinceMonday = (start.getDay() + 6) % 7;
+      start.setDate(start.getDate() - daysSinceMonday);
       break;
-    case "30days":
-      start.setDate(start.getDate() - 29);
+    }
+    case "monthly":
+      start.setDate(1);
       break;
     case "yearly":
       start.setMonth(0, 1);
@@ -151,9 +155,45 @@ function getLocalDateRange(
   }
 
   return {
-    from: start.toISOString(),
-    to: end.toISOString(),
+    from: String(start.getTime()),
+    to: String(end.getTime()),
   };
+}
+
+/** Formats an epoch-millisecond timestamp for a native date input locally. */
+function toLocalDateInputValue(value: string): string {
+  if (!value) return "";
+
+  const numericValue = Number(value);
+  const date = new Date(
+    Number.isFinite(numericValue) && value.trim() !== ""
+      ? numericValue
+      : value
+  );
+  if (Number.isNaN(date.getTime())) return "";
+
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+/** Converts a native date-input value into an inclusive local-day epoch-ms boundary. */
+function localDateInputToTimestamp(value: string, endOfDay = false): string {
+  const [year, month, day] = value.split("-").map(Number);
+
+  if (!year || !month || !day) return "";
+
+  return new Date(
+    year,
+    month - 1,
+    day,
+    endOfDay ? 23 : 0,
+    endOfDay ? 59 : 0,
+    endOfDay ? 59 : 0,
+    endOfDay ? 999 : 0
+  ).getTime().toString();
 }
 
 function readText(...values: unknown[]): string {
@@ -401,7 +441,7 @@ export default function SalesListPage() {
   const { readOnly, can, canMutate } = useRouteAccess();
 
   const canViewSales = can("sales:read");
-  const canIssueRefund = canMutate("sales:refund")
+  const canIssueRefund = canMutate("sales:refund");
   // -------------------------------------------------------
   // IMPORTANT: Live query hooks MUST be at component level.
   // Never call these inside load(), useEffect(), or callbacks.
@@ -434,7 +474,7 @@ export default function SalesListPage() {
     useState<StatusFilter>("all");
 
   const [dateRange, setDateRange] =
-    useState<DateRangeFilter>("all");
+    useState<DateRangeFilter>("today");
 
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -468,19 +508,21 @@ export default function SalesListPage() {
     string | null
   >(null);
 
+  // Prevent slower, older requests from overwriting the latest filter result.
+  const salesRequestId = useRef(0);
+  const analysisRequestId = useRef(0);
+
   // -------------------------------------------------------
   // Load sales
   // -------------------------------------------------------
 
   const load = useCallback(async () => {
+    const requestId = ++salesRequestId.current;
+
     if (!businessId) {
       setSales([]);
       setLoading(false);
-
-      setLoadError(
-        "A business must be selected before loading sales."
-      );
-
+      setLoadError("A business must be selected before loading sales.");
       return;
     }
 
@@ -489,53 +531,50 @@ export default function SalesListPage() {
       setLoadError(null);
 
       const quickDateRange = getLocalDateRange(dateRange);
-
       const filters: SaleFilters = {
-        branchId: branchId ?? undefined,
         businessId,
+        branchId: branchId ?? undefined,
         status,
-        // Explicit custom dates take precedence over quick date filters.
+        // createdAt is stored as INTEGER epoch milliseconds.
+        // Keep query boundaries numeric (as strings for SaleFilters typing).
         from: from || quickDateRange.from,
         to: to || quickDateRange.to,
-        limit: 200,
+        limit: 500,
       };
 
       const rows = await app.sales.listSales(filters);
-
-      setSales(rows);
+      if (requestId === salesRequestId.current) {
+        setSales(rows);
+      }
     } catch (error) {
-      console.error(
-        "[SalesListPage] Failed to load sales:",
-        error
-      );
-
-      setLoadError(
-        "Unable to load sales. Check your local database and try again."
-      );
+      console.error("[SalesListPage] Failed to load sales:", error);
+      if (requestId === salesRequestId.current) {
+        setLoadError(
+          "Unable to load sales. Check your local database and try again."
+        );
+      }
     } finally {
-      setLoading(false);
+      if (requestId === salesRequestId.current) {
+        setLoading(false);
+      }
     }
-  }, [
-    app,
-    businessId,
-    branchId,
-    status,
-    dateRange,
-    from,
-    to,
-  ]);
+  }, [app, businessId, branchId, status, dateRange, from, to]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
 
-  // Analysis always loads all sale statuses so refunded and voided
-  // transactions are not accidentally hidden by the list status filter.
+  // Analysis always loads all sale statuses so the list's status filter
+  // cannot hide refunded or voided transactions from the analysis view.
   const loadAnalysis = useCallback(async () => {
+    const requestId = ++analysisRequestId.current;
+
     if (!businessId) {
       setAnalysisSales([]);
-      setAnalysisError("A business must be selected before loading sales analysis.");
+      setAnalysisError(
+        "A business must be selected before loading sales analysis."
+      );
       setAnalysisLoading(false);
       return;
     }
@@ -543,58 +582,39 @@ export default function SalesListPage() {
     try {
       setAnalysisLoading(true);
       setAnalysisError(null);
+
       const quickDateRange = getLocalDateRange(dateRange);
       const rows = await app.sales.listSales({
-        branchId: branchId ?? undefined,
         businessId,
+        branchId: branchId ?? undefined,
         status: "all",
         from: from || quickDateRange.from,
         to: to || quickDateRange.to,
-        limit: 200,
+        limit: 500,
       });
-      setAnalysisSales(rows);
+
+      if (requestId === analysisRequestId.current) {
+        setAnalysisSales(rows);
+      }
     } catch (error) {
       console.error("[SalesListPage] Failed to load sales analysis:", error);
-      setAnalysisError("Unable to load sales analysis. Check your local database and try again.");
+      if (requestId === analysisRequestId.current) {
+        setAnalysisError(
+          "Unable to load sales analysis. Check your local database and try again."
+        );
+      }
     } finally {
-      setAnalysisLoading(false);
+      if (requestId === analysisRequestId.current) {
+        setAnalysisLoading(false);
+      }
     }
   }, [app, businessId, branchId, dateRange, from, to]);
 
   useEffect(() => {
-    if (activeView !== "analysis") return;
-    let cancelled = false;
-
-    const run = async () => {
-      if (!businessId) {
-        setAnalysisSales([]);
-        setAnalysisError("A business must be selected before loading sales analysis.");
-        return;
-      }
-      try {
-        setAnalysisLoading(true);
-        setAnalysisError(null);
-        const quickDateRange = getLocalDateRange(dateRange);
-        const rows = await app.sales.listSales({
-          branchId: branchId ?? undefined,
-          businessId,
-          status: "all",
-          from: from || quickDateRange.from,
-          to: to || quickDateRange.to,
-          limit: 200,
-        });
-        if (!cancelled) setAnalysisSales(rows);
-      } catch (error) {
-        console.error("[SalesListPage] Failed to load sales analysis:", error);
-        if (!cancelled) setAnalysisError("Unable to load sales analysis. Check your local database and try again.");
-      } finally {
-        if (!cancelled) setAnalysisLoading(false);
-      }
-    };
-
-    void run();
-    return () => { cancelled = true; };
-  }, [activeView, app, businessId, branchId, dateRange, from, to]);
+    if (activeView === "analysis") {
+      void loadAnalysis();
+    }
+  }, [activeView, loadAnalysis]);
 
   const activeBranchName = branchId
     ? branches?.find((branch) => branch.id === branchId)?.name ?? "Selected branch"
@@ -1350,11 +1370,11 @@ useEffect(() => {
           <div className="flex gap-2 overflow-x-auto no-scrollbar">
             {(
               [
-                { value: "all", label: "All time" },
                 { value: "today", label: "Today" },
-                { value: "7days", label: "7 days" },
-                { value: "30days", label: "30 days" },
+                { value: "weekly", label: "Weekly" },
+                { value: "monthly", label: "Monthly" },
                 { value: "yearly", label: "Yearly" },
+                { value: "all", label: "All" },
               ] as const
             ).map((option) => (
               <button
@@ -2204,7 +2224,7 @@ useEffect(() => {
                 setFrom("");
                 setTo("");
                 setStatus("all");
-                setDateRange("all");
+                setDateRange("today");
               }}
             >
               Reset
@@ -2227,18 +2247,13 @@ useEffect(() => {
           <Field label="From">
             <input
               type="date"
-              value={from ? from.slice(0, 10) : ""}
+              max={toLocalDateInputValue(to) || undefined}
+              value={toLocalDateInputValue(from)}
               onChange={(event) => {
                 const value = event.target.value;
 
                 setDateRange("all");
-                setFrom(
-                  value
-                    ? new Date(
-                        `${value}T00:00:00`
-                      ).toISOString()
-                    : ""
-                );
+                setFrom(value ? localDateInputToTimestamp(value) : "");
               }}
               className="w-full rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-white outline-none focus:border-teal-500"
             />
@@ -2247,18 +2262,13 @@ useEffect(() => {
           <Field label="To">
             <input
               type="date"
-              value={to ? to.slice(0, 10) : ""}
+              min={toLocalDateInputValue(from) || undefined}
+              value={toLocalDateInputValue(to)}
               onChange={(event) => {
                 const value = event.target.value;
 
                 setDateRange("all");
-                setTo(
-                  value
-                    ? new Date(
-                        `${value}T23:59:59.999`
-                      ).toISOString()
-                    : ""
-                );
+                setTo(value ? localDateInputToTimestamp(value, true) : "");
               }}
               className="w-full rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-white outline-none focus:border-teal-500"
             />

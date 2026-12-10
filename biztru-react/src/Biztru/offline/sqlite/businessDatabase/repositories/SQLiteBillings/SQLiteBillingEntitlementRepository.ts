@@ -74,7 +74,7 @@ export class LocalBillingEntitlementMapper {
       record.businessId,
       record.subscriptionId,
       record.entitlementKey,
-      record.valueJson,
+      JSON.stringify(record.valueJson),
       record.source,
       record.status,
       record.validFrom,
