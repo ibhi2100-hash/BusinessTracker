@@ -7,7 +7,6 @@ import {
   RefreshCw,
   CreditCard,
   Building2,
-  AlertCircle,
   LoaderCircle,
   Eye,
 } from "lucide-react";
@@ -17,6 +16,7 @@ import { GlassButton } from "../../../components/ui/GlassButton";
 import { GlassIcon } from "../../../components/ui/GlassIcon";
 
 import { platformSubscriptionApi } from "../../../Biztru/services/platform/billing/platform-subscription.api";
+import { usePlatformSession } from "../../../Biztru/services/PlatformSession/PlatformSessionContext";
 
 import type {
   PlatformSubscription,
@@ -30,18 +30,26 @@ export default function BillingSubscriptionsPage() {
   const [status, setStatus] = useState("ALL");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const { session, isAuthenticated } = usePlatformSession();
+
 
   const load = useCallback(async () => {
+    if (!isAuthenticated || !session.accessToken) {
+      setLoading(false);
+      setError("Please sign in to view subscriptions");
+      return;
+    }
+
     try {
       setLoading(true);
       setError("");
-      setSubscriptions(await platformSubscriptionApi.list());
+      setSubscriptions(await platformSubscriptionApi.list(session.accessToken));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to load subscriptions");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isAuthenticated, session.accessToken]);
 
   useEffect(() => {
     void load();

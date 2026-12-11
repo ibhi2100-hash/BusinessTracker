@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -11,31 +12,130 @@ import {
   Building2,
   ShieldCheck,
   LoaderCircle,
+  BarChart3,
+  ShoppingCart,
+  ArrowLeftRight,
+  ChartNoAxesCombined,
 } from "lucide-react";
 
 import { GlassCard } from "../../../components/ui/GlassCard";
 import { GlassButton } from "../../../components/ui/GlassButton";
 
-import { billingPlanApi } from "../../../Biztru/services/platform/billing/billing-plan.api"; 
-
-import type {
-  BillingCycle,
-  CreateBillingPlanInput,
-} from "../../../types/billing/billingPlan.types";
+import { billingPlanApi } from "../../../Biztru/services/platform/billing/billing-plan.api";
 import { usePlatformSession } from "../../../Biztru/services/PlatformSession/PlatformSessionContext";
+import type { CreateBillingPlanInput } from "../../../types/billing/billingPlan.types";
 
-const featureDefinitions = [
-  { key: "inventory", label: "Inventory Management" },
-  { key: "advancedReports", label: "Advanced Reports" },
-  { key: "multiBranch", label: "Multi-Branch Management" },
-  { key: "apiAccess", label: "API Access" },
-  { key: "payroll", label: "Payroll Management" },
-  { key: "employeeManagement", label: "Employee Management" },
-  { key: "customerManagement", label: "Customer Management" },
-  { key: "advancedAnalytics", label: "Advanced Analytics" },
+/* =========================================================
+   TYPES
+========================================================= */
+
+type BillingCycle = "MONTHLY" | "QUARTERLY" | "YEARLY";
+
+type PlanFeature =
+  | "sales"
+  | "inventory"
+  | "advanced_reports"
+  | "multi_branch"
+  | "staff_management"
+  | "financial_analytics"
+  | "stock_transfers"
+  | "advanced_analytics";
+
+interface CreatePlanPayload {
+  code: string;
+  name: string;
+  description: string;
+  displayOrder: number;
+  isFeatured: boolean;
+
+  priceMinor: string;
+  currency: string;
+  billingCycle: BillingCycle;
+  trialDays: number;
+
+  limits: {
+    maxStaff: number | null;
+    maxBranches: number | null;
+    maxProducts: number | null;
+  };
+
+  features: Record<PlanFeature, boolean>;
+}
+
+interface CreatePlanResponse {
+  message: string;
+  plan: {
+    id: string;
+    code: string;
+    name: string;
+  };
+}
+
+/* =========================================================
+   FEATURE DEFINITIONS
+========================================================= */
+
+const featureDefinitions: {
+  key: PlanFeature;
+  label: string;
+  description: string;
+  icon: typeof ShieldCheck;
+}[] = [
+  {
+    key: "sales",
+    label: "Sales Management",
+    description: "Access to business sales operations.",
+    icon: ShoppingCart,
+  },
+  {
+    key: "inventory",
+    label: "Inventory Management",
+    description: "Manage products and inventory.",
+    icon: Package,
+  },
+  {
+    key: "advanced_reports",
+    label: "Advanced Reports",
+    description: "Access detailed business reports.",
+    icon: BarChart3,
+  },
+  {
+    key: "multi_branch",
+    label: "Multi-Branch Management",
+    description: "Manage multiple business branches.",
+    icon: Building2,
+  },
+  {
+    key: "staff_management",
+    label: "Staff Management",
+    description: "Manage employees and staff access.",
+    icon: Users,
+  },
+  {
+    key: "financial_analytics",
+    label: "Financial Analytics",
+    description: "Access advanced financial analysis.",
+    icon: ChartNoAxesCombined,
+  },
+  {
+    key: "stock_transfers",
+    label: "Stock Transfers",
+    description: "Transfer inventory between branches.",
+    icon: ArrowLeftRight,
+  },
+  {
+    key: "advanced_analytics",
+    label: "Advanced Analytics",
+    description: "Access advanced business intelligence.",
+    icon: Layers3,
+  },
 ];
 
-const initialForm: CreateBillingPlanInput = {
+/* =========================================================
+   INITIAL FORM
+========================================================= */
+
+const initialForm: CreatePlanPayload = {
   code: "",
   name: "",
   description: "",
@@ -50,33 +150,80 @@ const initialForm: CreateBillingPlanInput = {
     maxStaff: 5,
     maxBranches: 1,
     maxProducts: 100,
-    maxStorageMb: 1024,
   },
 
-  features: Object.fromEntries(
-    featureDefinitions.map((feature) => [
-      feature.key,
-      false,
-    ])
-  ),
+  features: {
+    sales: true,
+    inventory: true,
+    advanced_reports: false,
+    multi_branch: false,
+    staff_management: false,
+    financial_analytics: false,
+    stock_transfers: false,
+    advanced_analytics: false,
+  },
 
   displayOrder: 1,
   isFeatured: false,
 };
 
+/* =========================================================
+   HELPERS
+========================================================= */
+
+/**
+ * Converts a decimal NGN amount to kobo without
+ * introducing floating-point rounding errors.
+ *
+ * Example:
+ * 1500.50 -> "150050"
+ */
+function convertPriceToMinorUnits(value: string): string | null {
+  const normalized = value.trim();
+
+  if (!/^\d+(\.\d{1,2})?$/.test(normalized)) {
+    return null;
+  }
+
+  const [whole, decimal = ""] = normalized.split(".");
+
+  try {
+    const minor =
+      BigInt(whole) * BigInt(100) +
+      BigInt(decimal.padEnd(2, "0"));
+
+    return minor.toString();
+  } catch {
+    return null;
+  }
+}
+
+function isValidNonNegativeInteger(value: number): boolean {
+  return Number.isSafeInteger(value) && value >= 0;
+}
+
+/* =========================================================
+   PAGE
+========================================================= */
+
 export default function CreateBillingPlanPage() {
   const navigate = useNavigate();
 
-  const [form, setForm] = useState(initialForm);
+  const { session, isAuthenticated } = usePlatformSession();
+
+  const [form, setForm] = useState<CreatePlanPayload>(initialForm);
   const [price, setPrice] = useState("0");
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const { session, isAuthenticated} = usePlatformSession()
-  const update = <K extends keyof CreateBillingPlanInput>(
+  /* =======================================================
+     FORM UPDATES
+  ======================================================= */
+
+  const update = <K extends keyof CreatePlanPayload>(
     key: K,
-    value: CreateBillingPlanInput[K]
+    value: CreatePlanPayload[K]
   ) => {
     setForm((previous) => ({
       ...previous,
@@ -85,20 +232,20 @@ export default function CreateBillingPlanPage() {
   };
 
   const updateLimit = (
-    key: keyof CreateBillingPlanInput["limits"],
+    key: keyof CreatePlanPayload["limits"],
     value: string
   ) => {
     setForm((previous) => ({
       ...previous,
       limits: {
         ...previous.limits,
-        [key]: value === "" ? null : Number(value),
+        [key]: value.trim() === "" ? null : Number(value),
       },
     }));
   };
 
   const updateFeature = (
-    key: string,
+    key: PlanFeature,
     enabled: boolean
   ) => {
     setForm((previous) => ({
@@ -110,61 +257,143 @@ export default function CreateBillingPlanPage() {
     }));
   };
 
-  const handleSubmit = async (
-    event: React.FormEvent<HTMLFormElement>
-  ) => {
-    if (!isAuthenticated || !session.accessToken) {
-      throw new Error("Platform authentication required");
+  /* =======================================================
+     VALIDATION
+  ======================================================= */
+
+  const validateForm = (): string | null => {
+    if (!form.name.trim()) {
+      return "Plan name is required.";
     }
+
+    if (!form.code.trim()) {
+      return "Plan code is required.";
+    }
+
+    if (!/^[A-Z0-9_-]+$/.test(form.code.trim().toUpperCase())) {
+      return "Plan code can only contain letters, numbers, underscores and hyphens.";
+    }
+
+    if (!convertPriceToMinorUnits(price)) {
+      return "Enter a valid price with no more than two decimal places.";
+    }
+
+    if (!isValidNonNegativeInteger(form.trialDays)) {
+      return "Trial days must be a non-negative whole number.";
+    }
+
+    if (!isValidNonNegativeInteger(form.displayOrder)) {
+      return "Display order must be a non-negative whole number.";
+    }
+
+    const limits = Object.entries(form.limits);
+
+    for (const [key, value] of limits) {
+      if (
+        value !== null &&
+        !isValidNonNegativeInteger(value)
+      ) {
+        return `${key} must be a non-negative whole number or unlimited.`;
+      }
+    }
+
+    return null;
+  };
+
+  /* =======================================================
+     SUBMIT
+  ======================================================= */
+
+  const handleSubmit = async (
+    event: FormEvent<HTMLFormElement>
+  ) => {
     event.preventDefault();
 
-    if (!form.name.trim() || !form.code.trim()) {
-      setError("Plan name and plan code are required.");
+    setError("");
+
+    if (!isAuthenticated || !session?.accessToken) {
+      setError("Platform authentication required. Please sign in again.");
       return;
     }
 
+    const validationError = validateForm();
 
-    const numericPrice = Number(price);
-
-    if (
-      !Number.isFinite(numericPrice) ||
-      numericPrice < 0 ||
-      !Number.isSafeInteger(
-        Math.round(numericPrice * 100)
-      )
-    ) {
-      setError("Enter a valid plan price.");
+    if (validationError) {
+      setError(validationError);
       return;
     }
+
+    const priceMinor = convertPriceToMinorUnits(price);
+
+    if (!priceMinor) {
+      setError("Invalid subscription price.");
+      return;
+    }
+
+    const payload: CreatePlanPayload = {
+      ...form,
+
+      code: form.code.trim().toUpperCase(),
+      name: form.name.trim(),
+      description: form.description.trim(),
+
+      currency: "NGN",
+      priceMinor,
+
+      limits: {
+        maxStaff: form.limits.maxStaff,
+        maxBranches: form.limits.maxBranches,
+        maxProducts: form.limits.maxProducts,
+      },
+
+      features: { ...form.features },
+    };
 
     try {
       setSaving(true);
-      setError("");
 
-      const payload: CreateBillingPlanInput = {
-        ...form,
-        code: form.code.trim().toUpperCase(),
-        name: form.name.trim(),
-        priceMinor: String(
-          Math.round(numericPrice * 100)
-        ),
-      };
+      /**
+       * The platform billing API sends this payload to:
+       *
+       * POST /platform/billing/plans
+       *
+       * The backend creates the plan and its initial
+       * immutable plan version in one operation.
+       */
+      const response = await billingPlanApi.create(
+        payload as Parameters<typeof billingPlanApi.create>[0],
+        session.accessToken
+      ) 
 
-      const plan = await billingPlanApi.create(payload, session.accessToken);
+      if (!response?.plan?.id) {
+        throw new Error(
+          "The server created no identifiable billing plan."
+        );
+      }
 
-      navigate(
-        `/platform/billing/plans/${plan.id}`
-      );
+      navigate(`/platform/billing/plans/${response.plan.id}`);
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : "Unable to create billing plan"
+          : "Unable to create billing plan."
       );
     } finally {
       setSaving(false);
     }
   };
+
+  /* =======================================================
+     NAVIGATION
+  ======================================================= */
+
+  const goBack = () => {
+    navigate("/platform/billing/plans");
+  };
+
+  /* =======================================================
+     RENDER
+  ======================================================= */
 
   return (
     <div className="space-y-6 pb-10">
@@ -173,24 +402,31 @@ export default function CreateBillingPlanPage() {
 
       <div>
         <button
-          onClick={() => navigate("/platform/billing/plans")}
-          className="flex items-center gap-2 text-sm text-gray-400 hover:text-white"
+          type="button"
+          onClick={goBack}
+          className="flex items-center gap-2 text-sm text-gray-400 hover:text-white transition-colors"
         >
           <ArrowLeft size={16} />
           Back to plans
         </button>
 
-        <h1 className="text-3xl font-bold mt-5">
+        <h1 className="mt-5 text-3xl font-bold">
           Create Subscription Plan
         </h1>
 
-        <p className="text-sm text-gray-400 mt-2">
-          Define a new commercial package and its business entitlements.
+        <p className="mt-2 text-sm text-gray-400">
+          Define a commercial package, its resource limits and
+          the entitlements available to subscribed businesses.
         </p>
       </div>
 
+      {/* ERROR */}
+
       {error && (
-        <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 text-sm text-red-400">
+        <div
+          role="alert"
+          className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-400"
+        >
           {error}
         </div>
       )}
@@ -200,14 +436,19 @@ export default function CreateBillingPlanPage() {
         className="space-y-6"
       >
 
-        {/* GENERAL INFORMATION */}
+        {/* =================================================
+            GENERAL INFORMATION
+        ================================================= */}
 
         <GlassCard className="p-6 space-y-5">
           <div className="flex items-center gap-3">
-            <Layers3 className="text-teal-400" size={22} />
+            <Layers3
+              className="text-teal-400"
+              size={22}
+            />
 
             <div>
-              <h2 className="font-semibold text-lg">
+              <h2 className="text-lg font-semibold">
                 General Information
               </h2>
 
@@ -218,106 +459,155 @@ export default function CreateBillingPlanPage() {
           </div>
 
           <div className="grid gap-5 md:grid-cols-2">
+
             <div>
-              <label className="text-sm text-gray-300">
+              <label
+                htmlFor="plan-name"
+                className="text-sm text-gray-300"
+              >
                 Plan Name *
               </label>
 
               <input
+                id="plan-name"
                 required
+                maxLength={100}
                 value={form.name}
-                onChange={(e) =>
-                  update("name", e.target.value)
+                onChange={(event) =>
+                  update("name", event.target.value)
                 }
                 placeholder="e.g. Growth"
-                className="w-full mt-2 rounded-xl bg-white/5 border border-white/10 p-3 outline-none focus:border-teal-500/50"
+                className="mt-2 w-full rounded-xl border border-white/10 bg-white/5 p-3 outline-none transition-colors focus:border-teal-500/50"
               />
             </div>
 
             <div>
-              <label className="text-sm text-gray-300">
+              <label
+                htmlFor="plan-code"
+                className="text-sm text-gray-300"
+              >
                 Plan Code *
               </label>
 
               <input
+                id="plan-code"
                 required
+                maxLength={50}
                 value={form.code}
-                onChange={(e) =>
+                onChange={(event) =>
                   update(
                     "code",
-                    e.target.value.toUpperCase().replace(/\s/g, "_")
+                    event.target.value
+                      .toUpperCase()
+                      .replace(/\s+/g, "_")
                   )
                 }
                 placeholder="e.g. GROWTH"
-                className="w-full mt-2 rounded-xl bg-white/5 border border-white/10 p-3 outline-none focus:border-teal-500/50"
+                className="mt-2 w-full rounded-xl border border-white/10 bg-white/5 p-3 outline-none transition-colors focus:border-teal-500/50"
               />
+
+              <p className="mt-1 text-xs text-gray-500">
+                Use a unique, stable identifier for this plan.
+              </p>
             </div>
 
             <div className="md:col-span-2">
-              <label className="text-sm text-gray-300">
+              <label
+                htmlFor="plan-description"
+                className="text-sm text-gray-300"
+              >
                 Description
               </label>
 
               <textarea
+                id="plan-description"
                 rows={3}
-                value={form.description || ""}
-                onChange={(e) =>
-                  update("description", e.target.value)
+                maxLength={1000}
+                value={form.description}
+                onChange={(event) =>
+                  update("description", event.target.value)
                 }
                 placeholder="Describe what this plan offers..."
-                className="w-full mt-2 rounded-xl bg-white/5 border border-white/10 p-3 outline-none focus:border-teal-500/50 resize-none"
+                className="mt-2 w-full resize-none rounded-xl border border-white/10 bg-white/5 p-3 outline-none transition-colors focus:border-teal-500/50"
               />
             </div>
+
           </div>
         </GlassCard>
 
-        {/* COMMERCIAL CONFIGURATION */}
+        {/* =================================================
+            COMMERCIAL CONFIGURATION
+        ================================================= */}
 
         <GlassCard className="p-6 space-y-5">
           <div className="flex items-center gap-3">
-            <ShieldCheck className="text-teal-400" size={22} />
+            <ShieldCheck
+              className="text-teal-400"
+              size={22}
+            />
 
             <div>
-              <h2 className="font-semibold text-lg">
+              <h2 className="text-lg font-semibold">
                 Commercial Configuration
               </h2>
 
               <p className="text-xs text-gray-400">
-                Set the subscription price and billing terms.
+                Configure the subscription price and billing terms.
               </p>
             </div>
           </div>
 
           <div className="grid gap-5 md:grid-cols-2">
+
             <div>
-              <label className="text-sm text-gray-300">
+              <label
+                htmlFor="plan-price"
+                className="text-sm text-gray-300"
+              >
                 Subscription Price (NGN)
               </label>
 
-              <input
-                type="number"
-                min="0"
-                step="0.01"
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                className="w-full mt-2 rounded-xl bg-white/5 border border-white/10 p-3 outline-none focus:border-teal-500/50"
-              />
+              <div className="relative mt-2">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">
+                  ₦
+                </span>
+
+                <input
+                  id="plan-price"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={price}
+                  onChange={(event) =>
+                    setPrice(event.target.value)
+                  }
+                  className="w-full rounded-xl border border-white/10 bg-white/5 p-3 pl-8 outline-none transition-colors focus:border-teal-500/50"
+                />
+              </div>
+
+              <p className="mt-1 text-xs text-gray-500">
+                Stored in minor units (kobo).
+              </p>
             </div>
 
             <div>
-              <label className="text-sm text-gray-300">
+              <label
+                htmlFor="billing-cycle"
+                className="text-sm text-gray-300"
+              >
                 Billing Cycle
               </label>
 
               <select
+                id="billing-cycle"
                 value={form.billingCycle}
-                onChange={(e) =>
+                onChange={(event) =>
                   update(
                     "billingCycle",
-                    e.target.value as BillingCycle
+                    event.target.value as BillingCycle
                   )
                 }
-                className="w-full mt-2 rounded-xl bg-[#111827] border border-white/10 p-3"
+                className="mt-2 w-full rounded-xl border border-white/10 bg-[#111827] p-3 outline-none focus:border-teal-500/50"
               >
                 <option value="MONTHLY">Monthly</option>
                 <option value="QUARTERLY">Quarterly</option>
@@ -326,178 +616,241 @@ export default function CreateBillingPlanPage() {
             </div>
 
             <div>
-              <label className="text-sm text-gray-300">
+              <label
+                htmlFor="trial-days"
+                className="text-sm text-gray-300"
+              >
                 Free Trial (Days)
               </label>
 
               <input
+                id="trial-days"
                 type="number"
                 min="0"
+                step="1"
                 value={form.trialDays}
-                onChange={(e) =>
-                  update("trialDays", Number(e.target.value))
+                onChange={(event) =>
+                  update("trialDays", Number(event.target.value))
                 }
-                className="w-full mt-2 rounded-xl bg-white/5 border border-white/10 p-3"
+                className="mt-2 w-full rounded-xl border border-white/10 bg-white/5 p-3 outline-none focus:border-teal-500/50"
               />
             </div>
 
             <div>
-              <label className="text-sm text-gray-300">
+              <label
+                htmlFor="display-order"
+                className="text-sm text-gray-300"
+              >
                 Display Order
               </label>
 
               <input
+                id="display-order"
                 type="number"
                 min="0"
+                step="1"
                 value={form.displayOrder}
-                onChange={(e) =>
-                  update("displayOrder", Number(e.target.value))
+                onChange={(event) =>
+                  update("displayOrder", Number(event.target.value))
                 }
-                className="w-full mt-2 rounded-xl bg-white/5 border border-white/10 p-3"
+                className="mt-2 w-full rounded-xl border border-white/10 bg-white/5 p-3 outline-none focus:border-teal-500/50"
               />
             </div>
+
           </div>
 
-          <label className="flex gap-3 items-center text-sm">
+          <label className="flex cursor-pointer items-center gap-3 text-sm">
             <input
               type="checkbox"
               checked={form.isFeatured}
-              onChange={(e) =>
-                update("isFeatured", e.target.checked)
+              onChange={(event) =>
+                update("isFeatured", event.target.checked)
               }
-              className="accent-teal-500"
+              className="h-4 w-4 accent-teal-500"
             />
 
             Feature this plan on the public pricing page
           </label>
         </GlassCard>
 
-        {/* RESOURCE LIMITS */}
+        {/* =================================================
+            RESOURCE LIMITS
+        ================================================= */}
 
         <GlassCard className="p-6 space-y-5">
           <div className="flex items-center gap-3">
-            <Package className="text-teal-400" size={22} />
+            <Package
+              className="text-teal-400"
+              size={22}
+            />
 
             <div>
-              <h2 className="font-semibold text-lg">
+              <h2 className="text-lg font-semibold">
                 Resource Limits
               </h2>
 
               <p className="text-xs text-gray-400">
-                Define how much each subscribed business can consume.
+                Define the maximum resources available to each business.
               </p>
             </div>
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2">
+
             {[
               {
                 key: "maxStaff" as const,
                 label: "Maximum Staff",
                 icon: Users,
+                description: "Maximum number of staff members.",
               },
               {
                 key: "maxBranches" as const,
                 label: "Maximum Branches",
                 icon: Building2,
+                description: "Maximum number of business branches.",
               },
               {
                 key: "maxProducts" as const,
                 label: "Maximum Products",
                 icon: Package,
-              },
-              {
-                key: "maxStorageMb" as const,
-                label: "Storage Limit (MB)",
-                icon: Layers3,
+                description: "Maximum number of registered products.",
               },
             ].map((item) => (
               <div key={item.key}>
-                <label className="flex items-center gap-2 text-sm text-gray-300">
+                <label
+                  htmlFor={item.key}
+                  className="flex items-center gap-2 text-sm text-gray-300"
+                >
                   <item.icon size={16} />
                   {item.label}
                 </label>
 
                 <input
+                  id={item.key}
                   type="number"
                   min="0"
+                  step="1"
                   value={form.limits[item.key] ?? ""}
-                  onChange={(e) =>
-                    updateLimit(item.key, e.target.value)
+                  onChange={(event) =>
+                    updateLimit(item.key, event.target.value)
                   }
-                  placeholder="Leave blank for unlimited"
-                  className="w-full mt-2 rounded-xl bg-white/5 border border-white/10 p-3"
+                  placeholder="Unlimited"
+                  className="mt-2 w-full rounded-xl border border-white/10 bg-white/5 p-3 outline-none focus:border-teal-500/50"
                 />
+
+                <p className="mt-1 text-xs text-gray-500">
+                  {item.description}
+                </p>
               </div>
             ))}
+
           </div>
 
-          <p className="text-xs text-gray-500">
-            A null limit means unlimited. The backend must interpret this consistently.
-          </p>
+          <div className="rounded-xl border border-teal-500/10 bg-teal-500/5 p-3">
+            <p className="text-xs text-gray-400">
+              Leave a resource limit empty to represent unlimited access.
+              The backend must preserve null as unlimited rather than
+              converting it to zero.
+            </p>
+          </div>
         </GlassCard>
 
-        {/* FEATURE ENTITLEMENTS */}
+        {/* =================================================
+            FEATURE ENTITLEMENTS
+        ================================================= */}
 
         <GlassCard className="p-6 space-y-5">
           <div className="flex items-center gap-3">
-            <ShieldCheck className="text-teal-400" size={22} />
+            <ShieldCheck
+              className="text-teal-400"
+              size={22}
+            />
 
             <div>
-              <h2 className="font-semibold text-lg">
+              <h2 className="text-lg font-semibold">
                 Feature Entitlements
               </h2>
 
               <p className="text-xs text-gray-400">
-                Choose the capabilities available to this plan.
+                Select the capabilities included in this plan.
               </p>
             </div>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            {featureDefinitions.map((feature) => (
-              <label
-                key={feature.key}
-                className="flex items-center justify-between gap-4 rounded-xl bg-white/5 border border-white/5 p-4 cursor-pointer hover:bg-white/[0.08]"
-              >
-                <span className="text-sm">
-                  {feature.label}
-                </span>
 
-                <input
-                  type="checkbox"
-                  checked={
-                    form.features[feature.key] ?? false
-                  }
-                  onChange={(e) =>
-                    updateFeature(
-                      feature.key,
-                      e.target.checked
-                    )
-                  }
-                  className="w-4 h-4 accent-teal-500"
-                />
-              </label>
-            ))}
+            {featureDefinitions.map((feature) => {
+              const FeatureIcon = feature.icon;
+              const enabled = form.features[feature.key];
+
+              return (
+                <label
+                  key={feature.key}
+                  className={`flex cursor-pointer items-center justify-between gap-4 rounded-xl border p-4 transition-colors ${
+                    enabled
+                      ? "border-teal-500/30 bg-teal-500/10"
+                      : "border-white/5 bg-white/5 hover:bg-white/[0.08]"
+                  }`}
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                        enabled
+                          ? "bg-teal-500/15 text-teal-400"
+                          : "bg-white/5 text-gray-400"
+                      }`}
+                    >
+                      <FeatureIcon size={18} />
+                    </div>
+
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium">
+                        {feature.label}
+                      </p>
+
+                      <p className="mt-1 text-xs text-gray-500">
+                        {feature.description}
+                      </p>
+                    </div>
+                  </div>
+
+                  <input
+                    type="checkbox"
+                    checked={enabled}
+                    onChange={(event) =>
+                      updateFeature(
+                        feature.key,
+                        event.target.checked
+                      )
+                    }
+                    className="h-4 w-4 shrink-0 accent-teal-500"
+                  />
+                </label>
+              );
+            })}
+
           </div>
         </GlassCard>
 
-        {/* SUBMISSION */}
+        {/* =================================================
+            SUBMISSION
+        ================================================= */}
 
         <div className="flex flex-wrap justify-end gap-3">
+
           <GlassButton
             type="button"
             variant="secondary"
-            onClick={() =>
-              navigate("/platform/billing/plans")
-            }
+            onClick={goBack}
+            disabled={saving}
           >
             Cancel
           </GlassButton>
 
           <GlassButton
             type="submit"
-            disabled={saving}
+            disabled={saving || !isAuthenticated}
           >
             {saving ? (
               <LoaderCircle
@@ -505,11 +858,15 @@ export default function CreateBillingPlanPage() {
                 className="mr-2 animate-spin"
               />
             ) : (
-              <Save size={17} className="mr-2" />
+              <Save
+                size={17}
+                className="mr-2"
+              />
             )}
 
-            Save Plan
+            {saving ? "Creating Plan..." : "Create Plan"}
           </GlassButton>
+
         </div>
 
       </form>
