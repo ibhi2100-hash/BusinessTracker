@@ -17,9 +17,11 @@ export interface SubscriptionUsageReader {
 export class SQLiteSubscriptionUsageProvider
   implements SubscriptionUsageProvider {
 
-  constructor(
-    private readonly reader: SubscriptionUsageReader
-  ) {}
+  private readonly reader: SubscriptionUsageReader;
+
+  constructor(reader: SubscriptionUsageReader) {
+    this.reader = reader;
+  }
 
   async getUsage(
     businessId: string,

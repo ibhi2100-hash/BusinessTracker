@@ -1,7 +1,7 @@
 
 import type {
   BillingLeaseRecord,
-} from "../api/billingplanApi";
+} from "../../services/ApplicationService/API/billing/billingplanApi";
 
 import type {
   AuthorizationIdentity,
@@ -10,9 +10,13 @@ import type {
 } from "../contracts/SubscriptionAuthorization";
 
 export class LeaseVerificationService {
+  private readonly signatureVerifier: LeaseSignatureVerifier;
+
   constructor(
-    private readonly signatureVerifier: LeaseSignatureVerifier
-  ) {}
+    signatureVerifier: LeaseSignatureVerifier
+  ) {
+    this.signatureVerifier = signatureVerifier;
+  }
 
   async verify(options: {
     lease: BillingLeaseRecord | null;
@@ -70,7 +74,7 @@ export class LeaseVerificationService {
       return {
         valid: false,
         status: "REVOKED",
-        trustedServerTime,
+        trustedServerTime: trustedServerTime ?? null,
         reason: "Device lease has been revoked.",
       };
     }

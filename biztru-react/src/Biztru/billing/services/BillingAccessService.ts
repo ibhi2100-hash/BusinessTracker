@@ -4,7 +4,7 @@ import type {
   BillingEntitlementRecord,
   BillingPlanVersionRecord,
   BillingLeaseRecord,
-} from "../api/billingplanApi";
+} from "../../services/ApplicationService/API/billing/billingplanApi"
 
 import {
   EntitlementEvaluationService,
@@ -50,14 +50,24 @@ export class BillingAccessService {
   private readonly entitlementEvaluator =
     new EntitlementEvaluationService();
 
+  private readonly leaseVerifier: LeaseVerificationService;
+
+  private readonly usageProvider: SubscriptionUsageProvider;
+
+  private readonly gracePolicy: BillingGracePolicy;
+
   constructor(
-    private readonly leaseVerifier: LeaseVerificationService,
-    private readonly usageProvider: SubscriptionUsageProvider,
-    private readonly gracePolicy: BillingGracePolicy = {
+    leaseVerifier: LeaseVerificationService,
+    usageProvider: SubscriptionUsageProvider,
+    gracePolicy: BillingGracePolicy = {
       allowRead: true,
       allowMutation: true,
     }
-  ) {}
+  ) {
+    this.leaseVerifier = leaseVerifier;
+    this.usageProvider = usageProvider;
+    this.gracePolicy = gracePolicy;
+  }
 
   async evaluate(
     input: BillingAccessInput

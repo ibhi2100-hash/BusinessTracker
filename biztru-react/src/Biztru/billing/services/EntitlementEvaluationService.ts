@@ -2,7 +2,7 @@
 import type {
   BillingEntitlementRecord,
   BillingPlanVersionRecord,
-} from "../api/billingplanApi";
+} from "../../services/ApplicationService/API/billing/billingplanApi";
 
 import type {
   FeatureState,

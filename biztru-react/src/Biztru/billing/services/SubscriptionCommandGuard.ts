@@ -9,9 +9,17 @@ import type {
 export class SubscriptionAuthorizationError
   extends Error {
 
+  public readonly code:
+    | "SUBSCRIPTION_UNVERIFIED"
+    | "SUBSCRIPTION_EXPIRED"
+    | "FEATURE_NOT_INCLUDED"
+    | "RESOURCE_LIMIT_REACHED"
+    | "MUTATION_NOT_ALLOWED"
+    | "READ_NOT_ALLOWED";
+
   constructor(
     message: string,
-    public readonly code:
+    code:
       | "SUBSCRIPTION_UNVERIFIED"
       | "SUBSCRIPTION_EXPIRED"
       | "FEATURE_NOT_INCLUDED"
@@ -20,6 +28,7 @@ export class SubscriptionAuthorizationError
       | "READ_NOT_ALLOWED"
   ) {
     super(message);
+    this.code = code;
     this.name = "SubscriptionAuthorizationError";
   }
 }

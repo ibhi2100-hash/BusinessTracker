@@ -9,9 +9,7 @@ import {
   type ReactNode,
 } from "react";
 
-import type {
-  BillingApi,
-} from "../api/billingplanApi";
+import { BillingApi } from "../../services/ApplicationService/API/billing/billingplanApi";
 
 import {
   BillingAccessService,
