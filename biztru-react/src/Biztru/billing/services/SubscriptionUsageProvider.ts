@@ -1,22 +1,28 @@
-
 import type {
   SubscriptionUsageProvider,
   SubscriptionLimit,
 } from "../contracts/SubscriptionAuthorization";
 
 export interface SubscriptionUsageReader {
-  countStaff(businessId: string): Promise<number>;
+  countStaff(
+    businessId: string
+  ): Promise<number>;
 
-  countBranches(businessId: string): Promise<number>;
+  countBranches(
+    businessId: string
+  ): Promise<number>;
 
-  countProducts(businessId: string): Promise<number>;
+  countProducts(
+    businessId: string
+  ): Promise<number>;
 
-  countDevices(businessId: string): Promise<number>;
+  countDevices(
+    businessId: string
+  ): Promise<number>;
 }
 
 export class SQLiteSubscriptionUsageProvider
   implements SubscriptionUsageProvider {
-
   private readonly reader: SubscriptionUsageReader;
 
   constructor(reader: SubscriptionUsageReader) {
@@ -27,7 +33,6 @@ export class SQLiteSubscriptionUsageProvider
     businessId: string,
     _branchId: string
   ): Promise<Record<SubscriptionLimit, number>> {
-
     const [
       staff,
       branches,
@@ -41,10 +46,10 @@ export class SQLiteSubscriptionUsageProvider
     ]);
 
     return {
-      max_staff: staff,
-      max_branches: branches,
-      max_products: products,
-      max_devices: devices,
+      max_staff: Math.max(0, staff),
+      max_branches: Math.max(0, branches),
+      max_products: Math.max(0, products),
+      max_devices: Math.max(0, devices),
     };
   }
 }

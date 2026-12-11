@@ -1,4 +1,3 @@
-
 import type {
   ReactNode,
 } from "react";
@@ -27,25 +26,25 @@ export function FeatureGuard({
   fallback = null,
   access = "READ",
 }: FeatureGuardProps) {
-
   const subscription = useSubscriptionAccess();
 
-  if (
-    subscription.isLoading ||
-    !subscription.isVerified
-  ) {
-    return fallback;
+  if (subscription.isLoading) {
+    return null;
+  }
+
+  if (!subscription.isVerified) {
+    return <>{fallback}</>;
   }
 
   if (!subscription.can(feature)) {
-    return fallback;
+    return <>{fallback}</>;
   }
 
   if (
     access === "WRITE" &&
     !subscription.canMutate
   ) {
-    return fallback;
+    return <>{fallback}</>;
   }
 
   return <>{children}</>;

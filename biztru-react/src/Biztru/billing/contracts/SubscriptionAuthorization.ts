@@ -1,4 +1,3 @@
-
 export type SubscriptionAccessStatus =
   | "LOADING"
   | "ACTIVE"
@@ -8,6 +7,12 @@ export type SubscriptionAccessStatus =
   | "REVOKED"
   | "UNVERIFIED"
   | "NO_SUBSCRIPTION";
+
+export type BusinessAccessMode =
+  | "FREE"
+  | "SUBSCRIBED"
+  | "GRACE"
+  | "RESTRICTED";
 
 export type SubscriptionFeature =
   | "sales"
@@ -68,8 +73,20 @@ export interface FeatureState {
   source: "PLAN" | "OVERRIDE" | "NONE";
 }
 
+export type FeatureMap = Record<
+  SubscriptionFeature,
+  FeatureState
+>;
+
+export type LimitMap = Record<
+  SubscriptionLimit,
+  SubscriptionLimitState
+>;
+
 export interface SubscriptionAuthorizationSnapshot {
   status: SubscriptionAccessStatus;
+
+  accessMode: BusinessAccessMode;
 
   businessId: string;
   branchId: string;
@@ -88,9 +105,9 @@ export interface SubscriptionAuthorizationSnapshot {
   leaseExpiresAt: number | null;
   gracePeriodEnd: number | null;
 
-  features: Record<string, FeatureState>;
+  features: FeatureMap;
 
-  limits: Record<string, SubscriptionLimitState>;
+  limits: LimitMap;
 
   evaluatedAt: number;
 
@@ -101,6 +118,8 @@ export interface SubscriptionAccess {
   snapshot: SubscriptionAuthorizationSnapshot;
 
   status: SubscriptionAccessStatus;
+
+  accessMode: BusinessAccessMode;
 
   isLoading: boolean;
   isVerified: boolean;
@@ -157,3 +176,29 @@ export interface SubscriptionUsageProvider {
     branchId: string
   ): Promise<Record<SubscriptionLimit, number>>;
 }
+
+/**
+ * Free-plan policy.
+ *
+ * Keep these values in one place. They should match the
+ * free plan configured in your billing system.
+ */
+export const FREE_PLAN_DEFAULTS = {
+  features: {
+    sales: true,
+    inventory: true,
+    advanced_reports: false,
+    multi_branch: false,
+    staff_management: false,
+    financial_analytics: false,
+    stock_transfers: false,
+    advanced_analytics: false,
+  } satisfies Record<SubscriptionFeature, boolean>,
+
+  limits: {
+    max_staff: 1,
+    max_branches: 1,
+    max_products: 50,
+    max_devices: 1,
+  } satisfies Record<SubscriptionLimit, number>,
+} as const;

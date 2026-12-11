@@ -1,13 +1,18 @@
-
 import type {
   BillingEntitlementRecord,
   BillingPlanVersionRecord,
 } from "../../services/ApplicationService/API/billing/billingplanApi";
 
 import type {
+  FeatureMap,
   FeatureState,
+  LimitMap,
   SubscriptionFeature,
   SubscriptionLimit,
+} from "../contracts/SubscriptionAuthorization";
+
+import {
+  FREE_PLAN_DEFAULTS,
 } from "../contracts/SubscriptionAuthorization";
 
 const FEATURE_KEYS: SubscriptionFeature[] = [
@@ -28,6 +33,18 @@ const LIMIT_KEYS: SubscriptionLimit[] = [
   "max_devices",
 ];
 
+export interface EntitlementBaseline {
+  features: Record<SubscriptionFeature, boolean>;
+
+  limits: Record<SubscriptionLimit, number>;
+}
+
+export interface EvaluatedEntitlements {
+  features: FeatureMap;
+
+  limits: Record<SubscriptionLimit, number>;
+}
+
 function parseValue(value: string): unknown {
   try {
     return JSON.parse(value);
@@ -40,9 +57,7 @@ function parseBoolean(value: unknown): boolean {
   return value === true;
 }
 
-function parseLimit(
-  value: unknown
-): number | null {
+function parseLimit(value: unknown): number | null {
   if (
     typeof value !== "number" ||
     !Number.isFinite(value) ||
@@ -54,84 +69,161 @@ function parseLimit(
   return Math.floor(value);
 }
 
-export interface EvaluatedEntitlements {
-  features: Record<string, FeatureState>;
+function createFreeBaseline(): EntitlementBaseline {
+  return {
+    features: {
+      ...FREE_PLAN_DEFAULTS.features,
+    },
 
-  limits: Record<string, number>;
+    limits: {
+      ...FREE_PLAN_DEFAULTS.limits,
+    },
+  };
 }
 
 export class EntitlementEvaluationService {
   evaluate(options: {
     now: number;
 
-    subscriptionId: string;
+    subscriptionId: string | null;
 
     entitlements: BillingEntitlementRecord[];
 
     planVersion: BillingPlanVersionRecord | null;
-  }): EvaluatedEntitlements {
 
+    baseline?: EntitlementBaseline;
+  }): EvaluatedEntitlements {
     const {
       now,
       subscriptionId,
       entitlements,
       planVersion,
+      baseline = createFreeBaseline(),
     } = options;
 
-    const features: Record<string, FeatureState> = {};
+    const features = {} as FeatureMap;
 
-    const limits: Record<string, number> = {};
+    const limits = {} as Record<
+      SubscriptionLimit,
+      number
+    >;
 
-    /* ========================================================= */
-    /* PLAN DEFAULTS                                             */
-    /* ========================================================= */
-
-    const planFeatures =
-      planVersion?.features ?? {};
+    /*
+     * ======================================================
+     * BASELINE
+     * ======================================================
+     */
 
     for (const key of FEATURE_KEYS) {
       features[key] = {
         key,
-        enabled: parseBoolean(planFeatures[key]),
-        source: planVersion ? "PLAN" : "NONE",
+        enabled: baseline.features[key],
+        source: "NONE",
       };
     }
 
-    const planLimits: Record<SubscriptionLimit, number> = {
-      max_staff: planVersion?.maxStaff ?? 0,
-      max_branches: planVersion?.maxBranch ?? 0,
-      max_products: planVersion?.maxProduct ?? 0,
-      max_devices: 1,
-    };
-
     for (const key of LIMIT_KEYS) {
-      limits[key] = planLimits[key];
+      limits[key] = baseline.limits[key];
     }
 
-    /* ========================================================= */
-    /* EFFECTIVE ENTITLEMENTS                                    */
-    /* ========================================================= */
+    /*
+     * ======================================================
+     * PAID PLAN DEFAULTS
+     * ======================================================
+     */
 
-    const active = entitlements
-      .filter((record) => {
-        return (
-          record.subscriptionId === subscriptionId &&
-          record.status === "ACTIVE" &&
-          record.validFrom <= now &&
-          (
-            record.validUntil === null ||
-            record.validUntil > now
+    if (planVersion) {
+      const planFeatures =
+        (planVersion.features ?? {}) as Record<
+          string,
+          unknown
+        >;
+
+      for (const key of FEATURE_KEYS) {
+        if (
+          Object.prototype.hasOwnProperty.call(
+            planFeatures,
+            key
           )
-        );
-      })
-      .sort((a, b) => {
-        // Overrides take precedence over plan values.
-        if (a.source === b.source) return 0;
+        ) {
+          features[key] = {
+            key,
+            enabled: parseBoolean(planFeatures[key]),
+            source: "PLAN",
+          };
+        }
+      }
 
-        return a.source === "OVERRIDE" ? 1 : -1;
+      const planLimits: Partial<
+        Record<SubscriptionLimit, number>
+      > = {
+        max_staff: planVersion.maxStaff,
+        max_branches: planVersion.maxBranch,
+        max_products: planVersion.maxProduct,
+      };
+
+      for (const key of LIMIT_KEYS) {
+        const value = planLimits[key];
+
+        if (
+          typeof value === "number" &&
+          Number.isFinite(value) &&
+          value >= 0
+        ) {
+          limits[key] = Math.floor(value);
+        }
+      }
+    }
+
+    /*
+     * ======================================================
+     * VALID ENTITLEMENTS
+     * ======================================================
+     */
+
+    if (!subscriptionId) {
+      return {
+        features,
+        limits,
+      };
+    }
+
+    const active = entitlements.filter((record) => {
+      return (
+        record.subscriptionId === subscriptionId &&
+        record.status === "ACTIVE" &&
+        record.validFrom <= now &&
+        (
+          record.validUntil === null ||
+          record.validUntil > now
+        )
+      );
+    });
+
+    /*
+     * Plan records are applied before overrides.
+     * Stable sorting preserves the original order
+     * for records with the same source.
+     */
+    const ordered = active
+      .map((record, index) => ({
+        record,
+        index,
+      }))
+      .sort((a, b) => {
+        const aPriority =
+          a.record.source === "OVERRIDE" ? 1 : 0;
+
+        const bPriority =
+          b.record.source === "OVERRIDE" ? 1 : 0;
+
+        return (
+          aPriority - bPriority ||
+          a.index - b.index
+        );
       });
 
-    for (const record of active) {
+    for (const { record } of ordered) {
       const value = parseValue(record.valueJson);
 
       if (

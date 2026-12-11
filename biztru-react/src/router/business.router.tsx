@@ -1,4 +1,5 @@
 
+import type { ReactNode } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 
 /* ------------------------------------------------------------------ */
@@ -76,8 +77,9 @@ import BusinessPaymentsPage from "../pages/business/billing/BusinessPaymentsPage
 import BusinessSubscriptionPage from "../pages/business/billing/BusinessSubscriptionPage";
 import BusinessInvoicesPage from "../pages/business/billing/BusinessInvoicesPage";
 import BusinessPaymentPage from "../pages/business/billing/BusinessPaymentPage";
+
 /* ------------------------------------------------------------------ */
-/* LAYOUT AND GUARDS                                                  */
+/* LAYOUT AND AUTH GUARDS                                             */
 /* ------------------------------------------------------------------ */
 
 import { AuthGuard } from "../hooks/useAuthGuard";
@@ -95,6 +97,48 @@ import BranchesPage from "../components/BusinessDashboard/control/BranchesPage";
 import BranchControlRoomPage from "../pages/owner/BranchControlRoomPage";
 import SalesListPage from "../components/SellingComponents/SaleListingPage";
 import BusinessPaymentCallbackPage from "../pages/business/billing/PaymentCallBackePage";
+
+/* ------------------------------------------------------------------ */
+/* SUBSCRIPTION FEATURE GUARD                                         */
+/* ------------------------------------------------------------------ */
+
+import { FeatureGuard } from "../Biztru/billing/guards/FeatureGuard";
+
+/**
+ * Route-level subscription features.
+ *
+ * These are feature entitlements, not role permissions.
+ * AuthGuard continues to handle user roles and permissions.
+ */
+type PremiumFeature =
+  | "advanced_reports"
+  | "multi_branch"
+  | "staff_management"
+  | "financial_analytics"
+  | "advanced_analytics";
+
+/**
+ * Reusable premium route wrapper.
+ *
+ * FeatureGuard should:
+ * - Allow the route when the entitlement is enabled.
+ * - Deny the route when the entitlement is disabled.
+ * - Show an upgrade prompt when the plan does not include the feature.
+ * - Avoid redirecting the entire application for an expired subscription.
+ */
+function PremiumRoute({
+  feature,
+  children,
+}: {
+  feature: PremiumFeature;
+  children: ReactNode;
+}) {
+  return (
+    <FeatureGuard feature={feature}>
+      {children}
+    </FeatureGuard>
+  );
+}
 
 /* ------------------------------------------------------------------ */
 /* ROUTER                                                             */
@@ -235,7 +279,9 @@ export function AppRouter() {
                     permissions={["business:read"]}
                     context={{ type: "BUSINESS" }}
                   >
-                    <BranchesPage />
+                    <PremiumRoute feature="multi_branch">
+                      <BranchesPage />
+                    </PremiumRoute>
                   </AuthGuard>
                 }
               />
@@ -248,7 +294,9 @@ export function AppRouter() {
                     permissions={["branch:create"]}
                     context={{ type: "BUSINESS" }}
                   >
-                    <AddBranchPage />
+                    <PremiumRoute feature="multi_branch">
+                      <AddBranchPage />
+                    </PremiumRoute>
                   </AuthGuard>
                 }
               />
@@ -265,7 +313,9 @@ export function AppRouter() {
                     permissions={["inventory:read"]}
                     context={{ type: "BRANCH_OPERATIONS" }}
                   >
-                    <OwnerBranchInventoryPage />
+                    <PremiumRoute feature="multi_branch">
+                      <OwnerBranchInventoryPage />
+                    </PremiumRoute>
                   </AuthGuard>
                 }
               />
@@ -282,7 +332,9 @@ export function AppRouter() {
                     permissions={["sales:read"]}
                     context={{ type: "BRANCH_OPERATIONS" }}
                   >
-                    <OwnerBranchSalesPage />
+                    <PremiumRoute feature="multi_branch">
+                      <OwnerBranchSalesPage />
+                    </PremiumRoute>
                   </AuthGuard>
                 }
               />
@@ -295,7 +347,9 @@ export function AppRouter() {
                     permissions={["sales:read"]}
                     context={{ type: "BRANCH_OPERATIONS" }}
                   >
-                    <SalesListPage />
+                    <PremiumRoute feature="multi_branch">
+                      <SalesListPage />
+                    </PremiumRoute>
                   </AuthGuard>
                 }
               />
@@ -312,7 +366,9 @@ export function AppRouter() {
                     permissions={["branch:initialize"]}
                     context={{ type: "BRANCH_SETUP" }}
                   >
-                    <BranchProductAllocationPage />
+                    <PremiumRoute feature="multi_branch">
+                      <BranchProductAllocationPage />
+                    </PremiumRoute>
                   </AuthGuard>
                 }
               />
@@ -333,13 +389,16 @@ export function AppRouter() {
                     ]}
                     context={{ type: "BRANCH_CONTROL_ROOM" }}
                   >
-                    <BranchControlRoomPage />
+                    <PremiumRoute feature="multi_branch">
+                      <BranchControlRoomPage />
+                    </PremiumRoute>
                   </AuthGuard>
                 }
               />
 
               {/* ================================================== */}
               {/* BILLING MANAGEMENT                                 */}
+              {/* Always available to authorized CEO/Admin users.    */}
               {/* ================================================== */}
 
               <Route
@@ -382,6 +441,9 @@ export function AppRouter() {
                 }
               />
 
+              {/* -------------------------------------------------- */}
+              {/* BUSINESS PAYMENT                                   */}
+              {/* -------------------------------------------------- */}
 
               <Route
                 path="/business/billing/payment"
@@ -409,9 +471,8 @@ export function AppRouter() {
                 }
               />
 
-
               {/* -------------------------------------------------- */}
-              {/* SUBSCRIPTION REVIEW / CHECKOUT                      */}
+              {/* SUBSCRIPTION CHECKOUT                               */}
               {/* -------------------------------------------------- */}
 
               <Route
@@ -481,7 +542,7 @@ export function AppRouter() {
             </Route>
 
             {/* ====================================================== */}
-            {/* BRANCH OPERATIONS CONTEXT                               */}
+            {/* BRANCH OPERATIONS CONTEXT                              */}
             {/* ====================================================== */}
 
             <Route
@@ -494,6 +555,7 @@ export function AppRouter() {
 
               {/* -------------------------------------------------- */}
               {/* BRANCH DASHBOARD                                   */}
+              {/* Free-tier feature                                 */}
               {/* -------------------------------------------------- */}
 
               <Route
@@ -517,7 +579,9 @@ export function AppRouter() {
                     permissions={["branch:read"]}
                     context={{ type: "BRANCH_OPERATIONS" }}
                   >
-                    <DashboardPage />
+                    <PremiumRoute feature="multi_branch">
+                      <DashboardPage />
+                    </PremiumRoute>
                   </AuthGuard>
                 }
               />
@@ -530,7 +594,9 @@ export function AppRouter() {
                     permissions={["branch:read"]}
                     context={{ type: "BRANCH_OPERATIONS" }}
                   >
-                    <DashboardPage />
+                    <PremiumRoute feature="multi_branch">
+                      <DashboardPage />
+                    </PremiumRoute>
                   </AuthGuard>
                 }
               />
@@ -547,7 +613,9 @@ export function AppRouter() {
                     permissions={["team:read"]}
                     context={{ type: "BRANCH_OPERATIONS" }}
                   >
-                    <TeamPage />
+                    <PremiumRoute feature="staff_management">
+                      <TeamPage />
+                    </PremiumRoute>
                   </AuthGuard>
                 }
               />
@@ -560,7 +628,9 @@ export function AppRouter() {
                     permissions={["team:read"]}
                     context={{ type: "BRANCH_OPERATIONS" }}
                   >
-                    <TeamPage />
+                    <PremiumRoute feature="staff_management">
+                      <TeamPage />
+                    </PremiumRoute>
                   </AuthGuard>
                 }
               />
@@ -573,13 +643,16 @@ export function AppRouter() {
                     permissions={["team:read"]}
                     context={{ type: "BRANCH_OPERATIONS" }}
                   >
-                    <TeamPage />
+                    <PremiumRoute feature="staff_management">
+                      <TeamPage />
+                    </PremiumRoute>
                   </AuthGuard>
                 }
               />
 
               {/* -------------------------------------------------- */}
               {/* INVENTORY                                          */}
+              {/* Free-tier feature                                 */}
               {/* -------------------------------------------------- */}
 
               <Route
@@ -620,6 +693,7 @@ export function AppRouter() {
 
               {/* -------------------------------------------------- */}
               {/* SALES CREATION                                     */}
+              {/* Free-tier feature                                 */}
               {/* -------------------------------------------------- */}
 
               <Route
@@ -653,7 +727,9 @@ export function AppRouter() {
                     permissions={["inventory:read"]}
                     context={{ type: "BRANCH_OPERATIONS" }}
                   >
-                    <AnalysisBuyPage />
+                    <PremiumRoute feature="advanced_analytics">
+                      <AnalysisBuyPage />
+                    </PremiumRoute>
                   </AuthGuard>
                 }
               />
@@ -704,7 +780,9 @@ export function AppRouter() {
                     permissions={["finance:write"]}
                     context={{ type: "BRANCH_OPERATIONS" }}
                   >
-                    <ExpensePage />
+                    <PremiumRoute feature="financial_analytics">
+                      <ExpensePage />
+                    </PremiumRoute>
                   </AuthGuard>
                 }
               />
@@ -717,7 +795,9 @@ export function AppRouter() {
                     permissions={["finance:write"]}
                     context={{ type: "BRANCH_OPERATIONS" }}
                   >
-                    <ExpensePage />
+                    <PremiumRoute feature="financial_analytics">
+                      <ExpensePage />
+                    </PremiumRoute>
                   </AuthGuard>
                 }
               />
@@ -738,17 +818,29 @@ export function AppRouter() {
 
                 <Route
                   path="/reports"
-                  element={<ReportsDashboardPage />}
+                  element={
+                    <PremiumRoute feature="advanced_reports">
+                      <ReportsDashboardPage />
+                    </PremiumRoute>
+                  }
                 />
 
                 <Route
                   path="/reports/comparison"
-                  element={<ComparisontReportsPage />}
+                  element={
+                    <PremiumRoute feature="advanced_reports">
+                      <ComparisontReportsPage />
+                    </PremiumRoute>
+                  }
                 />
 
                 <Route
                   path="/reports/yearly"
-                  element={<YearlyReportsPage />}
+                  element={
+                    <PremiumRoute feature="advanced_reports">
+                      <YearlyReportsPage />
+                    </PremiumRoute>
+                  }
                 />
 
               </Route>
@@ -785,7 +877,9 @@ export function AppRouter() {
                   permissions={["business:read"]}
                   context={{ type: "BUSINESS" }}
                 >
-                  <BusinessReportPage />
+                  <PremiumRoute feature="financial_analytics">
+                    <BusinessReportPage />
+                  </PremiumRoute>
                 </AuthGuard>
               }
             />

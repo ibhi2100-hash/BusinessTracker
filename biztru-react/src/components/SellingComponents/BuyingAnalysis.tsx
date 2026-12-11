@@ -1,10 +1,19 @@
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+
+import { useNavigate } from "react-router-dom";
 
 import {
   AlertTriangle,
   ArrowUp,
   BarChart3,
+  CheckCircle2,
+  LockKeyhole,
   Package,
   RefreshCw,
   ShoppingCart,
@@ -12,16 +21,19 @@ import {
   TrendingUp,
   Wallet,
   Zap,
+  Building2,
+  Copy,
 } from "lucide-react";
 
-import { GlassCard } from "../ui/GlassCard"; 
-import { GlassButton } from "../ui/GlassButton"; 
-import { GlassIcon } from "../ui/GlassIcon"; 
+import { GlassCard } from "../ui/GlassCard";
+import { GlassButton } from "../ui/GlassButton";
+import { GlassIcon } from "../ui/GlassIcon";
 import { MetricCard } from "../ui/MetricCard";
-import { cn } from "../../lib/utils"; 
+import { cn } from "../../lib/utils";
 
-import { useApplication } from "../../Biztru/services/ApplicationService/ApplicationContext"; 
+import { useApplication } from "../../Biztru/services/ApplicationService/ApplicationContext";
 import { useBusinessContext } from "../../Biztru/context/BusinessContext";
+import { useSubscriptionAccess } from "../../Biztru/billing/context/SubscriptionAccessContext";
 
 import type { BuyingAnalysisRow } from "@business/shared-types";
 
@@ -55,25 +67,19 @@ function formatNumber(value: number) {
 
 function startOfDay(date = new Date()) {
   const x = new Date(date);
-
   x.setHours(0, 0, 0, 0);
-
   return x.getTime();
 }
 
 function endOfDay(date = new Date()) {
   const x = new Date(date);
-
   x.setHours(23, 59, 59, 999);
-
   return x.getTime();
 }
 
 function daysAgo(days: number) {
   const d = new Date();
-
   d.setDate(d.getDate() - days);
-
   return d;
 }
 
@@ -125,13 +131,10 @@ function getPriorityLabel(priority: BuyingPriority) {
   switch (priority) {
     case "critical":
       return "BUY NOW";
-
     case "high":
       return "BUY SOON";
-
     case "normal":
       return "WATCH";
-
     case "low":
       return "LOW PRIORITY";
   }
@@ -141,44 +144,251 @@ function getPriorityClasses(priority: BuyingPriority) {
   switch (priority) {
     case "critical":
       return {
-        badge:
-          "border-red-500/30 bg-red-500/10 text-red-400",
-        score:
-          "text-red-400",
-        bar:
-          "bg-red-500",
+        badge: "border-red-500/30 bg-red-500/10 text-red-400",
+        score: "text-red-400",
+        bar: "bg-red-500",
       };
 
     case "high":
       return {
-        badge:
-          "border-amber-500/30 bg-amber-500/10 text-amber-400",
-        score:
-          "text-amber-400",
-        bar:
-          "bg-amber-500",
+        badge: "border-amber-500/30 bg-amber-500/10 text-amber-400",
+        score: "text-amber-400",
+        bar: "bg-amber-500",
       };
 
     case "normal":
       return {
-        badge:
-          "border-blue-500/30 bg-blue-500/10 text-blue-400",
-        score:
-          "text-blue-400",
-        bar:
-          "bg-blue-500",
+        badge: "border-blue-500/30 bg-blue-500/10 text-blue-400",
+        score: "text-blue-400",
+        bar: "bg-blue-500",
       };
 
     case "low":
       return {
-        badge:
-          "border-white/10 bg-white/5 text-gray-400",
-        score:
-          "text-gray-300",
-        bar:
-          "bg-gray-500",
+        badge: "border-white/10 bg-white/5 text-gray-400",
+        score: "text-gray-300",
+        bar: "bg-gray-500",
       };
   }
+}
+
+/* ================================================================
+   SUBSCRIPTION ACCESS SCREEN
+================================================================ */
+
+function BuyingAnalysisAccessScreen({
+  branchLevel,
+}: {
+  branchLevel: boolean;
+}) {
+  const navigate = useNavigate();
+
+  const requestMessage =
+    "Please subscribe to or upgrade our BizTru business subscription to enable Buying Intelligence (advanced analytics) across our branches. This feature is currently unavailable under our business plan.";
+
+  const [copied, setCopied] = useState(false);
+
+  const copyRequest = async () => {
+    try {
+      await navigator.clipboard.writeText(requestMessage);
+      setCopied(true);
+
+      window.setTimeout(() => {
+        setCopied(false);
+      }, 2500);
+    } catch (error) {
+      console.error("Unable to copy subscription request", error);
+    }
+  };
+
+  return (
+    <div className="flex min-h-[75vh] items-center justify-center bg-neutral-950 px-4 py-10 text-white">
+      <GlassCard
+        variant="elevated"
+        className="w-full max-w-lg overflow-hidden border border-white/10"
+      >
+        <div className="p-6 sm:p-8">
+
+          <div className="flex justify-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-amber-500/20 bg-amber-500/10">
+              {branchLevel ? (
+                <Building2 className="h-8 w-8 text-amber-400" />
+              ) : (
+                <LockKeyhole className="h-8 w-8 text-amber-400" />
+              )}
+            </div>
+          </div>
+
+          <div className="mt-5 text-center">
+            <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-400">
+              Premium feature
+            </span>
+
+            <h1 className="mt-4 text-xl font-semibold text-white sm:text-2xl">
+              Buying Intelligence
+            </h1>
+
+            {branchLevel ? (
+              <>
+                <p className="mt-3 text-sm leading-6 text-gray-400">
+                  Buying Intelligence is not currently enabled
+                  for your business subscription.
+                </p>
+
+                <p className="mt-3 text-sm leading-6 text-gray-400">
+                  Please request your business owner or
+                  administrator to subscribe or upgrade the
+                  business plan to enable this feature.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="mt-3 text-sm leading-6 text-gray-400">
+                  Your business needs an active subscription
+                  that includes Advanced Analytics to access
+                  Buying Intelligence.
+                </p>
+
+                <p className="mt-3 text-sm leading-6 text-gray-400">
+                  Subscribe or upgrade your business plan to
+                  unlock buying recommendations, demand
+                  intelligence and inventory purchasing
+                  decisions.
+                </p>
+              </>
+            )}
+          </div>
+
+          <div className="mt-7 space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+            <p className="text-xs font-semibold text-gray-300">
+              What you unlock
+            </p>
+
+            <AccessFeature
+              label="Intelligent buying recommendations"
+            />
+
+            <AccessFeature
+              label="Product demand and sales velocity"
+            />
+
+            <AccessFeature
+              label="Inventory pressure analysis"
+            />
+
+            <AccessFeature
+              label="Profit velocity and buying priorities"
+            />
+
+            <AccessFeature
+              label="Branch-level purchasing intelligence"
+            />
+          </div>
+
+          {branchLevel ? (
+            <div className="mt-6 space-y-3">
+
+              <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3">
+                <p className="text-xs font-medium text-amber-300">
+                  Business owner action required
+                </p>
+
+                <p className="mt-1 text-xs leading-5 text-gray-400">
+                  Subscription and feature entitlements are
+                  managed at business level. Once the owner
+                  upgrades the business subscription, eligible
+                  branches can access this feature.
+                </p>
+              </div>
+
+              <GlassButton
+                variant="secondary"
+                onClick={copyRequest}
+                className="w-full"
+                icon={
+                  copied ? (
+                    <CheckCircle2 className="h-4 w-4" />
+                  ) : (
+                    <Copy className="h-4 w-4" />
+                  )
+                }
+              >
+                {copied
+                  ? "Request copied"
+                  : "Copy upgrade request"}
+              </GlassButton>
+
+              <p className="text-center text-[10px] text-gray-600">
+                Share this request with your business owner
+                or administrator.
+              </p>
+            </div>
+          ) : (
+            <div className="mt-6 space-y-3">
+              <GlassButton
+                variant="primary"
+                onClick={() =>
+                  navigate("/business/billing/plans")
+                }
+                className="w-full"
+              >
+                View subscription plans
+              </GlassButton>
+
+              <GlassButton
+                variant="tertiary"
+                onClick={() => navigate("/business/billing/subscription")}
+                className="w-full"
+              >
+                Manage subscription
+              </GlassButton>
+            </div>
+          )}
+
+        </div>
+      </GlassCard>
+    </div>
+  );
+}
+
+function AccessFeature({
+  label,
+}: {
+  label: string;
+}) {
+  return (
+    <div className="flex items-center gap-2.5">
+      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+
+      <span className="text-xs text-gray-400">
+        {label}
+      </span>
+    </div>
+  );
+}
+
+/* ================================================================
+   SUBSCRIPTION LOADING SCREEN
+================================================================ */
+
+function SubscriptionCheckingScreen() {
+  return (
+    <div className="flex min-h-[60vh] items-center justify-center bg-neutral-950 px-4 text-white">
+      <div className="text-center">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
+          <LockKeyhole className="h-5 w-5 animate-pulse text-emerald-400" />
+        </div>
+
+        <p className="mt-4 text-sm font-medium text-gray-300">
+          Checking subscription access
+        </p>
+
+        <p className="mt-1 text-xs text-gray-600">
+          Verifying your business entitlements...
+        </p>
+      </div>
+    </div>
+  );
 }
 
 /* ================================================================
@@ -188,138 +398,123 @@ function getPriorityClasses(priority: BuyingPriority) {
 export default function BuyingAnalysisPage() {
   const app = useApplication();
 
+  const navigate = useNavigate();
+
   const {
     businessId,
     branchId,
   } = useBusinessContext();
 
-  if(!branchId){
-    throw new Error("BusinessId does not exists in BuyingAnalysis")
-  }
+  const subscription = useSubscriptionAccess();
 
   const [range, setRange] = useState<RangeKey>("30d");
 
   const [rows, setRows] = useState<BuyingAnalysisRow[]>([]);
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   const [error, setError] = useState<string | null>(null);
 
+  /* ==============================================================
+     SUBSCRIPTION AUTHORIZATION
+  ============================================================== */
+
+  const subscriptionLoading =
+    subscription.isLoading ||
+    subscription.status === "LOADING" ||
+    subscription.status === "UNVERIFIED";
+
+  const hasBuyingIntelligence =
+    subscription.can("advanced_analytics");
+
+  const isBranchLevel = Boolean(branchId);
+
+  /*
+   * Never run analytics before subscription authorization.
+   *
+   * A missing paid subscription should produce a free-tier
+   * snapshot. The feature check then denies premium analytics.
+   */
+
+  const canAccessAnalysis =
+    !subscriptionLoading &&
+    subscription.isVerified &&
+    subscription.canRead &&
+    hasBuyingIntelligence;
+
+  /* ==============================================================
+     LOAD ANALYSIS
+  ============================================================== */
+
   const load = useCallback(async () => {
-    if (!businessId) return;
+    if (!businessId || !branchId) {
+      setRows([]);
+      return;
+    }
 
     try {
       setLoading(true);
-
       setError(null);
 
       const current = getRange(range);
 
-      /*
-       * Previous period has the same duration immediately
-       * before the current period.
-       *
-       * This gives the SQL query a proper period-over-period
-       * comparison.
-       */
-
       let currentStart: number;
+      let currentEnd: number;
+      let previousStart: number;
+      let previousEnd: number;
 
-let currentEnd: number;
+      if (range === "all") {
+        const now = Date.now();
 
-let previousStart: number;
+        currentStart = new Date(2000, 0, 1).getTime();
+        currentEnd = now;
 
-let previousEnd: number;
+        previousStart = new Date(1990, 0, 1).getTime();
+        previousEnd = currentStart;
+      } else {
+        const days = current.days;
 
-if (range === "all") {
+        const currentStartDate = new Date(current.from!);
 
-  const now = Date.now();
+        const previousEndDate = new Date(currentStartDate);
 
-  currentStart = new Date(
-
-    2000,
-
-    0,
-
-    1
-
-  ).getTime();
-
-  currentEnd = now;
-
-  previousStart = new Date(
-
-    1990,
-
-    0,
-
-    1
-
-  ).getTime();
-
-  previousEnd = currentStart;
-
-} else {
-
-  const days = current.days;
-
-  const currentStartDate =
-
-    new Date(current.from!);
-
-  const previousEndDate =
-
-    new Date(currentStartDate);
-
-  previousEndDate.setMilliseconds(
-
-    previousEndDate.getMilliseconds() - 1
-
-  );
-
-  const previousStartDate =
-
-    new Date(previousEndDate);
-
-  previousStartDate.setDate(
-
-    previousStartDate.getDate() - days + 1
-
-  );
-
-  currentStart = current.from!;
-
-  currentEnd = current.to!;
-
-  previousStart =
-
-    startOfDay(previousStartDate);
-
-  previousEnd =
-
-    previousEndDate.getTime();
-
-}     const days = current.days;
-
-      const result =
-        await app.sales.buyAnalysis({
-          businessId,
-          branchId ,
-          currentStart,
-          currentEnd,
-          previousStart,
-          previousEnd,
-          currentDays: days,
-          previousDays: days
-         }
+        previousEndDate.setMilliseconds(
+          previousEndDate.getMilliseconds() - 1
         );
-      if(!result){
-        throw new Error("result in BuyingAnalysis")
+
+        const previousStartDate = new Date(previousEndDate);
+
+        previousStartDate.setDate(
+          previousStartDate.getDate() - days + 1
+        );
+
+        currentStart = current.from!;
+        currentEnd = current.to!;
+
+        previousStart = startOfDay(previousStartDate);
+        previousEnd = previousEndDate.getTime();
+      }
+
+      const days = current.days;
+
+      const result = await app.sales.buyAnalysis({
+        businessId,
+        branchId,
+        currentStart,
+        currentEnd,
+        previousStart,
+        previousEnd,
+        currentDays: days,
+        previousDays: days,
+      });
+
+      if (!result) {
+        throw new Error("Unable to retrieve buying analysis.");
       }
 
       setRows(result);
     } catch (err) {
-      console.error(err);
+      console.error("Buying analysis error:", err);
 
       setError(
         err instanceof Error
@@ -336,9 +531,42 @@ if (range === "all") {
     range,
   ]);
 
+  /* ==============================================================
+     EFFECT
+  ============================================================== */
+
   useEffect(() => {
+    /*
+     * Important:
+     * Do not call the analytics service unless the user has
+     * a verified entitlement.
+     */
+
+    if (!canAccessAnalysis) {
+      setRows([]);
+      setLoading(false);
+      setError(null);
+      return;
+    }
+
+    /*
+     * The current buying analysis query is branch-scoped.
+     * A business-level owner must select a branch before
+     * this particular query can execute.
+     */
+
+    if (!branchId) {
+      setRows([]);
+      setLoading(false);
+      return;
+    }
+
     load();
-  }, [load]);
+  }, [
+    canAccessAnalysis,
+    branchId,
+    load,
+  ]);
 
   /* ==============================================================
      DERIVED ANALYTICS
@@ -384,24 +612,112 @@ if (range === "all") {
   }, [criticalProducts]);
 
   /* ==============================================================
+     ACCESS STATES
+  ============================================================== */
+
+  if (subscriptionLoading) {
+    return <SubscriptionCheckingScreen />;
+  }
+
+  /*
+   * Invalid or revoked authorization must not be treated
+   * as an ordinary subscription upgrade situation.
+   */
+
+  if (
+    !subscription.isVerified ||
+    !subscription.canRead
+  ) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center bg-neutral-950 px-4 text-white">
+        <GlassCard className="max-w-md p-6 text-center">
+          <AlertTriangle className="mx-auto h-9 w-9 text-red-400" />
+
+          <h2 className="mt-4 text-lg font-semibold">
+            Access verification required
+          </h2>
+
+          <p className="mt-2 text-sm leading-6 text-gray-400">
+            BizTru could not verify your business access.
+            Reconnect or refresh your business authorization
+            before accessing this feature.
+          </p>
+
+          <GlassButton
+            variant="secondary"
+            className="mt-5 w-full"
+            onClick={() => window.location.reload()}
+          >
+            Refresh authorization
+          </GlassButton>
+        </GlassCard>
+      </div>
+    );
+  }
+
+  /*
+   * Premium feature is not included in the current
+   * business subscription.
+   */
+
+  if (!hasBuyingIntelligence) {
+    return (
+      <BuyingAnalysisAccessScreen
+        branchLevel={isBranchLevel}
+      />
+    );
+  }
+
+  /*
+   * This query currently requires branchId.
+   * Do not throw an application error for business-level owners.
+   */
+
+  if (!branchId) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center bg-neutral-950 px-4 text-white">
+        <GlassCard className="max-w-md p-6 text-center">
+          <Building2 className="mx-auto h-9 w-9 text-emerald-400" />
+
+          <h2 className="mt-4 text-lg font-semibold">
+            Select a branch
+          </h2>
+
+          <p className="mt-2 text-sm leading-6 text-gray-400">
+            Your subscription includes Buying Intelligence.
+            Select a branch to view its buying recommendations.
+          </p>
+
+          <GlassButton
+            variant="primary"
+            className="mt-5 w-full"
+            onClick={() => navigate("/owner/branches")}
+          >
+            View business branches
+          </GlassButton>
+        </GlassCard>
+      </div>
+    );
+  }
+
+  /* ==============================================================
      RENDER
   ============================================================== */
 
   return (
     <div className="min-h-screen bg-neutral-950 pb-28 text-white">
+
       {/* ==========================================================
           HEADER
       =========================================================== */}
 
       <header className="sticky top-0 z-40 border-b border-white/10 bg-neutral-950/80 backdrop-blur-2xl">
         <div className="px-4 pb-3 pt-4">
+
           <div className="flex items-center justify-between">
             <div>
               <h1 className="flex items-center gap-2.5 text-xl font-semibold">
-                <GlassIcon
-                  size="sm"
-                  variant="primary"
-                >
+                <GlassIcon size="sm" variant="primary">
                   <ShoppingCart className="h-4 w-4" />
                 </GlassIcon>
 
@@ -434,22 +750,10 @@ if (range === "all") {
           <div className="mt-4 flex gap-2 overflow-x-auto no-scrollbar">
             {(
               [
-                {
-                  key: "today",
-                  label: "Today",
-                },
-                {
-                  key: "7d",
-                  label: "7 days",
-                },
-                {
-                  key: "30d",
-                  label: "30 days",
-                },
-                {
-                  key: "all",
-                  label: "All time",
-                },
+                { key: "today", label: "Today" },
+                { key: "7d", label: "7 days" },
+                { key: "30d", label: "30 days" },
+                { key: "all", label: "All time" },
               ] as {
                 key: RangeKey;
                 label: string;
@@ -458,9 +762,7 @@ if (range === "all") {
               <button
                 key={item.key}
                 type="button"
-                onClick={() =>
-                  setRange(item.key)
-                }
+                onClick={() => setRange(item.key)}
                 className={cn(
                   "whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs transition",
                   range === item.key
@@ -476,9 +778,8 @@ if (range === "all") {
       </header>
 
       <main className="space-y-5 px-4 pt-4">
-        {/* ========================================================
-            ERROR
-        ========================================================= */}
+
+        {/* ERROR */}
 
         {error && (
           <GlassCard className="border-red-500/20 bg-red-500/5 p-4">
@@ -498,9 +799,7 @@ if (range === "all") {
           </GlassCard>
         )}
 
-        {/* ========================================================
-            KPI
-        ========================================================= */}
+        {/* KPI */}
 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <MetricCard
@@ -511,9 +810,7 @@ if (range === "all") {
                 : String(criticalProducts.length)
             }
             trend="Score ≥ 85"
-            icon={
-              <Zap className="h-5 w-5" />
-            }
+            icon={<Zap className="h-5 w-5" />}
           />
 
           <MetricCard
@@ -524,9 +821,7 @@ if (range === "all") {
                 : String(highDemandProducts.length)
             }
             trend="Growth > 15%"
-            icon={
-              <TrendingUp className="h-5 w-5" />
-            }
+            icon={<TrendingUp className="h-5 w-5" />}
           />
 
           <MetricCard
@@ -537,9 +832,7 @@ if (range === "all") {
                 : String(lowStockProducts.length)
             }
             trend="At / below reorder"
-            icon={
-              <Package className="h-5 w-5" />
-            }
+            icon={<Package className="h-5 w-5" />}
           />
 
           <MetricCard
@@ -547,20 +840,14 @@ if (range === "all") {
             value={
               loading
                 ? "…"
-                : formatNaira(
-                    totalPotentialProfit
-                  )
+                : formatNaira(totalPotentialProfit)
             }
             trend="Top buy-now items"
-            icon={
-              <Wallet className="h-5 w-5" />
-            }
+            icon={<Wallet className="h-5 w-5" />}
           />
         </div>
 
-        {/* ========================================================
-            BUYING DECISION SUMMARY
-        ========================================================= */}
+        {/* BUYING DECISION SUMMARY */}
 
         {!loading && sortedRows.length > 0 && (
           <GlassCard
@@ -589,9 +876,7 @@ if (range === "all") {
               <DecisionStat
                 label="Buy now"
                 value={criticalProducts.length}
-                icon={
-                  <Zap className="h-3.5 w-3.5" />
-                }
+                icon={<Zap className="h-3.5 w-3.5" />}
               />
 
               <DecisionStat
@@ -603,9 +888,7 @@ if (range === "all") {
                       r.buyingScore < 85
                   ).length
                 }
-                icon={
-                  <ArrowUp className="h-3.5 w-3.5" />
-                }
+                icon={<ArrowUp className="h-3.5 w-3.5" />}
               />
 
               <DecisionStat
@@ -615,17 +898,13 @@ if (range === "all") {
                     (r) => r.buyingScore < 70
                   ).length
                 }
-                icon={
-                  <BarChart3 className="h-3.5 w-3.5" />
-                }
+                icon={<BarChart3 className="h-3.5 w-3.5" />}
               />
             </div>
           </GlassCard>
         )}
 
-        {/* ========================================================
-            BUYING QUEUE
-        ========================================================= */}
+        {/* BUYING QUEUE */}
 
         <section>
           <div className="mb-3 flex items-end justify-between">
@@ -692,12 +971,9 @@ function BuyingProductCard({
   row,
   rank,
 }: BuyingProductCardProps) {
-  const priority = getPriority(
-    row.buyingScore
-  );
+  const priority = getPriority(row.buyingScore);
 
-  const classes =
-    getPriorityClasses(priority);
+  const classes = getPriorityClasses(priority);
 
   const stockPressure =
     row.reorderLevel > 0
@@ -705,42 +981,34 @@ function BuyingProductCard({
           100,
           Math.max(
             0,
-            ((row.reorderLevel -
-              row.currentStock) /
+            ((row.reorderLevel - row.currentStock) /
               row.reorderLevel) *
               100
           )
         )
       : 0;
 
-  const growthPercent =
-    row.demandGrowth * 100;
+  const growthPercent = row.demandGrowth * 100;
 
   return (
     <GlassCard
       className={cn(
         "overflow-hidden transition",
-        priority === "critical" &&
-          "border-red-500/20"
+        priority === "critical" && "border-red-500/20"
       )}
     >
       <div className="p-4">
-        {/* TOP */}
 
         <div className="flex items-start gap-3">
-          {/* RANK */}
 
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/5 text-xs font-bold text-gray-400">
             #{rank}
           </div>
 
-          {/* PRODUCT */}
-
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <p className="truncate text-sm font-semibold text-white">
-                {row.productName ||
-                  row.productId}
+                {row.productName || row.productId}
               </p>
 
               <span
@@ -749,31 +1017,18 @@ function BuyingProductCard({
                   classes.badge
                 )}
               >
-                {getPriorityLabel(
-                  priority
-                )}
+                {getPriorityLabel(priority)}
               </span>
             </div>
 
             <p className="mt-1 text-[10px] text-gray-500">
-              {formatNumber(row.unitsSold)} units
-              sold ·{" "}
-              {formatNumber(
-                row.salesVelocity
-              )}
-              /day
+              {formatNumber(row.unitsSold)} units sold ·{" "}
+              {formatNumber(row.salesVelocity)}/day
             </p>
           </div>
 
-          {/* SCORE */}
-
           <div className="shrink-0 text-right">
-            <p
-              className={cn(
-                "text-xl font-bold",
-                classes.score
-              )}
-            >
+            <p className={cn("text-xl font-bold", classes.score)}>
               {row.buyingScore?.toFixed(0) ?? 0}
             </p>
 
@@ -782,8 +1037,6 @@ function BuyingProductCard({
             </p>
           </div>
         </div>
-
-        {/* SCORE BAR */}
 
         <div className="mt-4">
           <div className="h-1.5 overflow-hidden rounded-full bg-white/5">
@@ -795,38 +1048,27 @@ function BuyingProductCard({
               style={{
                 width: `${Math.min(
                   100,
-                  Math.max(
-                    0,
-                    row.buyingScore
-                  )
+                  Math.max(0, row.buyingScore)
                 )}%`,
               }}
             />
           </div>
         </div>
 
-        {/* METRICS */}
-
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <MiniMetric
             label="Stock"
-            value={formatNumber(
-              row.currentStock
-            )}
+            value={formatNumber(row.currentStock)}
           />
 
           <MiniMetric
             label="Reorder"
-            value={formatNumber(
-              row.reorderLevel
-            )}
+            value={formatNumber(row.reorderLevel)}
           />
 
           <MiniMetric
             label="Profit velocity"
-            value={formatNaira(
-              row.grossProfitVelocity
-            )}
+            value={formatNaira(row.grossProfitVelocity)}
           />
 
           <MiniMetric
@@ -836,24 +1078,22 @@ function BuyingProductCard({
                 ? `+${growthPercent.toFixed(0)}%`
                 : `${growthPercent.toFixed(0)}%`
             }
-            positive={
-              growthPercent > 0
-            }
+            positive={growthPercent > 0}
           />
         </div>
 
-        {/* INVENTORY PRESSURE */}
-
         <div className="mt-4">
-        <div className="mb-1.5 flex items-center justify-between">
-          <span className="text-[10px] text-gray-500">
-            Inventory pressure
-          </span>
+          <div className="mb-1.5 flex items-center justify-between">
+            <span className="text-[10px] text-gray-500">
+              Inventory pressure
+            </span>
 
-          <span className="text-[10px] text-gray-400">
-            {Number(row.inventoryPressureScore ?? 0).toFixed(0)}%
-          </span>
-        </div>
+            <span className="text-[10px] text-gray-400">
+              {Number(
+                row.inventoryPressureScore ?? 0
+              ).toFixed(0)}%
+            </span>
+          </div>
 
           <div className="h-1 overflow-hidden rounded-full bg-white/5">
             <div
@@ -866,16 +1106,11 @@ function BuyingProductCard({
                     : "bg-emerald-500"
               )}
               style={{
-                width: `${Math.min(
-                  100,
-                  stockPressure
-                )}%`,
+                width: `${Math.min(100, stockPressure)}%`,
               }}
             />
           </div>
         </div>
-
-        {/* REASON */}
 
         <div className="mt-4 rounded-xl border border-white/5 bg-white/2.5 p-3">
           <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-gray-600">
@@ -885,40 +1120,31 @@ function BuyingProductCard({
           <div className="grid grid-cols-2 gap-x-4 gap-y-2">
             <ScoreReason
               label="Sales velocity"
-              score={
-                row.salesVelocityScore
-              }
+              score={row.salesVelocityScore}
             />
 
             <ScoreReason
               label="Profit velocity"
-              score={
-                row.grossProfitVelocityScore
-              }
+              score={row.grossProfitVelocityScore}
             />
 
             <ScoreReason
               label="Demand trend"
-              score={
-                row.demandTrendScore
-              }
+              score={row.demandTrendScore}
             />
 
             <ScoreReason
               label="Stock pressure"
-              score={
-                row.inventoryPressureScore
-              }
+              score={row.inventoryPressureScore}
             />
 
             <ScoreReason
               label="Confidence"
-              score={
-                row.confidenceScore
-              }
+              score={row.confidenceScore}
             />
           </div>
         </div>
+
       </div>
     </GlassCard>
   );
@@ -1005,28 +1231,26 @@ function ScoreReason({
 function BuyingSkeleton() {
   return (
     <div className="space-y-2.5">
-      {Array.from({ length: 6 }).map(
-        (_, index) => (
-          <GlassCard
-            key={index}
-            className="animate-pulse p-4"
-          >
-            <div className="flex gap-3">
-              <div className="h-8 w-8 rounded-xl bg-white/5" />
+      {Array.from({ length: 6 }).map((_, index) => (
+        <GlassCard
+          key={index}
+          className="animate-pulse p-4"
+        >
+          <div className="flex gap-3">
+            <div className="h-8 w-8 rounded-xl bg-white/5" />
 
-              <div className="flex-1 space-y-2">
-                <div className="h-4 w-40 rounded bg-white/5" />
+            <div className="flex-1 space-y-2">
+              <div className="h-4 w-40 rounded bg-white/5" />
 
-                <div className="h-3 w-24 rounded bg-white/5" />
+              <div className="h-3 w-24 rounded bg-white/5" />
 
-                <div className="mt-4 h-1.5 w-full rounded bg-white/5" />
-              </div>
-
-              <div className="h-8 w-10 rounded bg-white/5" />
+              <div className="mt-4 h-1.5 w-full rounded bg-white/5" />
             </div>
-          </GlassCard>
-        )
-      )}
+
+            <div className="h-8 w-10 rounded bg-white/5" />
+          </div>
+        </GlassCard>
+      ))}
     </div>
   );
 }

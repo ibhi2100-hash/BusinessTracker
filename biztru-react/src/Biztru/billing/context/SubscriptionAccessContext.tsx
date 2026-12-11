@@ -1,94 +1,210 @@
-
 import {
   createContext,
+  useCallback,
   useContext,
+  useEffect,
   useMemo,
-  type ReactNode,
+  useState,
 } from "react";
 
 import type {
+  ReactNode,
+} from "react";
+
+import type {
+  AuthorizationOperation,
   SubscriptionAccess,
   SubscriptionAuthorizationSnapshot,
   SubscriptionFeature,
   SubscriptionLimit,
-  AuthorizationOperation,
 } from "../contracts/SubscriptionAuthorization";
 
+export interface SubscriptionAccessContextValue
+  extends SubscriptionAccess {
+  refresh(): Promise<void>;
+}
+
 interface SubscriptionAccessProviderProps {
-  snapshot: SubscriptionAuthorizationSnapshot;
   children: ReactNode;
+
+  loadSnapshot: () => Promise<
+    SubscriptionAuthorizationSnapshot
+  >;
 }
 
 const SubscriptionAccessContext =
-  createContext<SubscriptionAccess | null>(null);
+  createContext<SubscriptionAccessContextValue | null>(
+    null
+  );
+
+function createLoadingSnapshot(): SubscriptionAuthorizationSnapshot {
+  return {
+    status: "LOADING",
+    accessMode: "RESTRICTED",
+
+    businessId: "",
+    branchId: "",
+    deviceId: "",
+
+    subscriptionId: null,
+
+    isVerified: false,
+    isOffline: false,
+
+    canRead: false,
+    canMutate: false,
+
+    leaseStatus: "MISSING",
+
+    leaseExpiresAt: null,
+    gracePeriodEnd: null,
+
+    features: {} as SubscriptionAuthorizationSnapshot["features"],
+    limits: {} as SubscriptionAuthorizationSnapshot["limits"],
+
+    evaluatedAt: Date.now(),
+  };
+}
 
 export function SubscriptionAccessProvider({
-  snapshot,
   children,
+  loadSnapshot,
 }: SubscriptionAccessProviderProps) {
+  const [snapshot, setSnapshot] =
+    useState<SubscriptionAuthorizationSnapshot>(
+      createLoadingSnapshot
+    );
 
-  const value = useMemo<SubscriptionAccess>(() => {
+  const [isLoading, setIsLoading] =
+    useState(true);
 
-    const featureEnabled = (
-      key: SubscriptionFeature
-    ): boolean => {
-      return (
-        snapshot.canRead &&
-        snapshot.features[key]?.enabled === true
+  const [loadError, setLoadError] =
+    useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError(null);
+
+    try {
+      const result = await loadSnapshot();
+
+      setSnapshot(result);
+    } catch (error) {
+      setLoadError(
+        error instanceof Error
+          ? error.message
+          : "Unable to load subscription authorization."
       );
-    };
 
-    const getLimit = (
-      key: SubscriptionLimit
-    ): number => {
-      return snapshot.limits[key]?.limit ?? 0;
-    };
+      /*
+       * Fail closed. Do not retain stale paid access
+       * after an authorization refresh failure.
+       */
+      setSnapshot({
+        ...createLoadingSnapshot(),
+        status: "UNVERIFIED",
+        accessMode: "RESTRICTED",
+        reason: "Authorization could not be refreshed.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  }, [loadSnapshot]);
 
-    const getUsage = (
-      key: SubscriptionLimit
-    ): number => {
-      return snapshot.limits[key]?.usage ?? 0;
-    };
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
 
-    const getRemaining = (
-      key: SubscriptionLimit
-    ): number => {
-      return snapshot.limits[key]?.remaining ?? 0;
-    };
-
-    const canCreate = (
-      key: SubscriptionLimit
-    ): boolean => {
-      const resource = snapshot.limits[key];
-
-      return (
-        snapshot.isVerified &&
-        snapshot.canMutate &&
-        !!resource &&
-        !resource.reached
-      );
-    };
-
-    const canPerform = (
-      operation: AuthorizationOperation,
-      feature?: SubscriptionFeature,
-      limit?: SubscriptionLimit,
-    ): boolean => {
-
-      if (!snapshot.isVerified) {
+  const can = useCallback(
+    (feature: SubscriptionFeature): boolean => {
+      if (
+        isLoading ||
+        !snapshot.isVerified ||
+        !snapshot.canRead ||
+        snapshot.accessMode === "RESTRICTED"
+      ) {
         return false;
       }
 
+      return snapshot.features[feature]?.enabled === true;
+    },
+    [isLoading, snapshot]
+  );
+
+  const limit = useCallback(
+    (key: SubscriptionLimit): number => {
+      return snapshot.limits[key]?.limit ?? 0;
+    },
+    [snapshot]
+  );
+
+  const usage = useCallback(
+    (key: SubscriptionLimit): number => {
+      return snapshot.limits[key]?.usage ?? 0;
+    },
+    [snapshot]
+  );
+
+  const remaining = useCallback(
+    (key: SubscriptionLimit): number => {
+      return snapshot.limits[key]?.remaining ?? 0;
+    },
+    [snapshot]
+  );
+
+  const canCreate = useCallback(
+    (key: SubscriptionLimit): boolean => {
       if (
-        feature &&
-        !featureEnabled(feature)
+        isLoading ||
+        !snapshot.isVerified ||
+        !snapshot.canMutate ||
+        snapshot.accessMode === "RESTRICTED"
+      ) {
+        return false;
+      }
+
+      const state = snapshot.limits[key];
+
+      if (!state) {
+        return false;
+      }
+
+      return state.remaining > 0;
+    },
+    [isLoading, snapshot]
+  );
+
+  const canPerform = useCallback(
+    (
+      operation: AuthorizationOperation,
+      feature?: SubscriptionFeature,
+      resourceLimit?: SubscriptionLimit
+    ): boolean => {
+      if (
+        isLoading ||
+        !snapshot.isVerified ||
+        snapshot.accessMode === "RESTRICTED"
       ) {
         return false;
       }
 
       if (
+        !snapshot.canRead &&
+        operation !== "CREATE" &&
+        operation !== "UPDATE" &&
+        operation !== "DELETE"
+      ) {
+        return false;
+      }
+
+      if (feature && !can(feature)) {
+        return false;
+      }
+
+      if (
         operation === "READ" ||
-        operation === "EXPORT"
+        operation === "EXPORT" ||
+        operation === "SYNC"
       ) {
         return snapshot.canRead;
       }
@@ -99,56 +215,65 @@ export function SubscriptionAccessProvider({
 
       if (
         operation === "CREATE" &&
-        limit
+        resourceLimit
       ) {
-        return canCreate(limit);
+        return canCreate(resourceLimit);
       }
 
       return true;
-    };
+    },
+    [
+      isLoading,
+      snapshot,
+      can,
+      canCreate,
+    ]
+  );
 
-    return {
+  const value = useMemo<SubscriptionAccessContextValue>(
+    () => ({
       snapshot,
 
       status: snapshot.status,
+      accessMode: snapshot.accessMode,
 
-      isLoading:
-        snapshot.status === "LOADING",
-
+      isLoading,
       isVerified: snapshot.isVerified,
-
       isOffline: snapshot.isOffline,
 
       canRead: snapshot.canRead,
-
       canMutate: snapshot.canMutate,
 
-      can: featureEnabled,
-
-      limit: getLimit,
-
-      usage: getUsage,
-
-      remaining: getRemaining,
-
+      can,
+      limit,
+      usage,
+      remaining,
       canCreate,
-
       canPerform,
-    };
 
-  }, [snapshot]);
+      refresh,
+    }),
+    [
+      snapshot,
+      isLoading,
+      can,
+      limit,
+      usage,
+      remaining,
+      canCreate,
+      canPerform,
+      refresh,
+    ]
+  );
 
   return (
-    <SubscriptionAccessContext.Provider
-      value={value}
-    >
+    <SubscriptionAccessContext.Provider value={value}>
       {children}
     </SubscriptionAccessContext.Provider>
   );
 }
 
-export function useSubscriptionAccess(): SubscriptionAccess {
-
+export function useSubscriptionAccess() {
   const context = useContext(
     SubscriptionAccessContext
   );

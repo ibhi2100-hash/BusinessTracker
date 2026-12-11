@@ -1,10 +1,9 @@
-
 import type {
   BillingSubscriptionRecord,
   BillingEntitlementRecord,
   BillingPlanVersionRecord,
   BillingLeaseRecord,
-} from "../../services/ApplicationService/API/billing/billingplanApi"
+} from "../../services/ApplicationService/API/billing/billingplanApi";
 
 import {
   EntitlementEvaluationService,
@@ -16,11 +15,19 @@ import {
 
 import type {
   AuthorizationIdentity,
+  BusinessAccessMode,
+  FeatureMap,
+  LimitMap,
+  LeaseVerificationStatus,
   SubscriptionAccessStatus,
   SubscriptionAuthorizationSnapshot,
   SubscriptionFeature,
   SubscriptionLimit,
   SubscriptionUsageProvider,
+} from "../contracts/SubscriptionAuthorization";
+
+import {
+  FREE_PLAN_DEFAULTS,
 } from "../contracts/SubscriptionAuthorization";
 
 export interface BillingAccessInput {
@@ -45,6 +52,30 @@ export interface BillingGracePolicy {
   allowRead: boolean;
   allowMutation: boolean;
 }
+
+interface CommercialEvaluation {
+  status: SubscriptionAccessStatus;
+  usePaidEntitlements: boolean;
+  reason?: string;
+}
+
+const FEATURE_KEYS: SubscriptionFeature[] = [
+  "sales",
+  "inventory",
+  "advanced_reports",
+  "multi_branch",
+  "staff_management",
+  "financial_analytics",
+  "stock_transfers",
+  "advanced_analytics",
+];
+
+const LIMIT_KEYS: SubscriptionLimit[] = [
+  "max_staff",
+  "max_branches",
+  "max_products",
+  "max_devices",
+];
 
 export class BillingAccessService {
   private readonly entitlementEvaluator =
@@ -72,7 +103,6 @@ export class BillingAccessService {
   async evaluate(
     input: BillingAccessInput
   ): Promise<SubscriptionAuthorizationSnapshot> {
-
     const {
       identity,
       subscription,
@@ -84,121 +114,324 @@ export class BillingAccessService {
       localTime = Date.now(),
     } = input;
 
-    const empty = (
+    const now =
+      trustedServerTime ?? localTime;
+
+    /*
+     * ======================================================
+     * SNAPSHOT HELPERS
+     * ======================================================
+     */
+
+    const createFeatures = (
+      enabled: Record<SubscriptionFeature, boolean>
+    ): FeatureMap => {
+      const result = {} as FeatureMap;
+
+      for (const key of FEATURE_KEYS) {
+        result[key] = {
+          key,
+          enabled: enabled[key],
+          source: "NONE",
+        };
+      }
+
+      return result;
+    };
+
+    const createLimits = async (
+      values: Record<SubscriptionLimit, number>
+    ): Promise<LimitMap> => {
+      const usage = await this.usageProvider.getUsage(
+        identity.businessId,
+        identity.branchId
+      );
+
+      const result = {} as LimitMap;
+
+      for (const key of LIMIT_KEYS) {
+        const limit = values[key];
+
+        const currentUsage = Math.max(
+          0,
+          usage[key] ?? 0
+        );
+
+        result[key] = {
+          key,
+          limit,
+          usage: currentUsage,
+          remaining: Math.max(
+            0,
+            limit - currentUsage
+          ),
+          reached: currentUsage >= limit,
+        };
+      }
+
+      return result;
+    };
+
+    const buildSnapshot = async (options: {
+      status: SubscriptionAccessStatus;
+      accessMode: BusinessAccessMode;
+
+      subscriptionId: string | null;
+
+      isVerified: boolean;
+      canRead: boolean;
+      canMutate: boolean;
+
+      leaseStatus: LeaseVerificationStatus;
+
+      features: FeatureMap;
+
+      limits: Record<SubscriptionLimit, number>;
+
+      reason?: string;
+    }): Promise<SubscriptionAuthorizationSnapshot> => {
+      return {
+        status: options.status,
+        accessMode: options.accessMode,
+
+        businessId: identity.businessId,
+        branchId: identity.branchId,
+        deviceId: identity.deviceId,
+
+        subscriptionId: options.subscriptionId,
+
+        isVerified: options.isVerified,
+        isOffline,
+
+        canRead: options.canRead,
+        canMutate: options.canMutate,
+
+        leaseStatus: options.leaseStatus,
+
+        leaseExpiresAt: lease?.expiresAt ?? null,
+        gracePeriodEnd:
+          subscription?.gracePeriodEnd ??
+          lease?.gracePeriodEnd ??
+          null,
+
+        features: options.features,
+
+        limits: await createLimits(options.limits),
+
+        evaluatedAt: now,
+
+        reason: options.reason,
+      };
+    };
+
+    const freeEntitlements =
+      this.entitlementEvaluator.evaluate({
+        now,
+        subscriptionId: null,
+        entitlements: [],
+        planVersion: null,
+      });
+
+    const freeFeatures =
+      freeEntitlements.features;
+
+    const freeLimits =
+      freeEntitlements.limits;
+
+    /*
+     * ======================================================
+     * RESTRICTED SNAPSHOT
+     * ======================================================
+     */
+
+    const restricted = async (
       status: SubscriptionAccessStatus,
       reason: string,
-    ): SubscriptionAuthorizationSnapshot => ({
-      status,
+      leaseStatus: LeaseVerificationStatus
+    ) => {
+      return buildSnapshot({
+        status,
+        accessMode: "RESTRICTED",
 
-      businessId: identity.businessId,
-      branchId: identity.branchId,
-      deviceId: identity.deviceId,
+        subscriptionId: subscription?.id ?? null,
 
-      subscriptionId: subscription?.id ?? null,
+        isVerified: false,
+        canRead: false,
+        canMutate: false,
 
-      isVerified: false,
-      isOffline,
+        leaseStatus,
 
-      canRead: false,
-      canMutate: false,
+        features: createFeatures(
+          Object.fromEntries(
+            FEATURE_KEYS.map(key => [key, false])
+          ) as Record<SubscriptionFeature, boolean>
+        ),
 
-      leaseStatus: "MISSING",
+        limits: freeLimits,
 
-      leaseExpiresAt: lease?.expiresAt ?? null,
-      gracePeriodEnd: lease?.gracePeriodEnd ?? null,
+        reason,
+      });
+    };
 
-      features: {},
-      limits: {},
+    /*
+     * ======================================================
+     * BUSINESS IDENTITY
+     * ======================================================
+     */
 
-      evaluatedAt: localTime,
-
-      reason,
-    });
-
-    /* ====================================================== */
-    /* SUBSCRIPTION EXISTENCE                                 */
-    /* ====================================================== */
-
-    if (!subscription) {
-      return empty(
-        "NO_SUBSCRIPTION",
-        "No subscription is available for this business."
+    if (
+      !identity.businessId ||
+      !identity.branchId ||
+      !identity.deviceId
+    ) {
+      return restricted(
+        "UNVERIFIED",
+        "Business, branch or device identity is missing.",
+        "INVALID"
       );
     }
+
+    /*
+     * ======================================================
+     * NO SUBSCRIPTION
+     * ======================================================
+     *
+     * A business without a paid subscription is not
+     * an unauthorized business.
+     *
+     * Its access comes from the free plan.
+     */
+
+    if (!subscription) {
+      return buildSnapshot({
+        status: "NO_SUBSCRIPTION",
+        accessMode: "FREE",
+
+        subscriptionId: null,
+
+        isVerified: true,
+        canRead: true,
+        canMutate: true,
+
+        leaseStatus: "MISSING",
+
+        features: freeFeatures,
+        limits: freeLimits,
+
+        reason: "Business is operating on the free plan.",
+      });
+    }
+
+    /*
+     * ======================================================
+     * SUBSCRIPTION IDENTITY
+     * ======================================================
+     */
 
     if (
       subscription.businessId !== identity.businessId
     ) {
-      return empty(
+      return restricted(
         "UNVERIFIED",
-        "Subscription business identity mismatch."
+        "Subscription business identity mismatch.",
+        "INVALID"
       );
     }
 
-    /* ====================================================== */
-    /* SUBSCRIPTION PERIOD                                    */
-    /* ====================================================== */
+    /*
+     * ======================================================
+     * COMMERCIAL SUBSCRIPTION STATUS
+     * ======================================================
+     */
 
-    const now =
-      trustedServerTime ?? localTime;
+    const commercial =
+      this.evaluateCommercialStatus(
+        subscription,
+        now
+      );
 
-    const periodEnded =
-      subscription.currentPeriodEnd !== null &&
-      now > subscription.currentPeriodEnd;
+    /*
+     * ======================================================
+     * SUSPENDED SUBSCRIPTION
+     * ======================================================
+     */
 
-    let commercialStatus: SubscriptionAccessStatus;
-
-    switch (subscription.status) {
-      case "ACTIVE":
-      case "TRIALING":
-        commercialStatus = periodEnded
-          ? "EXPIRED"
-          : "ACTIVE";
-        break;
-
-      case "PAST_DUE":
-      case "GRACE_PERIOD":
-        commercialStatus =
-          subscription.gracePeriodEnd !== null &&
-          now <= subscription.gracePeriodEnd
-            ? "GRACE"
-            : "EXPIRED";
-        break;
-
-      case "SUSPENDED":
-        commercialStatus = "SUSPENDED";
-        break;
-
-      case "EXPIRED":
-      case "CANCELLED":
-        commercialStatus =
-          subscription.cancelAtPeriodEnd &&
-          subscription.currentPeriodEnd !== null &&
-          now <= subscription.currentPeriodEnd
-            ? "ACTIVE"
-            : "EXPIRED";
-        break;
-
-      case "PENDING":
-      default:
-        commercialStatus = "UNVERIFIED";
-        break;
-    }
-
-    if (
-      commercialStatus === "EXPIRED" ||
-      commercialStatus === "SUSPENDED" ||
-      commercialStatus === "UNVERIFIED"
-    ) {
-      return empty(
-        commercialStatus,
-        `Subscription status: ${subscription.status}`
+    if (commercial.status === "SUSPENDED") {
+      return restricted(
+        "SUSPENDED",
+        commercial.reason ??
+          "This subscription has been suspended.",
+        lease?.status === "REVOKED"
+          ? "REVOKED"
+          : "MISSING"
       );
     }
 
-    /* ====================================================== */
-    /* LEASE VERIFICATION                                     */
-    /* ====================================================== */
+    /*
+     * ======================================================
+     * UNVERIFIED / PENDING SUBSCRIPTION
+     * ======================================================
+     *
+     * Pending payment does not grant paid entitlements.
+     * The business can still use its free plan.
+     */
+
+    if (commercial.status === "UNVERIFIED") {
+      return buildSnapshot({
+        status: "UNVERIFIED",
+        accessMode: "FREE",
+
+        subscriptionId: subscription.id,
+
+        isVerified: true,
+        canRead: true,
+        canMutate: true,
+
+        leaseStatus: "MISSING",
+
+        features: freeFeatures,
+        limits: freeLimits,
+
+        reason:
+          "Paid subscription is not active. Free access remains available.",
+      });
+    }
+
+    /*
+     * ======================================================
+     * EXPIRED SUBSCRIPTION
+     * ======================================================
+     */
+
+    if (!commercial.usePaidEntitlements) {
+      return buildSnapshot({
+        status: "EXPIRED",
+        accessMode: "FREE",
+
+        subscriptionId: subscription.id,
+
+        isVerified: true,
+        canRead: true,
+        canMutate: true,
+
+        leaseStatus:
+          lease?.status === "REVOKED"
+            ? "REVOKED"
+            : "EXPIRED",
+
+        features: freeFeatures,
+        limits: freeLimits,
+
+        reason:
+          "Paid subscription has expired. Business is operating on the free plan.",
+      });
+    }
+
+    /*
+     * ======================================================
+     * PAID LEASE VERIFICATION
+     * ======================================================
+     */
 
     const leaseResult =
       await this.leaseVerifier.verify({
@@ -208,126 +441,240 @@ export class BillingAccessService {
         localTime,
       });
 
-    if (!leaseResult.valid) {
-      return {
-        ...empty(
-          leaseResult.status === "REVOKED"
-            ? "REVOKED"
-            : "UNVERIFIED",
-          leaseResult.reason ?? "Device lease is invalid."
-        ),
-        leaseStatus: leaseResult.status,
-      };
-    }
+    /*
+     * A revoked or invalid lease is a device security
+     * problem, not a subscription downgrade.
+     */
 
     if (
-      lease?.subscriptionId !== subscription.id
+      leaseResult.status === "REVOKED" ||
+      leaseResult.status === "INVALID"
     ) {
-      return {
-        ...empty(
-          "UNVERIFIED",
-          "Lease does not belong to the current subscription."
-        ),
-        leaseStatus: "INVALID",
-      };
+      return restricted(
+        leaseResult.status === "REVOKED"
+          ? "REVOKED"
+          : "UNVERIFIED",
+        leaseResult.reason ??
+          "Device authorization is invalid.",
+        leaseResult.status
+      );
     }
 
-    /* ====================================================== */
-    /* EFFECTIVE ENTITLEMENTS                                 */
-    /* ====================================================== */
+    /*
+     * Missing or expired paid lease:
+     * do not grant paid entitlements.
+     * Fall back to the free plan.
+     */
+
+    if (
+      !leaseResult.valid &&
+      (
+        leaseResult.status === "MISSING" ||
+        leaseResult.status === "EXPIRED"
+      )
+    ) {
+      return buildSnapshot({
+        status: "EXPIRED",
+        accessMode: "FREE",
+
+        subscriptionId: subscription.id,
+
+        isVerified: true,
+        canRead: true,
+        canMutate: true,
+
+        leaseStatus: leaseResult.status,
+
+        features: freeFeatures,
+        limits: freeLimits,
+
+        reason:
+          leaseResult.reason ??
+          "Paid device lease is unavailable. Business is operating on the free plan.",
+      });
+    }
+
+    /*
+     * ======================================================
+     * LEASE SUBSCRIPTION BINDING
+     * ======================================================
+     */
+
+    if (
+      !lease ||
+      lease.subscriptionId !== subscription.id
+    ) {
+      return restricted(
+        "UNVERIFIED",
+        "Device lease does not belong to the current subscription.",
+        "INVALID"
+      );
+    }
+
+    /*
+     * ======================================================
+     * PAID ENTITLEMENT EVALUATION
+     * ======================================================
+     */
 
     const evaluated =
       this.entitlementEvaluator.evaluate({
-        now,
+        now:
+          leaseResult.trustedServerTime ?? now,
+
         subscriptionId: subscription.id,
+
         entitlements,
         planVersion,
+
+        baseline: {
+          features: {
+            ...FREE_PLAN_DEFAULTS.features,
+          },
+
+          limits: {
+            ...FREE_PLAN_DEFAULTS.limits,
+          },
+        },
       });
 
-    /* ====================================================== */
-    /* RESOURCE USAGE                                        */
-    /* ====================================================== */
+    /*
+     * ======================================================
+     * FINAL ACCESS MODE
+     * ======================================================
+     */
 
-    const usage = await this.usageProvider.getUsage(
-      identity.businessId,
-      identity.branchId
-    );
-
-    const limits: Record<string, {
-      key: SubscriptionLimit;
-      limit: number;
-      usage: number;
-      remaining: number;
-      reached: boolean;
-    }> = {};
-
-    for (const key of [
-      "max_staff",
-      "max_branches",
-      "max_products",
-      "max_devices",
-    ] as const) {
-
-      const limit = evaluated.limits[key];
-      const currentUsage = usage[key] ?? 0;
-
-      limits[key] = {
-        key,
-        limit,
-        usage: currentUsage,
-        remaining: Math.max(0, limit - currentUsage),
-        reached: currentUsage >= limit,
-      };
-    }
-
-    /* ====================================================== */
-    /* FINAL STATUS                                           */
-    /* ====================================================== */
+    const isGrace =
+      commercial.status === "GRACE" ||
+      leaseResult.status === "GRACE";
 
     const status: SubscriptionAccessStatus =
-      leaseResult.status === "GRACE" ||
-      commercialStatus === "GRACE"
-        ? "GRACE"
-        : "ACTIVE";
+      isGrace ? "GRACE" : "ACTIVE";
 
     const canRead =
-      status === "ACTIVE" ||
-      (
-        status === "GRACE" &&
-        this.gracePolicy.allowRead
-      );
+      !isGrace ||
+      this.gracePolicy.allowRead;
 
     const canMutate =
-      status === "ACTIVE" ||
-      (
-        status === "GRACE" &&
-        this.gracePolicy.allowMutation
-      );
+      !isGrace ||
+      this.gracePolicy.allowMutation;
 
-    return {
+    return buildSnapshot({
       status,
 
-      businessId: identity.businessId,
-      branchId: identity.branchId,
-      deviceId: identity.deviceId,
+      accessMode: isGrace
+        ? "GRACE"
+        : "SUBSCRIBED",
 
       subscriptionId: subscription.id,
 
       isVerified: true,
-      isOffline,
 
       canRead,
       canMutate,
 
       leaseStatus: leaseResult.status,
 
-      leaseExpiresAt: lease?.expiresAt ?? null,
-      gracePeriodEnd: lease?.gracePeriodEnd ?? null,
-
       features: evaluated.features,
-      limits,
+      limits: evaluated.limits,
 
-      evaluatedAt: now,
-    };
+      reason: isGrace
+        ? "Subscription or device lease is operating within its grace period."
+        : undefined,
+    });
+  }
+
+  /*
+   * ======================================================
+   * COMMERCIAL STATUS EVALUATION
+   * ======================================================
+   */
+
+  private evaluateCommercialStatus(
+    subscription: BillingSubscriptionRecord,
+    now: number
+  ): CommercialEvaluation {
+    const periodEnded =
+      subscription.currentPeriodEnd !== null &&
+      now > subscription.currentPeriodEnd;
+
+    switch (subscription.status) {
+      case "ACTIVE":
+      case "TRIALING": {
+        if (periodEnded) {
+          return {
+            status: "EXPIRED",
+            usePaidEntitlements: false,
+            reason: "Subscription period has ended.",
+          };
+        }
+
+        return {
+          status: "ACTIVE",
+          usePaidEntitlements: true,
+        };
+      }
+
+      case "PAST_DUE":
+      case "GRACE_PERIOD": {
+        const graceEnd =
+          subscription.gracePeriodEnd;
+
+        if (
+          graceEnd !== null &&
+          now <= graceEnd
+        ) {
+          return {
+            status: "GRACE",
+            usePaidEntitlements: true,
+          };
+        }
+
+        return {
+          status: "EXPIRED",
+          usePaidEntitlements: false,
+          reason: "Subscription grace period has ended.",
+        };
+      }
+
+      case "SUSPENDED":
+        return {
+          status: "SUSPENDED",
+          usePaidEntitlements: false,
+          reason: "Subscription has been suspended.",
+        };
+
+      case "EXPIRED":
+        return {
+          status: "EXPIRED",
+          usePaidEntitlements: false,
+        };
+
+      case "CANCELLED": {
+        const stillPaid =
+          subscription.cancelAtPeriodEnd &&
+          subscription.currentPeriodEnd !== null &&
+          now <= subscription.currentPeriodEnd;
+
+        return stillPaid
+          ? {
+              status: "ACTIVE",
+              usePaidEntitlements: true,
+            }
+          : {
+              status: "EXPIRED",
+              usePaidEntitlements: false,
+              reason: "Subscription has been cancelled.",
+            };
+      }
+
+      case "PENDING":
+      default:
+        return {
+          status: "UNVERIFIED",
+          usePaidEntitlements: false,
+          reason: "Subscription is pending activation.",
+        };
+    }
   }
 }

@@ -1,4 +1,3 @@
-
 import type {
   BillingLeaseRecord,
 } from "../../services/ApplicationService/API/billing/billingplanApi";
@@ -27,7 +26,6 @@ export class LeaseVerificationService {
 
     localTime?: number;
   }): Promise<LeaseVerificationResult> {
-
     const {
       lease,
       identity,
@@ -39,14 +37,16 @@ export class LeaseVerificationService {
       return {
         valid: false,
         status: "MISSING",
-        trustedServerTime: null,
+        trustedServerTime: trustedServerTime ?? null,
         reason: "No device lease exists.",
       };
     }
 
-    /* ====================================================== */
-    /* IDENTITY BINDING                                       */
-    /* ====================================================== */
+    /*
+     * ======================================================
+     * IDENTITY BINDING
+     * ======================================================
+     */
 
     if (
       lease.businessId !== identity.businessId ||
@@ -56,7 +56,7 @@ export class LeaseVerificationService {
       return {
         valid: false,
         status: "INVALID",
-        trustedServerTime: null,
+        trustedServerTime: trustedServerTime ?? null,
         reason: "Lease identity mismatch.",
       };
     }
@@ -65,7 +65,7 @@ export class LeaseVerificationService {
       return {
         valid: false,
         status: "INVALID",
-        trustedServerTime: null,
+        trustedServerTime: trustedServerTime ?? null,
         reason: "Lease signature is missing.",
       };
     }
@@ -79,9 +79,11 @@ export class LeaseVerificationService {
       };
     }
 
-    /* ====================================================== */
-    /* CRYPTOGRAPHIC VERIFICATION                             */
-    /* ====================================================== */
+    /*
+     * ======================================================
+     * CRYPTOGRAPHIC VERIFICATION
+     * ======================================================
+     */
 
     let signature: LeaseVerificationResult;
 
@@ -102,7 +104,7 @@ export class LeaseVerificationService {
       return {
         valid: false,
         status: "INVALID",
-        trustedServerTime: null,
+        trustedServerTime: trustedServerTime ?? null,
         reason: "Lease signature verification failed.",
       };
     }
@@ -111,13 +113,18 @@ export class LeaseVerificationService {
       return {
         ...signature,
         valid: false,
-        status: "INVALID",
+        status:
+          signature.status === "REVOKED"
+            ? "REVOKED"
+            : "INVALID",
       };
     }
 
-    /* ====================================================== */
-    /* TRUSTED TIME                                           */
-    /* ====================================================== */
+    /*
+     * ======================================================
+     * TRUSTED TIME
+     * ======================================================
+     */
 
     const now =
       trustedServerTime ??
@@ -142,9 +149,11 @@ export class LeaseVerificationService {
       };
     }
 
-    /* ====================================================== */
-    /* EXPIRATION                                             */
-    /* ====================================================== */
+    /*
+     * ======================================================
+     * LEASE EXPIRATION
+     * ======================================================
+     */
 
     if (now <= lease.expiresAt) {
       return {
@@ -162,7 +171,7 @@ export class LeaseVerificationService {
         valid: true,
         status: "GRACE",
         trustedServerTime: now,
-        reason: "Lease is operating within its grace period.",
+        reason: "Device lease is within its grace period.",
       };
     }
 
@@ -170,7 +179,7 @@ export class LeaseVerificationService {
       valid: false,
       status: "EXPIRED",
       trustedServerTime: now,
-      reason: "Lease has expired.",
+      reason: "Device lease has expired.",
     };
   }
 }

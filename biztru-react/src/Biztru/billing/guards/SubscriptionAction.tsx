@@ -1,4 +1,3 @@
-
 import type {
   ReactNode,
 } from "react";
@@ -32,8 +31,11 @@ export function SubscriptionAction({
   children,
   fallback = null,
 }: SubscriptionActionProps) {
-
   const access = useSubscriptionAccess();
+
+  if (access.isLoading) {
+    return null;
+  }
 
   if (
     !access.canPerform(

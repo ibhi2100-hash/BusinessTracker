@@ -1,4 +1,3 @@
-
 import type {
   ReactNode,
 } from "react";
@@ -33,40 +32,29 @@ export function SubscriptionGuard({
   allowGrace = true,
   children,
 }: SubscriptionGuardProps) {
-
   const location = useLocation();
 
   const subscription = useSubscriptionAccess();
 
-  /* ====================================================== */
-  /* INITIALIZATION                                         */
-  /* ====================================================== */
+  /*
+   * ======================================================
+   * INITIALIZATION
+   * ======================================================
+   */
 
   if (subscription.isLoading) {
     return (
       <div className="flex min-h-64 items-center justify-center">
-        Loading subscription authorization...
+        Loading authorization...
       </div>
     );
   }
 
-  /* ====================================================== */
-  /* MISSING SUBSCRIPTION                                   */
-  /* ====================================================== */
-
-  if (subscription.status === "NO_SUBSCRIPTION") {
-    return (
-      <Navigate
-        to="/subscription/upgrade"
-        replace
-        state={{ from: location }}
-      />
-    );
-  }
-
-  /* ====================================================== */
-  /* INVALID / UNVERIFIED                                   */
-  /* ====================================================== */
+  /*
+   * ======================================================
+   * UNVERIFIED
+   * ======================================================
+   */
 
   if (!subscription.isVerified) {
     return (
@@ -78,49 +66,34 @@ export function SubscriptionGuard({
     );
   }
 
-  /* ====================================================== */
-  /* REVOKED                                                */
-  /* ====================================================== */
+  /*
+   * ======================================================
+   * RESTRICTED
+   * ======================================================
+   */
 
-  if (subscription.status === "REVOKED") {
+  if (
+    subscription.accessMode === "RESTRICTED" ||
+    subscription.status === "REVOKED" ||
+    subscription.status === "SUSPENDED"
+  ) {
     return (
       <Navigate
-        to="/subscription/restricted"
+        to={
+          subscription.status === "SUSPENDED"
+            ? "/subscription/suspended"
+            : "/subscription/restricted"
+        }
         replace
       />
     );
   }
 
-  /* ====================================================== */
-  /* SUSPENDED                                              */
-  /* ====================================================== */
-
-  if (subscription.status === "SUSPENDED") {
-    return (
-      <Navigate
-        to="/subscription/suspended"
-        replace
-      />
-    );
-  }
-
-  /* ====================================================== */
-  /* EXPIRED                                                */
-  /* ====================================================== */
-
-  if (subscription.status === "EXPIRED") {
-    return (
-      <Navigate
-        to="/subscription/renew"
-        replace
-        state={{ from: location }}
-      />
-    );
-  }
-
-  /* ====================================================== */
-  /* GRACE                                                  */
-  /* ====================================================== */
+  /*
+   * ======================================================
+   * GRACE
+   * ======================================================
+   */
 
   if (
     subscription.status === "GRACE" &&
@@ -128,16 +101,21 @@ export function SubscriptionGuard({
   ) {
     return (
       <Navigate
-        to="/subscription/verification"
+        to="/subscription/manage"
         replace
-        state={{ from: location }}
+        state={{
+          from: location,
+          reason: "GRACE_PERIOD",
+        }}
       />
     );
   }
 
-  /* ====================================================== */
-  /* READ ACCESS                                            */
-  /* ====================================================== */
+  /*
+   * ======================================================
+   * READ ACCESS
+   * ======================================================
+   */
 
   if (!subscription.canRead) {
     return (
@@ -148,9 +126,11 @@ export function SubscriptionGuard({
     );
   }
 
-  /* ====================================================== */
-  /* WRITE ACCESS                                           */
-  /* ====================================================== */
+  /*
+   * ======================================================
+   * WRITE ACCESS
+   * ======================================================
+   */
 
   if (
     access === "WRITE" &&
@@ -165,9 +145,11 @@ export function SubscriptionGuard({
     );
   }
 
-  /* ====================================================== */
-  /* FEATURE AUTHORIZATION                                  */
-  /* ====================================================== */
+  /*
+   * ======================================================
+   * FEATURE AUTHORIZATION
+   * ======================================================
+   */
 
   const missingFeatures = features.filter(
     feature => !subscription.can(feature)
@@ -176,11 +158,12 @@ export function SubscriptionGuard({
   if (missingFeatures.length > 0) {
     return (
       <Navigate
-        to="/subscription/upgrade"
+        to="/subscription/manage"
         replace
         state={{
           from: location,
           requiredFeatures: missingFeatures,
+          reason: "FEATURE_NOT_INCLUDED",
         }}
       />
     );
