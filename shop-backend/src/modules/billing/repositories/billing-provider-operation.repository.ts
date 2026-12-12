@@ -1,17 +1,18 @@
+
 import { BillingProviderOperationStatus } from "../../../infrastructure/postgresql/prisma/generated/enums.js";
 import { Prisma } from "../../../infrastructure/postgresql/prisma/generated/client.js";
 import { prisma } from "../../../infrastructure/postgresql/prismaClient.js";
 
-
-type DbClient = Prisma.TransactionClient
+type DbClient = Prisma.TransactionClient;
 
 export class BillingProviderOperationRepository {
-
   async create(
     data: Prisma.BillingProviderOperationCreateInput,
     tx: DbClient
   ) {
-    return tx.billingProviderOperation.create({ data });
+    return tx.billingProviderOperation.create({
+      data,
+    });
   }
 
   async findById(id: string, tx: DbClient) {
@@ -19,7 +20,7 @@ export class BillingProviderOperationRepository {
       where: { id },
       include: {
         payment: true,
-        attempt: true,
+        paymentAttempt: true,
         account: true,
       },
     });
@@ -33,10 +34,10 @@ export class BillingProviderOperationRepository {
     return tx.billingProviderOperation.findUnique({
       where: {
         accountId_idempotencyKey: {
-            accountId,
-            idempotencyKey,
-        }
-      }
+          accountId,
+          idempotencyKey,
+        },
+      },
     });
   }
 
@@ -56,7 +57,9 @@ export class BillingProviderOperationRepository {
       where: { id },
       data: {
         status: BillingProviderOperationStatus.PROCESSING,
-        attempts: { increment: 1 },
+        attempts: {
+          increment: 1,
+        },
       },
     });
   }
@@ -65,23 +68,24 @@ export class BillingProviderOperationRepository {
     id: string,
     responsePayload: Prisma.InputJsonValue,
     tx: DbClient,
-    providerReference?: string,
-
+    providerReference?: string
   ) {
     const updateData: Prisma.BillingProviderOperationUpdateInput = {
-        status: BillingProviderOperationStatus.SUCCEEDED,
-        responsePayload,
-        completedAt: new Date(),
-        lastError: null
-    };
-    if(providerReference !== undefined){
-        updateData.providerReference = providerReference
+      status: BillingProviderOperationStatus.SUCCEEDED,
+      responsePayload,
+      completedAt: new Date(),
+      lastError: null,
+      nextAttemptAt: null,
     };
 
+    if (providerReference !== undefined) {
+      updateData.providerReference = providerReference;
+    }
+
     return tx.billingProviderOperation.update({
-        where: {id},
-        data: updateData
-    })
+      where: { id },
+      data: updateData,
+    });
   }
 
   async markFailed(
@@ -111,11 +115,15 @@ export class BillingProviderOperationRepository {
         status:
           BillingProviderOperationStatus.REQUIRES_RECONCILIATION,
         lastError: error,
+        nextAttemptAt: null,
       },
     });
   }
 
-  async findRetryable(now = new Date(), take = 100) {
+  async findRetryable(
+    now = new Date(),
+    take = 100
+  ) {
     return prisma.billingProviderOperation.findMany({
       where: {
         status: BillingProviderOperationStatus.FAILED,
@@ -125,7 +133,9 @@ export class BillingProviderOperationRepository {
         ],
       },
       take,
-      orderBy: { createdAt: "asc" },
+      orderBy: {
+        createdAt: "asc",
+      },
     });
   }
 
@@ -136,14 +146,18 @@ export class BillingProviderOperationRepository {
           BillingProviderOperationStatus.REQUIRES_RECONCILIATION,
       },
       take,
-      orderBy: { createdAt: "asc" },
+      orderBy: {
+        createdAt: "asc",
+      },
     });
   }
 
   async findByPaymentId(paymentId: string) {
     return prisma.billingProviderOperation.findMany({
       where: { paymentId },
-      orderBy: { createdAt: "desc" },
+      orderBy: {
+        createdAt: "desc",
+      },
     });
   }
 }

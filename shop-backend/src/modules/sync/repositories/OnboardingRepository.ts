@@ -390,7 +390,7 @@ await tx.business.update({
 
                     branchId: null,
 
-                    onboardingCompleted: true,
+                    onboardingCompleted: true as const,
                 };
 
             },

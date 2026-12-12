@@ -1,11 +1,15 @@
-import { BillingRequestStatus, BillingRequestType } from "../../../infrastructure/postgresql/prisma/generated/enums.js";
+
+import {
+  BillingRequestStatus,
+  BillingRequestType,
+} from "../../../infrastructure/postgresql/prisma/generated/enums.js";
+
 import { Prisma } from "../../../infrastructure/postgresql/prisma/generated/client.js";
 import { prisma } from "../../../infrastructure/postgresql/prismaClient.js";
 
-type DbClient = Prisma.TransactionClient
+type DbClient = Prisma.TransactionClient;
 
 export class BillingSubscriptionRequestRepository {
-
   /**
    * Create a subscription request.
    */
@@ -25,8 +29,10 @@ export class BillingSubscriptionRequestRepository {
     return tx.billingSubscriptionRequest.findUnique({
       where: { id },
       include: {
-        requestedPlanVersion: true,
+        requestedPlanVersionRecord: true,
         subscription: true,
+        business: true,
+        invoice: true,
       },
     });
   }
@@ -53,8 +59,8 @@ export class BillingSubscriptionRequestRepository {
     return prisma.billingSubscriptionRequest.findMany({
       where: {
         businessId,
-        ...(status ? { status } : {}),
-        ...(requestType ? { requestType } : {}),
+        ...(status !== undefined ? { status } : {}),
+        ...(requestType !== undefined ? { requestType } : {}),
       },
       skip,
       take,
@@ -62,8 +68,9 @@ export class BillingSubscriptionRequestRepository {
         createdAt: "desc",
       },
       include: {
-        requestedPlanVersion: true,
+        requestedPlanVersionRecord: true,
         subscription: true,
+        invoice: true,
       },
     });
   }
@@ -86,7 +93,7 @@ export class BillingSubscriptionRequestRepository {
     return prisma.billingSubscriptionRequest.findMany({
       where: {
         status: BillingRequestStatus.PENDING,
-        ...(requestType ? { requestType } : {}),
+        ...(requestType !== undefined ? { requestType } : {}),
       },
       skip,
       take,
@@ -94,8 +101,10 @@ export class BillingSubscriptionRequestRepository {
         createdAt: "asc",
       },
       include: {
-        requestedPlanVersion: true,
+        requestedPlanVersionRecord: true,
         subscription: true,
+        business: true,
+        invoice: true,
       },
     });
   }
@@ -118,14 +127,15 @@ export class BillingSubscriptionRequestRepository {
         createdAt: "desc",
       },
       include: {
-        requestedPlanVersion: true,
+        requestedPlanVersionRecord: true,
         subscription: true,
+        invoice: true,
       },
     });
   }
 
   /**
-   * Find a request associated with a subscription.
+   * Find requests associated with a subscription.
    */
   async findBySubscriptionId(
     subscriptionId: string,
@@ -144,7 +154,7 @@ export class BillingSubscriptionRequestRepository {
     return prisma.billingSubscriptionRequest.findMany({
       where: {
         subscriptionId,
-        ...(status ? { status } : {}),
+        ...(status !== undefined ? { status } : {}),
       },
       skip,
       take,
@@ -153,6 +163,8 @@ export class BillingSubscriptionRequestRepository {
       },
       include: {
         requestedPlanVersionRecord: true,
+        subscription: true,
+        invoice: true,
       },
     });
   }
@@ -208,8 +220,7 @@ export class BillingSubscriptionRequestRepository {
   /**
    * Cancel a pending request.
    *
-   * Only the service should decide whether the caller
-   * has permission to cancel this request.
+   * Permission checks must be performed by the service.
    */
   async cancel(
     id: string,
@@ -278,15 +289,16 @@ export class BillingSubscriptionRequestRepository {
 
     return prisma.billingSubscriptionRequest.count({
       where: {
-        ...(businessId ? { businessId } : {}),
-        ...(status ? { status } : {}),
-        ...(requestType ? { requestType } : {}),
+        ...(businessId !== undefined ? { businessId } : {}),
+        ...(status !== undefined ? { status } : {}),
+        ...(requestType !== undefined ? { requestType } : {}),
       },
     });
   }
 
   /**
    * Delete a request only when it is still pending.
+   *
    * Prefer cancellation to deletion for auditability.
    */
   async deletePending(

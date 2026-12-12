@@ -1,15 +1,25 @@
+
 import { Prisma } from "../../../../infrastructure/postgresql/prisma/generated/client.js";
 import { prisma } from "../../../../infrastructure/postgresql/prismaClient.js";
+
 type DbClient = Prisma.TransactionClient;
 
 export class PlatformProjectionEventRepository {
-
+  /**
+   * Fetch tenant events after the supplied global event position.
+   *
+   * Uses globalPosition for deterministic sequential processing.
+   */
   async getTenantEvents(afterPosition: bigint, take = 100) {
     return prisma.event.findMany({
       where: {
-        globalPosition: { gt: afterPosition },
+        globalPosition: {
+          gt: afterPosition,
+        },
       },
-      orderBy: { globalPosition: "asc" },
+      orderBy: {
+        globalPosition: "asc",
+      },
       take,
       select: {
         id: true,
@@ -22,23 +32,41 @@ export class PlatformProjectionEventRepository {
     });
   }
 
+  /**
+   * Fetch billing events using a compound cursor:
+   * occurredAt + id.
+   *
+   * The ID acts as a deterministic tie-breaker when
+   * multiple events have the same occurredAt timestamp.
+   */
   async getBillingEvents(
     after: { occurredAt: Date; id: string } | null,
     take = 100,
   ) {
     return prisma.billingEvent.findMany({
-      where: after
+      ...(after
         ? {
-            OR: [
-              { occurredAt: { gt: after.occurredAt } },
-              {
-                occurredAt: after.occurredAt,
-                id: { gt: after.id },
-              },
-            ],
+            where: {
+              OR: [
+                {
+                  occurredAt: {
+                    gt: after.occurredAt,
+                  },
+                },
+                {
+                  occurredAt: after.occurredAt,
+                  id: {
+                    gt: after.id,
+                  },
+                },
+              ],
+            },
           }
-        : undefined,
-      orderBy: [{ occurredAt: "asc" }, { id: "asc" }],
+        : {}),
+      orderBy: [
+        { occurredAt: "asc" },
+        { id: "asc" },
+      ],
       take,
       select: {
         id: true,
@@ -50,12 +78,20 @@ export class PlatformProjectionEventRepository {
     });
   }
 
+  /**
+   * Retrieve the checkpoint for a projection consumer.
+   */
   async getCheckpoint(consumerName: string) {
     return prisma.platformProjectionCheckpoint.findUnique({
-      where: { consumerName },
+      where: {
+        consumerName,
+      },
     });
   }
 
+  /**
+   * Check whether an event has already been processed.
+   */
   async isProcessed(
     consumerName: string,
     eventId: string,
@@ -63,24 +99,40 @@ export class PlatformProjectionEventRepository {
   ) {
     const record = await tx.platformProcessedEvent.findUnique({
       where: {
-        consumerName_eventId: { consumerName, eventId },
+        consumerName_eventId: {
+          consumerName,
+          eventId,
+        },
       },
-      select: { id: true },
+      select: {
+        id: true,
+      },
     });
 
     return Boolean(record);
   }
 
+  /**
+   * Mark an event as processed.
+   */
   async markProcessed(
     consumerName: string,
     eventId: string,
     tx: DbClient,
   ) {
     return tx.platformProcessedEvent.create({
-      data: { consumerName, eventId },
+      data: {
+        consumerName,
+        eventId,
+      },
     });
   }
 
+  /**
+   * Advance the tenant projection checkpoint.
+   *
+   * Tenant events use globalPosition as their checkpoint.
+   */
   async advanceTenantCheckpoint(
     consumerName: string,
     position: bigint,
@@ -88,7 +140,9 @@ export class PlatformProjectionEventRepository {
     tx: DbClient,
   ) {
     return tx.platformProjectionCheckpoint.upsert({
-      where: { consumerName },
+      where: {
+        consumerName,
+      },
       create: {
         consumerName,
         lastProcessedPosition: position,
@@ -103,6 +157,16 @@ export class PlatformProjectionEventRepository {
     });
   }
 
+  /**
+   * Advance the billing projection checkpoint.
+   *
+   * The billing cursor is represented by:
+   * - lastProcessedAt: occurredAt
+   * - lastProcessedEventId: event ID
+   *
+   * This matches the existing Prisma schema without
+   * requiring an additional JSON cursor field.
+   */
   async advanceBillingCheckpoint(
     consumerName: string,
     occurredAt: Date,
@@ -110,23 +174,17 @@ export class PlatformProjectionEventRepository {
     tx: DbClient,
   ) {
     return tx.platformProjectionCheckpoint.upsert({
-      where: { consumerName },
+      where: {
+        consumerName,
+      },
       create: {
         consumerName,
         lastProcessedEventId: eventId,
-        lastProcessedAt: new Date(),
-        cursor: {
-          occurredAt: occurredAt.toISOString(),
-          id: eventId,
-        },
+        lastProcessedAt: occurredAt,
       },
       update: {
         lastProcessedEventId: eventId,
-        lastProcessedAt: new Date(),
-        cursor: {
-          occurredAt: occurredAt.toISOString(),
-          id: eventId,
-        },
+        lastProcessedAt: occurredAt,
       },
     });
   }

@@ -102,9 +102,16 @@ export class BillingSubscriptionController {
         });
       }
 
+      const requestId = req.params.requestId;
+      if (typeof requestId !== "string") {
+        return res.status(400).json({
+          message: "Subscription request ID is required",
+        });
+      }
+
       const request =
         await this.subscriptionService.approveRequest({
-          requestId: req.params.requestId,
+          requestId,
           reviewerId: req.user.id,
           reason: req.body.reason,
         });
@@ -135,9 +142,16 @@ export class BillingSubscriptionController {
         });
       }
 
+      const requestId = req.params.requestId;
+      if (typeof requestId !== "string") {
+        return res.status(400).json({
+          message: "Subscription request ID is required",
+        });
+      }
+
       const request =
         await this.subscriptionService.rejectRequest(
-          req.params.requestId,
+          requestId,
           req.user.id,
           req.body.reason
         );
@@ -164,9 +178,16 @@ export class BillingSubscriptionController {
         });
       }
 
+      const subscriptionId = req.params.subscriptionId;
+      if (typeof subscriptionId !== "string") {
+        return res.status(400).json({
+          message: "Subscription ID is required",
+        });
+      }
+
       const subscription =
         await this.subscriptionService.cancelAtPeriodEnd(
-          req.params.subscriptionId,
+          subscriptionId,
           businessId
         );
 

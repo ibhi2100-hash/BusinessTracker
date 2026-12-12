@@ -1,6 +1,5 @@
 import type { Request, Response } from "express";
-import { BillingEntitlementService } from "../services/billing-entitlement.service.js";
-
+import { BillingEntitlementService } from "../service/billing-entitlement.service.js"
 interface AuthenticatedRequest extends Request {
   user?: {
     id: string;
@@ -53,10 +52,18 @@ export class BillingEntitlementController {
         });
       }
 
+      const key = req.params.key;
+
+      if (typeof key !== "string") {
+        return res.status(400).json({
+          message: "Entitlement key is required",
+        });
+      }
+
       const entitlement =
         await this.entitlementService.getEntitlement(
           businessId,
-          req.params.key
+          key
         );
 
       return res.status(200).json({
@@ -108,8 +115,8 @@ export class BillingEntitlementController {
           value,
           reason,
           createdBy: user.id,
-          startsAt: startsAt ? new Date(startsAt) : undefined,
-          expiresAt: expiresAt ? new Date(expiresAt) : undefined,
+          ...(startsAt ? { startsAt: new Date(startsAt) } : {}),
+          ...(expiresAt ? { expiresAt: new Date(expiresAt) } : {}),
         });
 
       return res.status(201).json({
@@ -140,9 +147,17 @@ export class BillingEntitlementController {
         });
       }
 
+      const { overrideId } = req.params;
+
+      if (typeof overrideId !== "string") {
+        return res.status(400).json({
+          message: "Override ID is required",
+        });
+      }
+
       const override =
         await this.entitlementService.revokeOverride(
-          req.params.overrideId,
+          overrideId,
           req.user.id,
           reason
         );

@@ -46,7 +46,7 @@ export class EmployeeInvitationConsumer
             businessId: invitation.businessId,
             branchId: invitation.branchId,
             email: invitation.email ?? "",
-            role: invitation.role
+            role: invitation.role === "CEO" ? "ADMIN" : invitation.role as "ADMIN" | "MANAGER" | "STAFF",
           });
 
           break;

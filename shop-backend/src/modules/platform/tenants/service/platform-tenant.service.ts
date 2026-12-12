@@ -1,4 +1,3 @@
-import { Prisma } from "../../../../infrastructure/postgresql/prisma/generated/client.js";
 import { prisma } from "../../../../infrastructure/postgresql/prismaClient.js";
 import { PlatformTenantRepository } from "../repositories/platform-tenant.repository.js";
 import { PlatformAuditService } from "../../audit/service/platform-audit.service.js";
@@ -78,12 +77,12 @@ export class PlatformTenantService {
     }
 
     const params = {
-      search: search || undefined,
-      status: input.status,
+      ...(search ? { search } : {}),
+      ...(input.status ? { status: input.status } : {}),
       skip: pagination.skip,
       take: pagination.take,
-      sortBy: input.sortBy,
-      sortOrder: input.sortOrder,
+      ...(input.sortBy ? { sortBy: input.sortBy } : {}),
+      ...(input.sortOrder ? { sortOrder: input.sortOrder } : {}),
     };
 
     const [items, total] = await Promise.all([
@@ -209,10 +208,13 @@ export class PlatformTenantService {
       }
     }
 
+    const search = input.search?.trim();
     const params = {
-      branchId: input.branchId,
-      employmentStatus: input.employmentStatus,
-      search: input.search?.trim() || undefined,
+      ...(input.branchId ? { branchId: input.branchId } : {}),
+      ...(input.employmentStatus
+        ? { employmentStatus: input.employmentStatus }
+        : {}),
+      ...(search ? { search } : {}),
     };
 
     const [items, total] = await Promise.all([
@@ -359,7 +361,7 @@ export class PlatformTenantService {
   ) {
     const reason = this.requireReason(context.reason);
 
-    return this.prisma.$transaction(async (tx) => {
+    return prisma.$transaction(async (tx) => {
       const before = await this.tenantRepository.findStatusForUpdate(
         businessId,
         tx,

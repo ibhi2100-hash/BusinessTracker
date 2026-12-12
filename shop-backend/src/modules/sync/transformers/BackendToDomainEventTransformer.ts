@@ -39,6 +39,18 @@ export function BackendToDomainEventTransformer(
         );
     }
 
+    if (event.correlationId === null) {
+        throw new Error(
+            `Event ${event.id} has no correlation ID.`
+        );
+    }
+
+    if (event.checksum === null) {
+        throw new Error(
+            `Event ${event.id} has no checksum.`
+        );
+    }
+
     return {
         id: event.id,
 
@@ -47,8 +59,6 @@ export function BackendToDomainEventTransformer(
 
         aggregateId: event.aggregateId,
         aggregateType: event.aggregateType,
-
-        aggregateVersion: event.aggregateVersion,
 
         expectedAggregateVersion: event.aggregateVersion,
 
@@ -64,6 +74,7 @@ export function BackendToDomainEventTransformer(
         },
 
         causationId: event.causationId,
+        correlationId: event.correlationId,
         logicClock,
 
         checksum: event.checksum,

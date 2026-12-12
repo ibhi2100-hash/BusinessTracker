@@ -1,15 +1,17 @@
-import { BillingInvoiceStatus } from "../../../infrastructure/postgresql/prisma/generated/client.js";
+
+import {
+  BillingInvoiceStatus,
+} from "../../../infrastructure/postgresql/prisma/generated/client.js";
+
 import { Prisma } from "../../../infrastructure/postgresql/prisma/generated/client.js";
 import { prisma } from "../../../infrastructure/postgresql/prismaClient.js";
 
-
-type DbClient = Prisma.TransactionClient
+type DbClient = Prisma.TransactionClient;
 
 export class BillingInvoiceRepository {
-
   async create(
     data: Prisma.BillingInvoiceCreateInput,
-    tx: DbClient
+    tx: DbClient,
   ) {
     return tx.billingInvoice.create({ data });
   }
@@ -30,7 +32,7 @@ export class BillingInvoiceRepository {
   async findByInvoiceNumber(
     businessId: string,
     invoiceNumber: string,
-    tx: DbClient
+    tx: DbClient,
   ) {
     return tx.billingInvoice.findUnique({
       where: {
@@ -49,7 +51,7 @@ export class BillingInvoiceRepository {
       status?: BillingInvoiceStatus;
       skip?: number;
       take?: number;
-    }
+    },
   ) {
     const { status, skip = 0, take = 20 } = params ?? {};
 
@@ -67,7 +69,7 @@ export class BillingInvoiceRepository {
 
   async findBySubscriptionId(
     subscriptionId: string,
-    tx: DbClient
+    tx: DbClient,
   ) {
     return tx.billingInvoice.findMany({
       where: { subscriptionId },
@@ -79,7 +81,7 @@ export class BillingInvoiceRepository {
   async update(
     id: string,
     data: Prisma.BillingInvoiceUpdateInput,
-    tx: DbClient
+    tx: DbClient,
   ) {
     return tx.billingInvoice.update({
       where: { id },
@@ -90,7 +92,7 @@ export class BillingInvoiceRepository {
   async updateStatus(
     id: string,
     status: BillingInvoiceStatus,
-    tx: DbClient
+    tx: DbClient,
   ) {
     return tx.billingInvoice.update({
       where: { id },
@@ -101,7 +103,7 @@ export class BillingInvoiceRepository {
   async issue(
     id: string,
     dueAt: Date | null,
-    tx: DbClient 
+    tx: DbClient,
   ) {
     return tx.billingInvoice.update({
       where: { id },
@@ -116,21 +118,21 @@ export class BillingInvoiceRepository {
   async markPaid(
     id: string,
     paidAt = new Date(),
-    tx: DbClient 
+    tx: DbClient,
   ) {
     return tx.billingInvoice.update({
       where: { id },
       data: {
         status: BillingInvoiceStatus.PAID,
         paidAt,
-        amountDue: 0n,
+        amountDueMinor: 0n,
       },
     });
   }
 
   async markOverdue(
     id: string,
-    tx: DbClient
+    tx: DbClient,
   ) {
     return tx.billingInvoice.updateMany({
       where: {
@@ -141,6 +143,7 @@ export class BillingInvoiceRepository {
             BillingInvoiceStatus.PARTIALLY_PAID,
           ],
         },
+        amountDueMinor: { gt: 0n },
         dueAt: { lte: new Date() },
       },
       data: {
@@ -159,8 +162,8 @@ export class BillingInvoiceRepository {
             BillingInvoiceStatus.OVERDUE,
           ],
         },
+        amountDueMinor: { gt: 0n },
         dueAt: { lte: now },
-        amountDue: { gt: 0n },
       },
       take,
       orderBy: { dueAt: "asc" },
@@ -178,7 +181,7 @@ export class BillingInvoiceRepository {
             BillingInvoiceStatus.OVERDUE,
           ],
         },
-        amountDue: { gt: 0n },
+        amountDueMinor: { gt: 0n },
       },
       orderBy: { dueAt: "asc" },
     });
@@ -186,7 +189,7 @@ export class BillingInvoiceRepository {
 
   async countByBusinessId(
     businessId: string,
-    status?: BillingInvoiceStatus
+    status?: BillingInvoiceStatus,
   ) {
     return prisma.billingInvoice.count({
       where: {

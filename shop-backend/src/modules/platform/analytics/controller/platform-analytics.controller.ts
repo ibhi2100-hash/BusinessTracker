@@ -98,7 +98,7 @@ export class PlatformAnalyticsController {
   ): Promise<Response> => {
     return this.execute(res, () =>
       this.analyticsService.rebuildTenantProjection(
-        req.params.businessId,
+        String(req.params.businessId ?? ""),
       ),
     );
   };

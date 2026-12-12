@@ -1,21 +1,36 @@
 import type { Request, Response } from "express";
-import type { AuthenticatedPlatformRequest } from "../../identity/types/platform-auth.types.js";
-import { PlatformTenantService } from "../services/platform-tenant.service.js";
+import { PlatformTenantService } from "../service/platform-tenant.service.js"
+
+type AuthenticatedPlatformRequest = Request & {
+  platformUserId?: string;
+  user?: { id?: string };
+  platformUser?: { id?: string };
+};
 
 export class PlatformTenantController {
   constructor(private readonly tenantService: PlatformTenantService) {}
 
-  private context(req: AuthenticatedPlatformRequest) {
-    if (!req.platformUser?.id) {
-      throw new Error("Authenticated platform user is missing.");
+  private businessId(req: Request): string {
+    const businessId = req.params.businessId;
+
+    if (typeof businessId !== "string" || businessId.trim() === "") {
+      throw new Error("Business ID is required.");
     }
 
-    return {
-      actorPlatformUserId: req.platformUser.id,
-      ipAddress: req.ip,
-      userAgent: req.get("user-agent") ?? undefined,
-      correlationId: req.correlationId,
-    };
+    return businessId;
+  }
+
+  private context(req: AuthenticatedPlatformRequest): {
+    actorPlatformUserId: string;
+  } {
+    const actorPlatformUserId =
+      req.platformUserId ?? req.platformUser?.id ?? req.user?.id;
+
+    if (!actorPlatformUserId) {
+      throw new Error("Platform user ID is required.");
+    }
+
+    return { actorPlatformUserId };
   }
 
   private async execute(
@@ -51,10 +66,15 @@ export class PlatformTenantController {
   list = async (req: Request, res: Response): Promise<Response> => {
     return this.execute(res, () =>
       this.tenantService.listTenants({
-        search: typeof req.query.search === "string" ? req.query.search : undefined,
-        status: typeof req.query.status === "string"
-          ? req.query.status as "ONBOARDING" | "ACTIVE" | "SUSPENDED"
-          : undefined,
+        ...(typeof req.query.search === "string"
+          ? { search: req.query.search }
+          : {}),
+        ...(typeof req.query.status === "string"
+          ? {
+              status: req.query.status as
+                "ONBOARDING" | "ACTIVE" | "SUSPENDED",
+            }
+          : {}),
         page: req.query.page ? Number(req.query.page) : 1,
         limit: req.query.limit ? Number(req.query.limit) : 25,
         sortBy: typeof req.query.sortBy === "string"
@@ -67,31 +87,33 @@ export class PlatformTenantController {
 
   getById = async (req: Request, res: Response): Promise<Response> => {
     return this.execute(res, () =>
-      this.tenantService.getTenant(req.params.businessId),
+      this.tenantService.getTenant(this.businessId(req)),
     );
   };
 
   branches = async (req: Request, res: Response): Promise<Response> => {
     return this.execute(res, () =>
-      this.tenantService.getTenantBranches(req.params.businessId),
+      this.tenantService.getTenantBranches(this.businessId(req)),
     );
   };
 
   employees = async (req: Request, res: Response): Promise<Response> => {
     return this.execute(res, () =>
-      this.tenantService.getTenantEmployees(req.params.businessId, {
+      this.tenantService.getTenantEmployees(this.businessId(req), {
         page: req.query.page ? Number(req.query.page) : 1,
         limit: req.query.limit ? Number(req.query.limit) : 25,
-        branchId: typeof req.query.branchId === "string"
-          ? req.query.branchId
-          : undefined,
-        employmentStatus: typeof req.query.employmentStatus === "string"
-          ? req.query.employmentStatus as
-              "INVITED" | "ACTIVE" | "SUSPENDED" | "REMOVED"
-          : undefined,
-        search: typeof req.query.search === "string"
-          ? req.query.search
-          : undefined,
+        ...(typeof req.query.branchId === "string"
+          ? { branchId: req.query.branchId }
+          : {}),
+        ...(typeof req.query.employmentStatus === "string"
+          ? {
+              employmentStatus: req.query.employmentStatus as
+                "INVITED" | "ACTIVE" | "SUSPENDED" | "REMOVED",
+            }
+          : {}),
+        ...(typeof req.query.search === "string"
+          ? { search: req.query.search }
+          : {}),
       }),
     );
   };
@@ -101,7 +123,7 @@ export class PlatformTenantController {
     res: Response,
   ): Promise<Response> => {
     return this.execute(res, () =>
-      this.tenantService.getTenantOperationalOverview(req.params.businessId),
+      this.tenantService.getTenantOperationalOverview(this.businessId(req)),
     );
   };
 
@@ -110,7 +132,7 @@ export class PlatformTenantController {
     res: Response,
   ): Promise<Response> => {
     return this.execute(res, () =>
-      this.tenantService.suspendTenant(req.params.businessId, {
+      this.tenantService.suspendTenant(this.businessId(req), {
         ...this.context(req),
         reason: req.body?.reason,
       }),
@@ -122,7 +144,7 @@ export class PlatformTenantController {
     res: Response,
   ): Promise<Response> => {
     return this.execute(res, () =>
-      this.tenantService.reactivateTenant(req.params.businessId, {
+      this.tenantService.reactivateTenant(this.businessId(req), {
         ...this.context(req),
         reason: req.body?.reason,
       }),

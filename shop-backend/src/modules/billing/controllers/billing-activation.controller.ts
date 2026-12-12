@@ -1,6 +1,5 @@
 import type { Request, Response } from "express";
-import { BillingActivationService } from "../services/billing-activation.service.js";
-
+import { BillingActivationService } from "../service/billing-activation.service.js"
 interface AuthenticatedRequest extends Request {
   user?: {
     id: string;

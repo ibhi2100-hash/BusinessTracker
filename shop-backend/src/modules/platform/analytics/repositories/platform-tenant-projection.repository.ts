@@ -1,7 +1,7 @@
+
 import { prisma } from "../../../../infrastructure/postgresql/prismaClient.js";
 
 export class PlatformTenantProjectionRepository {
-
   async rebuild(businessId: string) {
     const business = await prisma.business.findUnique({
       where: { id: businessId },
@@ -40,12 +40,6 @@ export class PlatformTenantProjectionRepository {
           },
         },
 
-        events: {
-          orderBy: { createdAt: "desc" },
-          take: 1,
-          select: { createdAt: true },
-        },
-
         deviceSyncCheckpoints: {
           orderBy: { lastSeenAt: "desc" },
           take: 1,
@@ -55,42 +49,70 @@ export class PlatformTenantProjectionRepository {
     });
 
     if (!business) {
-      // Do not silently delete the projection. A missing tenant may be a
-      // deletion or data-integrity incident requiring explicit reconciliation.
       throw new Error(`Business ${businessId} does not exist.`);
     }
 
+    // Fetch the latest tenant activity independently.
+    // Business does not expose an `events` relation in the Prisma schema.
+    const [lastEvent, totalEvents] = await Promise.all([
+      prisma.event.findFirst({
+        where: { businessId },
+        orderBy: [
+          { globalPosition: "desc" },
+        ],
+        select: {
+          id: true,
+          createdAt: true,
+        },
+      }),
+
+      prisma.event.count({
+        where: { businessId },
+      }),
+    ]);
+
     const totalBranches = business.branches.length;
-    const activeBranches = business.branches.filter((b) => b.isActive).length;
+
+    const activeBranches = business.branches.filter(
+      (branch) => branch.isActive,
+    ).length;
 
     const totalEmployees = business.employees.length;
+
     const activeEmployees = business.employees.filter(
-      (e) => e.employmentStatus === "ACTIVE",
+      (employee) => employee.employmentStatus === "ACTIVE",
     ).length;
 
     const totalSubscriptions = business.billingSubscriptions.length;
+
     const activeSubscriptions = business.billingSubscriptions.filter(
-      (s) => s.status === "ACTIVE",
+      (subscription) => subscription.status === "ACTIVE",
     ).length;
 
     const currentSubscription = business.billingSubscriptions.find(
-      (s) => s.status === "ACTIVE" || s.status === "TRIALING",
+      (subscription) =>
+        subscription.status === "ACTIVE" ||
+        subscription.status === "TRIALING",
     );
 
     const recurringAmountMinor = business.billingSubscriptions
-      .filter((s) => s.status === "ACTIVE")
+      .filter((subscription) => subscription.status === "ACTIVE")
       .reduce((total, subscription) => {
         // Normalize recurring subscriptions to monthly value.
         // Lifetime plans are not recurring revenue.
         switch (subscription.billingCycle) {
           case "MONTHLY":
             return total + subscription.priceMinor;
+
           case "QUARTERLY":
             return total + subscription.priceMinor / 3n;
+
           case "YEARLY":
             return total + subscription.priceMinor / 12n;
+
           case "LIFETIME":
             return total;
+
           default:
             return total;
         }
@@ -117,14 +139,14 @@ export class PlatformTenantProjectionRepository {
       currentPlanVersion: currentSubscription?.planVersion ?? null,
       currentSubscriptionStatus: currentSubscription?.status ?? null,
 
-      currency: currentSubscription?.currency ?? null,
+      currency: currentSubscription?.currency ?? "USD",
       recurringAmountMinor,
 
-      lastActivityAt: business.events[0]?.createdAt ?? null,
+      lastActivityAt: lastEvent?.createdAt ?? null,
       lastSyncAt: business.deviceSyncCheckpoints[0]?.lastSeenAt ?? null,
     };
 
-    return this.prisma.platformTenantProjection.upsert({
+    return prisma.platformTenantProjection.upsert({
       where: { businessId },
       create: {
         businessId,
@@ -135,7 +157,11 @@ export class PlatformTenantProjectionRepository {
   }
 
   async rebuildAll(batchSize = 100) {
-    if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 500) {
+    if (
+      !Number.isInteger(batchSize) ||
+      batchSize < 1 ||
+      batchSize > 500
+    ) {
       throw new Error("Batch size must be between 1 and 500.");
     }
 
@@ -150,14 +176,22 @@ export class PlatformTenantProjectionRepository {
         select: { id: true },
       });
 
-      if (businesses.length === 0) break;
+      if (businesses.length === 0) {
+        break;
+      }
 
       for (const business of businesses) {
         await this.rebuild(business.id);
         processed++;
       }
 
-      cursor = businesses[businesses.length - 1].id;
+      const lastBusiness = businesses[businesses.length - 1];
+
+      if (!lastBusiness) {
+        break;
+      }
+
+      cursor = lastBusiness.id;
     }
 
     return { processed };
@@ -171,7 +205,10 @@ export class PlatformTenantProjectionRepository {
   }) {
     return prisma.platformTenantProjection.findMany({
       where: {
-        ...(params.status ? { businessStatus: params.status } : {}),
+        ...(params.status
+          ? { businessStatus: params.status }
+          : {}),
+
         ...(params.search
           ? {
               businessName: {
@@ -193,7 +230,10 @@ export class PlatformTenantProjectionRepository {
   }) {
     return prisma.platformTenantProjection.count({
       where: {
-        ...(params.status ? { businessStatus: params.status } : {}),
+        ...(params.status
+          ? { businessStatus: params.status }
+          : {}),
+
         ...(params.search
           ? {
               businessName: {

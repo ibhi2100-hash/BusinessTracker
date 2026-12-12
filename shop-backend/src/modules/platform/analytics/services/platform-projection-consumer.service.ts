@@ -121,9 +121,9 @@ export class PlatformProjectionConsumerService {
       skipped,
       fetched: events.length,
       lastPosition:
-        events.length > 0
-          ? events[events.length - 1].globalPosition.toString()
-          : checkpoint?.lastProcessedPosition.toString() ?? "0",
+        events.at(-1)?.globalPosition.toString()
+        ?? checkpoint?.lastProcessedPosition.toString()
+        ?? "0",
     };
   }
 
@@ -131,13 +131,12 @@ export class PlatformProjectionConsumerService {
     const consumerName = "PLATFORM_BILLING_PROJECTION";
     const checkpoint = await this.eventRepository.getCheckpoint(consumerName);
 
-    const cursor = checkpoint?.cursor as
-      | { occurredAt?: string; id?: string }
-      | null;
-
     const after =
-      cursor?.occurredAt && cursor.id
-        ? { occurredAt: new Date(cursor.occurredAt), id: cursor.id }
+      checkpoint?.lastProcessedAt && checkpoint.lastProcessedEventId
+        ? {
+            occurredAt: checkpoint.lastProcessedAt,
+            id: checkpoint.lastProcessedEventId,
+          }
         : null;
 
     const events = await this.eventRepository.getBillingEvents(
@@ -205,9 +204,9 @@ export class PlatformProjectionConsumerService {
       skipped,
       fetched: events.length,
       lastEventId:
-        events.length > 0
-          ? events[events.length - 1].id
-          : checkpoint?.lastProcessedEventId ?? null,
+        events.at(-1)?.id
+        ?? checkpoint?.lastProcessedEventId
+        ?? null,
     };
   }
 }

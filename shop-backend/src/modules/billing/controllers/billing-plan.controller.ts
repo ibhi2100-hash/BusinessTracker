@@ -87,8 +87,8 @@ export class BillingPlanController {
 
       const result =
         await this.billingPlanService.getAdminPlans({
-          status,
-          search,
+          ...(status !== undefined ? { status } : {}),
+          ...(search !== undefined ? { search } : {}),
           skip,
           take,
         });

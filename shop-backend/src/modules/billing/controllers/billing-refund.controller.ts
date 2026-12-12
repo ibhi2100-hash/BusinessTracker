@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { BillingRefundService } from "../services/billing-refund.service.js";
+import { BillingRefundService } from "../service/billing-refund.service.js"
 
 interface AuthenticatedRequest extends Request {
   user?: {
