@@ -1,8 +1,14 @@
 
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { isAbsolute, resolve } from "node:path";
 
 import type { LeaseConfig } from "../service/billing-lease.service.js";
+
+function resolveKeyPath(path: string): string {
+  return isAbsolute(path)
+    ? path
+    : resolve(process.cwd(), path);
+}
 
 export function loadBillingLeaseConfig(): LeaseConfig {
   const privateKeyPath =
@@ -30,26 +36,43 @@ export function loadBillingLeaseConfig(): LeaseConfig {
 
   if (
     !Number.isFinite(leaseDurationHours) ||
-    !Number.isFinite(gracePeriodHours)
+    leaseDurationHours <= 0 ||
+    !Number.isFinite(gracePeriodHours) ||
+    gracePeriodHours < 0
   ) {
     throw new Error(
       "Invalid billing lease duration environment variables",
     );
   }
 
-  return {
-    privateKeyPem: readFileSync(
-      resolve(process.cwd(), privateKeyPath),
-      "utf8",
-    ),
+  const resolvedPrivateKeyPath =
+    resolveKeyPath(privateKeyPath);
 
-    publicKeyPem: readFileSync(
-      resolve(process.cwd(), publicKeyPath),
-      "utf8",
-    ),
+  const resolvedPublicKeyPath =
+    resolveKeyPath(publicKeyPath);
 
-    keyId,
-    leaseDurationHours,
-    gracePeriodHours,
-  };
+  try {
+    return {
+      privateKeyPem: readFileSync(
+        resolvedPrivateKeyPath,
+        "utf8",
+      ),
+
+      publicKeyPem: readFileSync(
+        resolvedPublicKeyPath,
+        "utf8",
+      ),
+
+      keyId,
+      leaseDurationHours,
+      gracePeriodHours,
+    };
+  } catch (error) {
+    throw new Error(
+      `Failed to load billing lease keys. ` +
+      `Private key: ${resolvedPrivateKeyPath}. ` +
+      `Public key: ${resolvedPublicKeyPath}.`,
+      { cause: error },
+    );
+  }
 }
