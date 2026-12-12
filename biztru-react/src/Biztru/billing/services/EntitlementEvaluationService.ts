@@ -5,8 +5,6 @@ import type {
 
 import type {
   FeatureMap,
-  FeatureState,
-  LimitMap,
   SubscriptionFeature,
   SubscriptionLimit,
 } from "../contracts/SubscriptionAuthorization";

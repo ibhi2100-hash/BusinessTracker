@@ -11,15 +11,16 @@ import {
 } from "lucide-react";
 
 import { GlassCard } from "../../../components/ui/GlassCard";
-import { GlassButton } from "../../../components/ui/GlassButton";
+
 
 import { platformSubscriptionApi } from "../../../Biztru/services/platform/billing/platform-subscription.api"; 
 
 import type { PlatformSubscription } from "../../../types/billing/platform-billing.types";
-
+import { usePlatformSession } from "../../../Biztru/services/PlatformSession/PlatformSessionContext";
 export default function BillingSubscriptionDetailsPage() {
   const { subscriptionId } = useParams();
   const navigate = useNavigate();
+  const { session } = usePlatformSession();
 
   const [subscription, setSubscription] =
     useState<PlatformSubscription | null>(null);
@@ -30,9 +31,16 @@ export default function BillingSubscriptionDetailsPage() {
   useEffect(() => {
     if (!subscriptionId) return;
 
+    const accessToken = session.accessToken;
+    if (!accessToken) {
+      setError("A platform session is required to load this subscription");
+      setLoading(false);
+      return;
+    }
+
     let mounted = true;
 
-    platformSubscriptionApi.get(subscriptionId)
+    platformSubscriptionApi.get(subscriptionId, accessToken)
       .then((result) => {
         if (mounted) setSubscription(result);
       })
@@ -48,7 +56,7 @@ export default function BillingSubscriptionDetailsPage() {
     return () => {
       mounted = false;
     };
-  }, [subscriptionId]);
+  }, [subscriptionId, session.accessToken]);
 
   if (loading) {
     return (
@@ -112,9 +120,9 @@ export default function BillingSubscriptionDetailsPage() {
               : "—"],
             ["Cancel at Period End", subscription.cancelAtPeriodEnd ? "Yes" : "No"],
           ].map(([label, value]) => (
-            <div key={label} className="rounded-xl bg-white/5 p-4">
-              <p className="text-xs text-gray-500">{label}</p>
-              <p className="font-medium mt-2">{value}</p>
+            <div key={String(label)} className="rounded-xl bg-white/5 p-4">
+              <p className="text-xs text-gray-500">{String(label)}</p>
+              <p className="font-medium mt-2">{String(value)}</p>
             </div>
           ))}
         </div>

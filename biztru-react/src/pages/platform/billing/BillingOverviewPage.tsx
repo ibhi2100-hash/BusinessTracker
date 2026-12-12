@@ -8,7 +8,6 @@ import {
   Receipt,
   RefreshCw,
   Activity,
-  Building2,
   TrendingUp,
   AlertCircle,
 } from "lucide-react";

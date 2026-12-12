@@ -6,7 +6,6 @@ import {
   RefreshCw,
   Search,
   Database,
-  AlertCircle,
   LoaderCircle,
 } from "lucide-react";
 

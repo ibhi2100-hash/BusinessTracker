@@ -1,9 +1,7 @@
 
 import type { BusinessApplication } from "../../../../Composer/BusinessApplicationComposer";
 import type { BusinessManager } from "../../../../Composer/BusinessManager";
-import type { BusinessRepositoryRegistry } from "../../../../offline/sqlite/businessDatabase/repositories/RepositoryRegistry";
 import type { SQLiteStatementOperation } from "../../../../storage/statement/worker/WorkerProtocol";
-import type { TransactionManager } from "../../../../storage/transaction/TransactionManager";
 
 import type {
   BillingLocalGateway,
@@ -24,48 +22,6 @@ import type {
  * The backend API sends features as a JSON object.
  */
 
-
-
-/* =========================================================
-   SNAPSHOT VALIDATION
-========================================================= */
-interface BillingSyncIdentity {
-  businessId: string;
-  branchId: string;
-  deviceId: string;
-}
-
-function assertSyncIdentity(
-  snapshot: BillingSyncSnapshot,
-  expected: BillingSyncIdentity
-): void {
-  if (snapshot.businessId !== expected.businessId) {
-    throw new Error("Billing business identity mismatch");
-  }
-
-  if (snapshot.branchId !== expected.branchId) {
-    throw new Error("Billing branch identity mismatch");
-  }
-
-  if (snapshot.deviceId !== expected.deviceId) {
-    throw new Error("Billing device identity mismatch");
-  }
-
-  if (!Number.isFinite(snapshot.serverTime)) {
-    throw new Error("Invalid billing server time");
-  }
-
-  const ownLease = snapshot.leases?.find(
-    lease =>
-      lease.businessId === expected.businessId &&
-      lease.branchId === expected.branchId &&
-      lease.deviceId === expected.deviceId
-  );
-
-  if (!ownLease) {
-    throw new Error("Device lease missing from billing snapshot");
-  }
-}
 function assertBusinessRecords(
   records: Array<{ businessId: string }>,
   businessId: string,
@@ -258,12 +214,6 @@ function normalizePlanVersion(
     createdAt: record.createdAt,
   };
 }
-function shouldApplyAggregate(
-  incomingVersion: number,
-  localVersion: number
-): boolean {
-  return incomingVersion > localVersion;
-}
 
 /* =========================================================
    SQLITE BILLING LOCAL GATEWAY
@@ -275,24 +225,6 @@ export class SQLiteBillingLocalGateway
   private readonly manager: BusinessManager
   constructor(manager: BusinessManager) {
         this.manager = manager
-  }
-
-  private async getBusiness(): Promise<BusinessApplication> {
-    const app = await this.manager.current();
-    if(!app){
-        throw new Error(
-            "Business Application not found"
-        );
-    }
-    return app
-  }
-
-  private async getRepositories(): Promise<BusinessRepositoryRegistry>{
-    return (await this.getBusiness()).storage.repositories;
-  }
-
-  private async  getTransactionManager(): Promise<TransactionManager>{
-    return (await this.getBusiness()).runtime.transactionManager
   }
 
   /* =====================================================

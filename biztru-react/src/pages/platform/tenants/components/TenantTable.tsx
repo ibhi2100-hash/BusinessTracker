@@ -1,7 +1,6 @@
 
 import {
   Eye,
-  MoreHorizontal,
   Building2,
   Users,
 } from "lucide-react";

@@ -38,4 +38,10 @@ export interface BillingProviderAdapter {
   verifyPayment(
     input: VerifyProviderPaymentInput
   ): Promise<VerifyProviderPaymentResult>;
+
+  verifyWebhook(input: {
+    rawBody: string;
+    signature: string;
+    headers: Record<string, string>;
+  }): Promise<any>;
 }

@@ -17,7 +17,6 @@ import {
   Users,
   GitBranch,
   Package,
-  Clock,
   CheckCircle2,
   Settings2,
 } from "lucide-react";

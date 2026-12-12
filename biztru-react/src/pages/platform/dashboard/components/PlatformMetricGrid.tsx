@@ -3,7 +3,6 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   Minus,
-  TrendingDown,
 } from "lucide-react";
 
 import { GlassCard } from "../../../../components/ui/GlassCard";
@@ -44,10 +43,11 @@ export function PlatformMetricGrid({
               </div>
 
               <GlassIcon
-                icon={metric.icon}
                 size="lg"
                 variant={metric.variant}
-              />
+              >
+                {metric.icon}
+              </GlassIcon>
             </div>
 
             <div className="mt-5 flex flex-wrap items-center gap-2">

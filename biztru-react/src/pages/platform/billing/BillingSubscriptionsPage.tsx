@@ -202,7 +202,7 @@ export default function BillingSubscriptionsPage() {
 
                     <td>
                       <span className="text-xs rounded-full bg-white/5 px-3 py-2">
-                        {item.status}
+                        {String(item.status)}
                       </span>
                     </td>
 

@@ -1,6 +1,6 @@
 
 import { BillingProvider, BillingWebhookStatus } from "../../../infrastructure/postgresql/prisma/generated/enums.js";
-import { BillingProviderRegistry } from "../providers/billing-provider.interface";
+import { BillingProviderRegistry } from "../providers/billingProviderRegistry.js"
 import { Prisma } from "../../../infrastructure/postgresql/prisma/generated/client.js";
 import { prisma } from "../../../infrastructure/postgresql/prismaClient.js";
 interface ReceiveWebhookInput {
@@ -18,10 +18,21 @@ export class BillingWebhookService {
   async receive(input: ReceiveWebhookInput) {
     const adapter = this.registry.get(input.provider);
 
+    if (!input.signature) {
+      throw new Error("Webhook signature is missing");
+    }
+
     const verification = await adapter.verifyWebhook({
-      rawBody: input.rawBody,
+      rawBody: input.rawBody.toString("utf-8"),
       signature: input.signature,
-      headers: input.headers,
+      headers: Object.entries(input.headers).reduce<Record<string, string>>(
+        (headers, [name, value]) => {
+          if (typeof value === "string") headers[name] = value;
+          else if (value) headers[name] = value.join(", ");
+          return headers;
+        },
+        {},
+      ),
     });
 
     if (!verification.valid) {

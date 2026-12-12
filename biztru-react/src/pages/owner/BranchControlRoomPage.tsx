@@ -6,19 +6,14 @@ import {
 } from "react";
 
 import {
-  Activity,
   ArrowDownLeft,
   ArrowLeftRight,
-  ArrowRight,
   ArrowUpRight,
   Banknote,
   Building2,
-  CheckCircle2,
   ChevronDown,
   CircleAlert,
-  Clock3,
   Coins,
-  Download,
   History,
   Package,
   Plus,

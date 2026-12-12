@@ -195,7 +195,7 @@ export class BillingActivationService {
         businessId: input.businessId,
         subscriptionId: result.subscriptionId,
         deviceId: input.deviceId,
-        ...(input.branchId !== undefined && { branchId: input.branchId }),
+        branchId: input.branchId ?? null,
       });
 
       return {

@@ -22,7 +22,6 @@ import FounderDashboardPage from "../pages/platform/dashboard/FounderDashboardPa
 import TenantManagementPage from "../pages/platform/tenants/TenantManagementPage";
 
 // Commercial management
-import CommercialManagementPage from "../pages/platform/commercial/CommercialManagementPage";
 
 // Platform entitlement management
 import EntitlementManagementPage from "../pages/platform/entitlement/EntitlementPage";
@@ -147,19 +146,6 @@ export function CommandRouter() {
         {/* COMMERCIAL MANAGEMENT                                      */}
         {/* ---------------------------------------------------------- */}
 
-        <Route
-          path="commercial"
-          element={
-            <PlatformAuthGuard
-              permissions={[
-                "platform.commercial.read",
-              ]}
-              context="COMMERCIAL"
-            >
-              <CommercialManagementPage />
-            </PlatformAuthGuard>
-          }
-        />
 
         {/* ---------------------------------------------------------- */}
         {/* PLATFORM ENTITLEMENT MANAGEMENT                             */}

@@ -438,9 +438,9 @@ export default function SalesListPage() {
   const app = useApplication();
 
   const { businessId, branchId } = useBusinessContext();
-  const { readOnly, can, canMutate } = useRouteAccess();
+  const {  canMutate } = useRouteAccess();
 
-  const canViewSales = can("sales:read");
+
   const canIssueRefund = canMutate("sales:refund");
   // -------------------------------------------------------
   // IMPORTANT: Live query hooks MUST be at component level.

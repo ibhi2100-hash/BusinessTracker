@@ -230,7 +230,11 @@ const PHONE_INSPECTION_GROUPS = [
 
 const ALL_INSPECTION_CHECKS =
   PHONE_INSPECTION_GROUPS.flatMap(
-    group => group.items
+    group =>
+      group.items as readonly {
+        id: string;
+        label: string;
+      }[]
   );
 
 const TOTAL_INSPECTION_CHECKS =
@@ -564,11 +568,6 @@ export default function ProductSheet({
 
   const inspectionHasFailures =
     failedInspections > 0;
-
-  const inspectionProgress =
-    (completedInspections /
-      TOTAL_INSPECTION_CHECKS) * 100;
-
   /* ==========================================================
      INSPECTION ACTIONS
      ========================================================== */

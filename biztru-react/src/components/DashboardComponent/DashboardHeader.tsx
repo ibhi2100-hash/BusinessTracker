@@ -11,7 +11,6 @@ import { GlassButton } from "../ui/GlassButton";
 import { GlassIcon } from "../ui/GlassIcon";
 
 import { useBusinessContext } from "../../Biztru/context/BusinessContext";
-import { useBusinessLiveQuery } from "../../hooks/useBusinessLiveQuery";
 import { useBranchesLiveQuery } from "../../hooks/useBranches";
 
 import { useParams } from "react-router-dom";
@@ -52,11 +51,6 @@ export function DashboardHeader() {
   const currentBranch = branches?.find(
     (branch) => branch.id === branchId
   );
-
-  // All other branches, excluding the current branch.
-  const otherBranches = branches?.filter(
-    (branch) => branch.id !== branchId
-  ) ?? [];
 
   /* =========================================================
      TIME-AWARE GREETING

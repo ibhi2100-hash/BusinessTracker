@@ -459,10 +459,17 @@ export class SubscriptionCheckoutService {
      * This operation records the provider reference and checkout result.
      * It does not confirm the payment or activate the subscription.
      */
+    const { accessCode, ...initializationResult } = providerResult;
+
     await this.paymentService.recordInitializationResult(
       payment.id,
       latestAttempt.id,
-      providerResult,
+      {
+        ...initializationResult,
+        rawResponse:
+          initializationResult.rawResponse as Prisma.InputJsonValue,
+        ...(accessCode !== undefined ? { accessCode } : {}),
+      },
     );
 
     /*

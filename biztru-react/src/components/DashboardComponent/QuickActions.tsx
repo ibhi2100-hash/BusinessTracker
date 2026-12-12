@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 
 import { useNavigate } from "react-router-dom";
-import { useAuthStore } from "../../Biztru/store/useAuthStore";
 
 type Action = {
   label: string;
@@ -29,7 +28,7 @@ type Action = {
 export const QuickActions = () => {
   const navigate = useNavigate();
 
-  const role = useAuthStore((s) => s.user?.role);
+  
 
   /*
    * ------------------------------------------------------------

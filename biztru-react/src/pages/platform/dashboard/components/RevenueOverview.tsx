@@ -65,10 +65,11 @@ export function RevenueOverview({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-center gap-3">
           <GlassIcon
-            icon="wallet"
             size="md"
             variant="success"
-          />
+          >
+            <Wallet size={18} />
+          </GlassIcon>
 
           <div>
             <h2 className="font-semibold text-white">

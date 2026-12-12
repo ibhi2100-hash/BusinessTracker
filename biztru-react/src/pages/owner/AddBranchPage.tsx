@@ -39,12 +39,6 @@ const MIN_BRANCH_NAME_LENGTH = 2;
 const MAX_BRANCH_NAME_LENGTH = 80;
 const MAX_ADDRESS_LENGTH = 250;
 
-// IMPORTANT:
-// Replace these with the exact values supported by your branch
-// creation command handler.
-const BRANCH_CREATE_COMMAND_TYPE = "BRANCH_CREATE";
-const BRANCH_COMMAND_MODE = "LIVE" as const;
-
 function getInputValue(value: InputChangeValue): string {
   if (typeof value === "string") {
     return value;

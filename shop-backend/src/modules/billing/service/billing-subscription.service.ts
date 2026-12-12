@@ -336,12 +336,12 @@ export class BillingSubscriptionService {
     if (!subscription) throw new Error("Subscription not found");
 
     if (
-      ![
+      !([
         BillingSubscriptionStatus.ACTIVE,
         BillingSubscriptionStatus.TRIALING,
         BillingSubscriptionStatus.PAST_DUE,
         BillingSubscriptionStatus.GRACE_PERIOD,
-      ].includes(subscription.status)
+      ] as BillingSubscriptionStatus[]).includes(subscription.status)
     ) {
       throw new Error("Subscription cannot be scheduled for cancellation");
     }
@@ -364,11 +364,11 @@ export class BillingSubscriptionService {
       if (!subscription) throw new Error("Subscription not found");
 
       if (
-        ![
+        !([
           BillingSubscriptionStatus.ACTIVE,
           BillingSubscriptionStatus.GRACE_PERIOD,
           BillingSubscriptionStatus.PAST_DUE,
-        ].includes(subscription.status)
+        ] as BillingSubscriptionStatus[]).includes(subscription.status)
       ) {
         return subscription;
       }

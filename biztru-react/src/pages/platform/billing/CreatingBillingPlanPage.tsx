@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import type { FormEvent } from "react";
+import type { SyntheticEvent } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -60,15 +60,6 @@ interface CreatePlanPayload {
   };
 
   features: Record<PlanFeature, boolean>;
-}
-
-interface CreatePlanResponse {
-  message: string;
-  plan: {
-    id: string;
-    code: string;
-    name: string;
-  };
 }
 
 /* =========================================================
@@ -305,7 +296,7 @@ export default function CreateBillingPlanPage() {
   ======================================================= */
 
   const handleSubmit = async (
-    event: FormEvent<HTMLFormElement>
+    event: SyntheticEvent<HTMLFormElement>
   ) => {
     event.preventDefault();
 
@@ -330,24 +321,25 @@ export default function CreateBillingPlanPage() {
       return;
     }
 
-    const payload: CreatePlanPayload = {
-      ...form,
-
+    // Null represents an unlimited resource limit; preserve it in the request
+    // even though the current API input type declares these fields as numbers.
+    const payload = {
       code: form.code.trim().toUpperCase(),
       name: form.name.trim(),
       description: form.description.trim(),
-
-      currency: "NGN",
-      priceMinor,
-
-      limits: {
+      displayOrder: form.displayOrder,
+      isFeatured: form.isFeatured,
+      initialVersion: {
+        priceMinor,
+        currency: "NGN",
+        billingCycle: form.billingCycle,
+        trialDays: form.trialDays,
         maxStaff: form.limits.maxStaff,
-        maxBranches: form.limits.maxBranches,
-        maxProducts: form.limits.maxProducts,
+        maxBranch: form.limits.maxBranches,
+        maxProduct: form.limits.maxProducts,
+        features: { ...form.features },
       },
-
-      features: { ...form.features },
-    };
+    } as CreateBillingPlanInput;
 
     try {
       setSaving(true);
@@ -361,17 +353,17 @@ export default function CreateBillingPlanPage() {
        * immutable plan version in one operation.
        */
       const response = await billingPlanApi.create(
-        payload as Parameters<typeof billingPlanApi.create>[0],
+        payload,
         session.accessToken
-      ) 
+      );
 
-      if (!response?.plan?.id) {
+      if (!response?.id) {
         throw new Error(
           "The server created no identifiable billing plan."
         );
       }
 
-      navigate(`/platform/billing/plans/${response.plan.id}`);
+      navigate(`/platform/billing/plans/${response.id}`);
     } catch (err) {
       setError(
         err instanceof Error
@@ -790,7 +782,7 @@ export default function CreateBillingPlanPage() {
                   className={`flex cursor-pointer items-center justify-between gap-4 rounded-xl border p-4 transition-colors ${
                     enabled
                       ? "border-teal-500/30 bg-teal-500/10"
-                      : "border-white/5 bg-white/5 hover:bg-white/[0.08]"
+                      : "border-white/5 bg-white/5 hover:bg-white/8"
                   }`}
                 >
                   <div className="flex min-w-0 items-center gap-3">

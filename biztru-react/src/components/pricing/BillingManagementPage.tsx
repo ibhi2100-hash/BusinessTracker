@@ -39,8 +39,7 @@ import type {
   BillingInvoiceRecord,
   BillingPaymentRecord,
   BillingSubscriptionRequestRecord,
-  BillingLeaseRecord,
-  BillingRequestType,
+  BillingLeaseRecord
 } from "../../Biztru/services/ApplicationService/API/billing/billingplanApi";
 
 /* -------------------------------------------------------------------------- */

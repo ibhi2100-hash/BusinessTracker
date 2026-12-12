@@ -63,12 +63,22 @@ import {
 } from "../../../components/providers/BillingSyncLifecycle";
 
 import {
+    SubscriptionAccessController,
+} from "../../billing/context/SubscriptionAccessController";
+
+import {
     FetchBillingBackendClient,
 } from "./API/billing/BillingBackendClient";
 
 import {
     authSession,
 } from "../refreshService";
+
+import type {
+    AuthorizationIdentity,
+    SubscriptionUsageProvider,
+    LeaseSignatureVerifier,
+} from "../../billing/contracts/SubscriptionAuthorization";
 
 
 interface Props {
@@ -78,16 +88,26 @@ interface Props {
 
 /**
  * ================================================================
+ * SUBSCRIPTION AUTHORIZATION DEPENDENCIES
+ * ================================================================
+ *
+ * Connect the real SQLite usage provider and lease signature
+ * verifier here when their implementations are ready.
+ */
+
+const subscriptionUsageProvider =
+    null as unknown as SubscriptionUsageProvider;
+
+const leaseSignatureVerifier =
+    null as unknown as LeaseSignatureVerifier;
+
+
+/**
+ * ================================================================
  * NAVIGATION HELPERS
  * ================================================================
  */
 
-/**
- * Routes representing the application's entry point.
- *
- * When the browser opens one of these routes, the application
- * should restore its last known route from local persistence.
- */
 function isApplicationRootRoute(
     pathname: string
 ): boolean {
@@ -99,14 +119,6 @@ function isApplicationRootRoute(
 }
 
 
-/**
- * Normalize a route before persisting it.
- *
- * This preserves:
- * - pathname
- * - query parameters
- * - hash
- */
 function normalizeRoute(
     route: string
 ): string {
@@ -144,21 +156,6 @@ export function ApplicationProvider({
      * ============================================================
      * BROWSER ENTRY ROUTE
      * ============================================================
-     *
-     * Capture the original browser URL before bootstrap begins.
-     *
-     * This must remain stable during this provider lifecycle.
-     *
-     * Example:
-     *
-     * Paystack redirects to:
-     *
-     * /business/billing/payment/return?reference=abc
-     *
-     * The application boots.
-     *
-     * This ref ensures the old locally persisted checkout route
-     * cannot override the payment callback.
      */
 
     const initialLocationRef = useRef({
@@ -266,18 +263,6 @@ export function ApplicationProvider({
      * ============================================================
      * APPLICATION BOOTSTRAP
      * ============================================================
-     *
-     * Boot responsibilities:
-     *
-     * 1. Reconstruct client infrastructure.
-     * 2. Reconstruct business infrastructure.
-     * 3. Restore authentication.
-     * 4. Restore durable session.
-     * 5. Resolve browser-entry or persisted navigation.
-     * 6. Persist the resolved route.
-     * 7. Publish the application.
-     *
-     * The bootstrap effect intentionally runs once.
      */
 
     useEffect(() => {
@@ -305,19 +290,12 @@ export function ApplicationProvider({
 
                 setBoot(previous => ({
                     ...previous,
-
                     stage: BootStage.STARTING,
-
                     totalTasks,
-
                     completedTasks: 0,
-
                     progress: 0,
-
                     title: "Starting BizTru...",
-
                     completed: false,
-
                     error: undefined,
                 }));
             },
@@ -329,16 +307,11 @@ export function ApplicationProvider({
 
                 setBoot(previous => ({
                     ...previous,
-
                     stage: progress.stage,
-
                     title: task.title,
-
                     progress: progress.percentage,
-
                     completedTasks:
                         Math.round(progress.completed),
-
                     totalTasks:
                         Math.round(progress.total),
                 }));
@@ -351,16 +324,11 @@ export function ApplicationProvider({
 
                 setBoot(previous => ({
                     ...previous,
-
                     stage: progress.stage,
-
                     title: task.title,
-
                     progress: progress.percentage,
-
                     completedTasks:
                         Math.round(progress.completed),
-
                     totalTasks:
                         Math.round(progress.total),
                 }));
@@ -373,11 +341,8 @@ export function ApplicationProvider({
 
                 setBoot(previous => ({
                     ...previous,
-
                     stage: BootStage.COMPLETED,
-
                     progress: 100,
-
                     completed: true,
                 }));
             },
@@ -389,9 +354,7 @@ export function ApplicationProvider({
 
                 setBoot(previous => ({
                     ...previous,
-
                     stage: BootStage.FAILED,
-
                     error:
                         error instanceof Error
                             ? error.message
@@ -412,9 +375,7 @@ export function ApplicationProvider({
             try {
 
                 /**
-                 * ------------------------------------------------
                  * 1. CREATE BOOT MANAGER
-                 * ------------------------------------------------
                  */
 
                 const backendClient =
@@ -431,9 +392,7 @@ export function ApplicationProvider({
 
 
                 /**
-                 * ------------------------------------------------
                  * 2. EXECUTE BOOT PIPELINE
-                 * ------------------------------------------------
                  */
 
                 const result =
@@ -444,9 +403,7 @@ export function ApplicationProvider({
 
 
                 /**
-                 * ------------------------------------------------
                  * 3. HANDLE CANCELLATION
-                 * ------------------------------------------------
                  */
 
                 if (
@@ -467,9 +424,7 @@ export function ApplicationProvider({
 
 
                 /**
-                 * ------------------------------------------------
                  * 4. ACQUIRE APPLICATION
-                 * ------------------------------------------------
                  */
 
                 app = result.application;
@@ -482,9 +437,7 @@ export function ApplicationProvider({
 
 
                 /**
-                 * ------------------------------------------------
                  * 5. RESTORE AUTHENTICATION
-                 * ------------------------------------------------
                  */
 
                 const accessToken =
@@ -499,9 +452,7 @@ export function ApplicationProvider({
 
 
                 /**
-                 * ------------------------------------------------
                  * 6. RESTORE DURABLE SESSION
-                 * ------------------------------------------------
                  */
 
                 const restoredSession =
@@ -509,9 +460,7 @@ export function ApplicationProvider({
 
 
                 /**
-                 * ------------------------------------------------
                  * 7. READ LAST PERSISTED ROUTE
-                 * ------------------------------------------------
                  */
 
                 const {
@@ -522,21 +471,7 @@ export function ApplicationProvider({
 
 
                 /**
-                 * ------------------------------------------------
                  * 8. RESOLVE NAVIGATION INTENT
-                 * ------------------------------------------------
-                 *
-                 * Priority:
-                 *
-                 * 1. Explicit browser URL.
-                 * 2. Last persisted application route.
-                 * 3. Application default route.
-                 *
-                 * An explicit URL includes:
-                 *
-                 * /business/billing/payment/return?reference=abc
-                 *
-                 * The saved checkout route must never override it.
                  */
 
                 const browserEntry =
@@ -566,15 +501,7 @@ export function ApplicationProvider({
 
 
                 /**
-                 * ------------------------------------------------
                  * 9. PERSIST RESOLVED ROUTE
-                 * ------------------------------------------------
-                 *
-                 * The route the application resumes on becomes
-                 * the new durable last known route.
-                 *
-                 * saveLastRoute() must be implemented in your
-                 * applicationState repository.
                  */
 
                 if (routeToRestore) {
@@ -586,9 +513,7 @@ export function ApplicationProvider({
 
 
                 /**
-                 * ------------------------------------------------
                  * 10. FINAL CANCELLATION CHECK
-                 * ------------------------------------------------
                  */
 
                 if (
@@ -606,42 +531,28 @@ export function ApplicationProvider({
 
 
                 /**
-                 * ------------------------------------------------
                  * 11. PUBLISH APPLICATION
-                 * ------------------------------------------------
                  */
 
                 setApplication(app);
 
 
                 /**
-                 * ------------------------------------------------
                  * 12. PUBLISH SESSION
-                 * ------------------------------------------------
                  */
 
                 setSession(restoredSession);
 
 
                 /**
-                 * ------------------------------------------------
                  * 13. MARK APPLICATION READY
-                 * ------------------------------------------------
                  */
 
                 setReady(true);
 
 
                 /**
-                 * ------------------------------------------------
                  * 14. NAVIGATE TO RESOLVED ROUTE
-                 * ------------------------------------------------
-                 *
-                 * If browser entry is already the requested route,
-                 * do not unnecessarily navigate.
-                 *
-                 * If the browser opened at root, restore the
-                 * persisted route.
                  */
 
                 if (
@@ -666,9 +577,7 @@ export function ApplicationProvider({
             } catch (error) {
 
                 /**
-                 * ------------------------------------------------
                  * CANCELLATION
-                 * ------------------------------------------------
                  */
 
                 if (
@@ -686,9 +595,7 @@ export function ApplicationProvider({
 
 
                 /**
-                 * ------------------------------------------------
                  * DISPOSE PARTIALLY CREATED APPLICATION
-                 * ------------------------------------------------
                  */
 
                 if (app) {
@@ -710,18 +617,14 @@ export function ApplicationProvider({
 
 
                 /**
-                 * ------------------------------------------------
                  * PUBLISH BOOT FAILURE
-                 * ------------------------------------------------
                  */
 
                 if (!mounted) return;
 
                 setBoot(previous => ({
                     ...previous,
-
                     stage: BootStage.FAILED,
-
                     error:
                         error instanceof Error
                             ? error.message
@@ -732,18 +635,14 @@ export function ApplicationProvider({
 
 
         /**
-         * ========================================================
          * START BOOT
-         * ========================================================
          */
 
         void bootstrap();
 
 
         /**
-         * ========================================================
          * CLEANUP
-         * ========================================================
          */
 
         return () => {
@@ -797,6 +696,19 @@ export function ApplicationProvider({
 
     /**
      * ================================================================
+     * SUBSCRIPTION AUTHORIZATION IDENTITY
+     * ================================================================
+     */
+
+    const authorizationIdentity: AuthorizationIdentity = {
+        businessId: session.business?.id ?? "",
+        branchId: session.branch?.id ?? "",
+        deviceId: session.deviceId ?? "",
+    };
+
+
+    /**
+     * ================================================================
      * APPLICATION TREE
      * ================================================================
      */
@@ -811,29 +723,38 @@ export function ApplicationProvider({
                 refreshSession={refreshSession}
             >
 
-                <SyncProvider
-                    syncService={
-                        application.syncService
-                    }
+                <SubscriptionAccessController
+                    api={application.billing}
+                    identity={authorizationIdentity}
+                    usageProvider={subscriptionUsageProvider}
+                    signatureVerifier={leaseSignatureVerifier}
                 >
 
-                    <BillingSyncLifecycle
-                        billingSync={
-                            application.billingSync
+                    <SyncProvider
+                        syncService={
+                            application.syncService
                         }
+                    >
 
-                        branchId={
-                            session.branch?.id!
-                        }
+                        <BillingSyncLifecycle
+                            billingSync={
+                                application.billingSync
+                            }
 
-                        deviceId={
-                            session.deviceId!
-                        }
-                    />
+                            branchId={
+                                session.branch?.id!
+                            }
 
-                    {children}
+                            deviceId={
+                                session.deviceId!
+                            }
+                        />
 
-                </SyncProvider>
+                        {children}
+
+                    </SyncProvider>
+
+                </SubscriptionAccessController>
 
             </ApplicationSessionProvider>
 

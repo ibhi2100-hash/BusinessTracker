@@ -1,9 +1,11 @@
 import {
   BillingPaymentStatus,
   BillingRefundStatus,
-  Prisma,
-  PrismaClient,
-} from "../../generated/client";
+
+}  from "../../../infrastructure/postgresql/prisma/generated/enums.js";
+import { Prisma } from "../../../infrastructure/postgresql/prisma/generated/client.js";
+import { prisma } from "../../../infrastructure/postgresql/prismaClient.js";
+
 
 interface CreateRefundInput {
   businessId: string;
@@ -13,7 +15,7 @@ interface CreateRefundInput {
 }
 
 export class BillingRefundService {
-  constructor(private readonly prisma: PrismaClient) {}
+  constructor() {}
 
   async requestRefund(input: CreateRefundInput) {
     if (input.amountMinor <= 0n) {
@@ -24,7 +26,7 @@ export class BillingRefundService {
       throw new Error("A refund reason is required");
     }
 
-    return this.prisma.$transaction(
+    return prisma.$transaction(
       async (tx) => {
         const payment = await tx.billingPayment.findFirst({
           where: {
@@ -71,6 +73,7 @@ export class BillingRefundService {
 
         const refund = await tx.billingRefund.create({
           data: {
+            id: crypto.randomUUID(),
             businessId: input.businessId,
             paymentId: payment.id,
             amountMinor: input.amountMinor,
@@ -83,6 +86,7 @@ export class BillingRefundService {
 
         await tx.billingProviderOperation.create({
           data: {
+            id: crypto.randomUUID(),
             provider: payment.provider,
             operationType: "REFUND_PAYMENT",
             idempotencyKey: `refund:${refund.id}`,
@@ -102,6 +106,7 @@ export class BillingRefundService {
 
         await tx.billingAuditLog.create({
           data: {
+            id: crypto.randomUUID(),
             businessId: input.businessId,
             action: "REFUNDED",
             entityType: "BillingRefund",
@@ -121,11 +126,11 @@ export class BillingRefundService {
   }
 
   async markProcessing(refundId: string, providerRefundReference?: string) {
-    return this.prisma.billingRefund.update({
+    return prisma.billingRefund.update({
       where: { id: refundId },
       data: {
         status: BillingRefundStatus.PROCESSING,
-        providerRefundReference,
+        ...(providerRefundReference !== undefined && { providerRefundReference }),
       },
     });
   }
@@ -134,7 +139,7 @@ export class BillingRefundService {
     refundId: string,
     providerRefundReference: string,
   ) {
-    return this.prisma.$transaction(
+    return prisma.$transaction(
       async (tx) => {
         const refund = await tx.billingRefund.findUnique({
           where: { id: refundId },
@@ -202,7 +207,7 @@ export class BillingRefundService {
   }
 
   async markFailed(refundId: string, reason: string) {
-    return this.prisma.billingRefund.update({
+    return prisma.billingRefund.update({
       where: { id: refundId },
       data: {
         status: BillingRefundStatus.FAILED,
@@ -213,7 +218,7 @@ export class BillingRefundService {
   }
 
   async listRefunds(businessId: string, paymentId?: string) {
-    return this.prisma.billingRefund.findMany({
+    return prisma.billingRefund.findMany({
       where: {
         businessId,
         ...(paymentId ? { paymentId } : {}),

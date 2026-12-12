@@ -61,10 +61,11 @@ export function SystemHealthPanel({
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <GlassIcon
-            icon="activity"
             size="md"
             variant="success"
-          />
+          >
+            <Activity size={18} />
+          </GlassIcon>
 
           <div>
             <h2 className="font-semibold text-white">

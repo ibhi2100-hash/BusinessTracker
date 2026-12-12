@@ -220,4 +220,51 @@ export class PaystackAdapter implements BillingProviderAdapter {
 
   return normalized;
 }
+
+async verifyWebhook(
+    input: {
+      rawBody: string;
+      signature: string;
+      headers: Record<string, string>;
+    }
+  ): Promise<any> {
+    const signatureHeader = input.headers["x-paystack-signature"];
+
+    if (!signatureHeader) {
+      throw new Error("Missing Paystack webhook signature header.");
+    }
+
+    const expectedSignature = await this.computeHmac(
+      input.rawBody,
+      this.secretKey
+    );
+
+    return signatureHeader === expectedSignature;
+  }
+
+  private async computeHmac(
+    data: string,
+    secret: string
+  ): Promise<string> {
+    const encoder = new TextEncoder();
+    const keyData = encoder.encode(secret);
+    const cryptoKey = await crypto.subtle.importKey(
+      "raw",
+      keyData,
+      { name: "HMAC", hash: "SHA-512" },
+      false,
+      ["sign"]
+    );
+
+    const signatureBuffer = await crypto.subtle.sign(
+      "HMAC",
+      cryptoKey,
+      encoder.encode(data)
+    );
+    
+    const signatureArray = new Uint8Array(signatureBuffer);
+    return Array.from(signatureArray)
+      .map((byte) => byte.toString(16).padStart(2, "0"))
+      .join("");
+  }
 }

@@ -97,35 +97,6 @@ function formatValue(value: unknown): string {
 /* ------------------------------------------------------------------ */
 /* SECTION HEADER                                                     */
 /* ------------------------------------------------------------------ */
-
-function SectionHeader({
-  title,
-  description,
-  count,
-}: {
-  title: string;
-  description: string;
-  count: number;
-}) {
-  return (
-    <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-5">
-      <div>
-        <h2 className="font-semibold text-white">
-          {title}
-        </h2>
-
-        <p className="mt-1 text-xs text-white/40">
-          {description}
-        </p>
-      </div>
-
-      <span className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-xs text-white/60">
-        {count} records
-      </span>
-    </div>
-  );
-}
-
 /* ------------------------------------------------------------------ */
 /* SEARCH INPUT                                                       */
 /* ------------------------------------------------------------------ */
@@ -230,7 +201,7 @@ function Metric({
 }: {
   label: string;
   value: string | number;
-  icon: typeof Gauge;
+  icon: any;
   description: string;
 }) {
   return (
@@ -247,10 +218,11 @@ function Metric({
         </div>
 
         <GlassIcon
-          icon={icon}
           size="md"
           variant="primary"
-        />
+        >
+          {icon}
+        </GlassIcon>
       </div>
 
       <p className="mt-3 text-[11px] text-white/35">
@@ -885,10 +857,11 @@ export  default function EntitlementManagementPage() {
                       <div className="flex min-w-0 items-center gap-3">
 
                         <GlassIcon
-                          icon={ShieldCheck}
                           size="lg"
                           variant="primary"
-                        />
+                        >
+                          <ShieldCheck size={18} />
+                        </GlassIcon>
 
                         <div className="min-w-0">
 

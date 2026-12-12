@@ -6,6 +6,7 @@ import { GlassIcon } from "../../../../components/ui/GlassIcon";
 import type {
   TenantGrowthDataPoint,
 } from "../types/dashboard.types";
+import { Building2 } from "lucide-react";
 
 interface TenantGrowthChartProps {
   data: TenantGrowthDataPoint[];
@@ -39,10 +40,11 @@ export function TenantGrowthChart({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <GlassIcon
-            icon="building-2"
             size="md"
             variant="primary"
-          />
+          >
+            <Building2 size={18} />
+          </GlassIcon>
 
           <div>
             <h2 className="font-semibold text-white">

@@ -1,7 +1,12 @@
 
-import type {
-  BusinessSubscriptionStatus,
-} from "./"
+export type BusinessSubscriptionStatus =
+  | "PENDING"
+  | "TRIALING"
+  | "ACTIVE"
+  | "PAST_DUE"
+  | "SUSPENDED"
+  | "CANCELLED"
+  | "EXPIRED";
 export interface PlatformSubscription {
   id: string;
   businessId: string;

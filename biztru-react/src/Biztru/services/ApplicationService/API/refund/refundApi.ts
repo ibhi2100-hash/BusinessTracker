@@ -88,7 +88,7 @@ export class RefundApi {
       throw new Error("Invalid refund details");
     }
 
-    await app.storage.repositories.refunds.upsert(refund);
+    await app.storage.repositories.refund.upsert(refund);
   }
 
   /* ================================================================ */
@@ -102,7 +102,7 @@ export class RefundApi {
       throw new Error("Business does not exist");
     }
 
-    return app.storage.repositories.refunds.findById(refundId);
+    return app.storage.repositories.refund.findById(refundId);
   }
 
   /**
@@ -142,7 +142,7 @@ export class RefundApi {
       throw new Error("Refund list requires businessId");
     }
 
-    return app.storage.repositories.refunds.list({
+    return app.storage.repositories.refund.list({
       businessId: filters.businessId,
       branchId: filters.branchId,
       originalSaleId: filters.originalSaleId,
@@ -172,7 +172,7 @@ export class RefundApi {
       throw new Error("Business ID and original sale ID are required");
     }
 
-    return app.storage.repositories.refunds.findBySale(
+    return app.storage.repositories.refund.findBySale(
       businessId,
       originalSaleId
     );
@@ -194,7 +194,7 @@ export class RefundApi {
       throw new Error("Business does not exist");
     }
 
-    return app.storage.repositories.refunds.summary({
+    return app.storage.repositories.refund.summary({
       businessId: filters.businessId,
       branchId: filters.branchId,
       from: filters.from,

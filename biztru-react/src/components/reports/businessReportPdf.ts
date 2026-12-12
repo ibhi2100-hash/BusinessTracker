@@ -28,10 +28,6 @@ const money = (value: number) =>
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
-
-const number = (value: number) =>
-  Number(value || 0).toLocaleString("en-NG");
-
 const percent = (value: number) =>
   `${value.toFixed(2)}%`;
 

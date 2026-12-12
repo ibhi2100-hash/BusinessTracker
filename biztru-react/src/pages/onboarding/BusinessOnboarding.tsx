@@ -455,11 +455,6 @@ export default function OnboardingBusinessPage() {
     [form.countryCode]
   );
 
-  const availableCurrencies = useMemo(
-    () => getCountryCurrencies(form.countryCode),
-    [form.countryCode]
-  );
-
   const selectedCurrency = useMemo(
     () => getCurrency(form.currencyCode),
     [form.currencyCode]

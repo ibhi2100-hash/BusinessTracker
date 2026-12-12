@@ -5,7 +5,6 @@ import {
   Download,
   Printer,
   RefreshCw,
-  TrendingUp,
   Wallet,
   Package,
   Scale,

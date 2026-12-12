@@ -96,7 +96,9 @@ export class BillingInvoiceService {
           quantity,
           unitPriceMinor: item.unitPriceMinor,
           lineTotalMinor: lineTotal,
-          metadata: item.metadata,
+          ...(item.metadata !== undefined
+            ? { metadata: item.metadata }
+            : {}),
         };
       });
 

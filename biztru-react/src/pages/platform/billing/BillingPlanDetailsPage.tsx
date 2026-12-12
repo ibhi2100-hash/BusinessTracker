@@ -98,7 +98,7 @@ function formatPrice(
     });
 
     const fractionDigits =
-      formatter.resolvedOptions().maximumFractionDigits;
+      formatter.resolvedOptions().maximumFractionDigits ?? 2;
 
     const divisor = Math.pow(10, fractionDigits);
     const amount = minorAmount / divisor;
@@ -500,13 +500,11 @@ export default function BillingPlanDetailsPage() {
   if (!plan) {
     return (
       <GlassCard className="p-10 text-center">
-        <GlassIcon
-          size="lg"
-          variant="danger"
-          className="mx-auto"
-        >
-          <AlertCircle size={28} />
-        </GlassIcon>
+        <div className="mx-auto flex w-fit">
+          <GlassIcon size="lg" variant="danger">
+            <AlertCircle size={28} />
+          </GlassIcon>
+        </div>
 
         <h2 className="mt-5 text-lg font-semibold text-white">
           Plan unavailable
@@ -988,7 +986,7 @@ export default function BillingPlanDetailsPage() {
                         variant={
                           isLatest
                             ? "primary"
-                            : "default"
+                            : undefined
                         }
                       >
                         <Layers3 size={18} />

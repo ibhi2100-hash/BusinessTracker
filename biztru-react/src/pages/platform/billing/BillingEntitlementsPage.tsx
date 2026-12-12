@@ -15,13 +15,33 @@ import {
 import { GlassCard } from "../../../components/ui/GlassCard";
 import { GlassButton } from "../../../components/ui/GlassButton";
 
-import { useBusinessBilling } from "../../../hooks/useBusinessBilling"; 
 
 export default function BusinessEntitlementsPage() {
   const navigate = useNavigate();
 
-  const { subscription, plans } = useBusinessBilling();
-
+  const subscription = {
+    planId: "plan_123",
+    planName: "Pro Plan",
+    planVersion: "1.0",
+  };
+  const plans = [
+    {
+      id: "plan_123",
+      name: "Pro Plan",
+      limits: {
+        maxStaff: 10, 
+        maxBranches: 5,
+        maxProducts: 1000,
+        maxStorageMb: 5000,
+      },
+      features: {
+        "Advanced Analytics": true,
+        "Priority Support": true,
+        "Custom Branding": false,
+        "API Access": true,
+      },
+    },
+  ];
   const plan = plans.find(
     (item) => item.id === subscription?.planId
   );
