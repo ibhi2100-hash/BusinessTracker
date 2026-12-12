@@ -1,12 +1,14 @@
+
+
 import { useEffect } from "react";
 
 export function ServiceWorkerRegistration() {
     useEffect(() => {
         if (!("serviceWorker" in navigator)) {
+            console.warn("[SW] Service Workers are not supported.");
             return;
         }
 
-        // Never allow the production SW to interfere with Vite development.
         if (import.meta.env.DEV) {
             void navigator.serviceWorker
                 .getRegistrations()
@@ -15,7 +17,6 @@ export function ServiceWorkerRegistration() {
                         await registration.unregister();
                     }
 
-                    // Also remove old development caches.
                     const cacheNames = await caches.keys();
 
                     await Promise.all(
@@ -27,35 +28,55 @@ export function ServiceWorkerRegistration() {
                     );
                 })
                 .catch((error) => {
-                    console.error(
-                        "[SW] Failed to clean development service worker:",
-                        error
-                    );
+                    console.error("[SW] Development cleanup failed:", error);
                 });
 
             return;
         }
 
-        void navigator.serviceWorker
-            .register("/sw.js", {
-                scope: "/",
-                updateViaCache: "none",
-            })
-            .then(async (registration) => {
+        let cancelled = false;
+
+        const register = async () => {
+            try {
+                const registration =
+                    await navigator.serviceWorker.register("/sw.js", {
+                        scope: "/",
+                        updateViaCache: "none",
+                    });
+
+                if (cancelled) return;
+
                 console.log(
-                    "[SW] Production service worker registered:",
+                    "[SW] Registered:",
                     registration.scope
                 );
 
-                // Ask the browser to check for a newer SW.
-                await registration.update();
-            })
-            .catch((error) => {
+                console.log(
+                    "[SW] Active:",
+                    registration.active?.state
+                );
+
+                console.log(
+                    "[SW] Page controlled:",
+                    Boolean(navigator.serviceWorker.controller)
+                );
+
+                // Do not force a network update check on every boot.
+                // The browser handles normal Service Worker updates.
+
+            } catch (error) {
                 console.error(
-                    "[SW] Production service worker registration failed:",
+                    "[SW] Registration failed:",
                     error
                 );
-            });
+            }
+        };
+
+        void register();
+
+        return () => {
+            cancelled = true;
+        };
     }, []);
 
     return null;
