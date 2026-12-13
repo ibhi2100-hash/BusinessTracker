@@ -367,11 +367,22 @@ async function handleRequest(
                  */
                 await initializeSQLite();
 
+                const vfs = request.vfs;
+
+                if (
+                    vfs !== undefined &&
+                    vfs !== "opfs-sahpool" &&
+                    vfs !== "opfs" &&
+                    vfs !== "auto"
+                ) {
+                    throw new Error(`Unsupported SQLite VFS: ${vfs}`);
+                }
+
                 const context =
                     await databases.open(
                         request.database,
                         request.filename,
-                        request.vfs,
+                        vfs,
                         request.debug
                     );
 
