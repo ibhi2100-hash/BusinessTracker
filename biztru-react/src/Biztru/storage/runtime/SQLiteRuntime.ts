@@ -834,26 +834,16 @@ export class SQLiteRuntime implements Lifecycle {
             "SQLite Worker failed.";
 
 
-        if (
-            message.includes(
-                "Expecting vfs=opfs|opfs-wl URL argument for this worker"
-            ) ||
-            message.includes(
-                "Loading OPFS async Worker failed"
-            )
-        ) {
-
-            console.warn(
-                "[SQLiteRuntime] Ignoring expected classic OPFS proxy error:",
-                message
-            );
-
-
-            event.preventDefault?.();
-
-
-            return;
-        }
+        console.error(
+            "[SQLiteRuntime] Worker error:",
+            {
+                message,
+                error: event.error,
+                filename: event.filename,
+                lineno: event.lineno,
+                colno: event.colno,
+            }
+        );
 
 
         const error =

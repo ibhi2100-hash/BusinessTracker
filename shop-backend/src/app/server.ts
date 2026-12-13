@@ -64,6 +64,7 @@ const PORT = Number(process.env.PORT ?? 2100);
 
 const FRONTEND_URL =
     process.env.FRONTEND_URL ?? "http://localhost:3000";
+    
 
 const WORKER_SHUTDOWN_TIMEOUT = 15_000;
 
