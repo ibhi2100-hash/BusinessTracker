@@ -367,23 +367,25 @@ async function handleRequest(
                  */
                 await initializeSQLite();
 
-                const vfs = request.vfs;
+                // Normalize + validate VFS
+                const requestedVfs = request.vfs ?? "auto";
 
                 if (
-                    vfs !== undefined &&
-                    vfs !== "opfs-sahpool" &&
-                    vfs !== "opfs" &&
-                    vfs !== "auto"
+                    requestedVfs !== "auto" &&
+                    requestedVfs !== "opfs" &&
+                    requestedVfs !== "opfs-sahpool"
                 ) {
-                    throw new Error(`Unsupported SQLite VFS: ${vfs}`);
+                    throw new Error(
+                        `Unsupported SQLite VFS: ${String(requestedVfs)}`
+                    );
                 }
 
                 const context =
                     await databases.open(
                         request.database,
                         request.filename,
-                        vfs,
-                        request.debug
+                        requestedVfs,          // "auto" | "opfs" | "opfs-sahpool"
+                        request.debug ?? false
                     );
 
                 return success(
@@ -391,6 +393,7 @@ async function handleRequest(
                     {
                         database: context.key,
                         filename: context.filename,
+                        vfs: context.vfs,       // actual VFS that was used
                     }
                 );
             }
@@ -606,6 +609,7 @@ async function handleRequest(
                         healthy: true,
                         database: context.key,
                         filename: context.filename,
+                        vfs: context.vfs,
                         statementCount:
                             context.statements.size,
                         result,
