@@ -15,6 +15,7 @@ import PlatformLoginPage from "../pages/auth/platformAuth/PlatformLoginPage";
 /* PROTECTED PLATFORM PAGES                                           */
 /* ------------------------------------------------------------------ */
 
+import { OfflineLabRouter } from "../biztru-offline-lab/OfflineLabRouter";
 // Dashboard
 import FounderDashboardPage from "../pages/platform/dashboard/FounderDashboardPage";
 
@@ -309,6 +310,11 @@ export function CommandRouter() {
         {/* FINANCIAL OPERATIONS                                       */}
         {/* ---------------------------------------------------------- */}
 
+
+        <Route
+          path="offline-lab/*"
+          element={<OfflineLabRouter />}
+        />
         {/* ---------------------------------------------------------- */}
         {/* BILLING EVENT HISTORY                                      */}
         {/* ---------------------------------------------------------- */}

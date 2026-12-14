@@ -17,6 +17,20 @@ import {
   ShieldCheck,
   Users,
   Zap,
+  Monitor,
+  Database,
+  HardDrive,
+  Cpu,
+  Wifi,
+  Network,
+  FileSearch,
+  Archive,
+  RefreshCw,
+  AlertTriangle,
+  History,
+  FlaskConical,
+  Bug,
+  Gauge,
   type LucideIcon,
 } from "lucide-react";
 
@@ -40,7 +54,7 @@ interface NavigationItem {
   label: string;
   path: string;
   icon: LucideIcon;
-  permission: string;
+  permission?: string;
   match?: "exact" | "subtree";
 }
 
@@ -105,6 +119,7 @@ const PERMISSION = {
   BILLING_EVENTS_READ:
     "platform.billing.events.read",
 
+
 } as const;
 
 /* -------------------------------------------------------------------------- */
@@ -122,6 +137,21 @@ const item = (
   path,
   icon,
   permission,
+  match,
+});
+
+// Offline Lab navigation is intentionally visible to every signed-in or
+// unsigned visitor who can reach the Command Centre shell. This is a UI
+// visibility decision, not an authorization boundary for sensitive actions.
+const labItem = (
+  label: string,
+  path: string,
+  icon: LucideIcon,
+  match: "exact" | "subtree" = "subtree",
+): NavigationItem => ({
+  label,
+  path,
+  icon,
   match,
 });
 
@@ -204,6 +234,137 @@ const billingEventsItem = item(
   Activity,
   PERMISSION.BILLING_EVENTS_READ,
 );
+
+/* -------------------------------------------------------------------------- */
+/* OFFLINE LAB NAVIGATION                                                     */
+/* -------------------------------------------------------------------------- */
+
+const offlineLabOverviewItem = labItem(
+  "Lab Overview",
+  "/command/offline-lab",
+  Gauge,
+  "exact",
+);
+
+const offlineLabRuntimeItem = labItem(
+  "Runtime",
+  "/command/offline-lab/runtime",
+  Monitor,
+);
+
+const offlineLabDatabaseItem = labItem(
+  "Database & SQLite",
+  "/command/offline-lab/database",
+  Database,
+);
+
+const offlineLabStorageItem = labItem(
+  "Storage & OPFS",
+  "/command/offline-lab/storage",
+  HardDrive,
+);
+
+const offlineLabWorkersItem = labItem(
+  "Workers",
+  "/command/offline-lab/workers",
+  Cpu,
+);
+
+const offlineLabNetworkItem = labItem(
+  "Network",
+  "/command/offline-lab/network",
+  Wifi,
+);
+
+const offlineLabServiceWorkerItem = labItem(
+  "Service Worker",
+  "/command/offline-lab/service-worker",
+  Network,
+);
+
+const offlineLabRequestsItem = labItem(
+  "Request Inspector",
+  "/command/offline-lab/requests",
+  FileSearch,
+);
+
+const offlineLabCachesItem = labItem(
+  "Cache Storage",
+  "/command/offline-lab/caches",
+  Archive,
+);
+
+const offlineLabSyncItem = labItem(
+  "Synchronization",
+  "/command/offline-lab/sync",
+  RefreshCw,
+);
+
+const offlineLabOutboxItem = labItem(
+  "Outbox",
+  "/command/offline-lab/outbox",
+  Activity,
+);
+
+const offlineLabConflictsItem = labItem(
+  "Conflicts",
+  "/command/offline-lab/conflicts",
+  AlertTriangle,
+);
+
+const offlineLabRetriesItem = labItem(
+  "Retries & Checkpoints",
+  "/command/offline-lab/retries",
+  History,
+);
+
+const offlineLabScenariosItem = labItem(
+  "Test Scenarios",
+  "/command/offline-lab/scenarios",
+  FlaskConical,
+);
+
+const offlineLabFailuresItem = labItem(
+  "Failure Injection",
+  "/command/offline-lab/failures",
+  Bug,
+);
+
+const offlineLabTimelineItem = labItem(
+  "Event Timeline",
+  "/command/offline-lab/timeline",
+  Activity,
+);
+
+const offlineLabReportsItem = labItem(
+  "Diagnostic Reports",
+  "/command/offline-lab/reports",
+  FileSearch,
+);
+
+const offlineLabGroup: NavigationGroup = {
+  label: "Offline Infrastructure Lab",
+  icon: FlaskConical,
+  items: [
+    offlineLabOverviewItem,
+    offlineLabRuntimeItem,
+    offlineLabDatabaseItem,
+    offlineLabStorageItem,
+    offlineLabWorkersItem,
+    offlineLabNetworkItem,
+    offlineLabServiceWorkerItem,
+    offlineLabRequestsItem,
+    offlineLabCachesItem,
+    offlineLabSyncItem,
+    offlineLabOutboxItem,
+    offlineLabConflictsItem,
+    offlineLabRetriesItem,
+    offlineLabScenariosItem,
+    offlineLabFailuresItem,
+    offlineLabTimelineItem,
+    offlineLabReportsItem,
+  ],
+};
 
 /* -------------------------------------------------------------------------- */
 /* BILLING MANAGEMENT GROUP                                                   */
@@ -378,7 +539,7 @@ function filterByPermissions(
   permissions: Set<string>,
 ): NavigationItem[] {
   return items.filter((entry) =>
-    permissions.has(entry.permission),
+    !entry.permission || permissions.has(entry.permission),
   );
 }
 
@@ -456,6 +617,14 @@ function buildNavigation(
     }
   }
 
+  // Always expose the Offline Infrastructure Lab navigation. It is appended
+  // independently of backend roles and permissions so staff and test users
+  // can inspect the local runtime during development and pilot operations.
+  groupsMap.set(offlineLabGroup.label, {
+    ...offlineLabGroup,
+    items: [...offlineLabGroup.items],
+  });
+
   const primary = filterByPermissions(
     Array.from(primaryMap.values()),
     permissions,
@@ -464,10 +633,11 @@ function buildNavigation(
   const groups = Array.from(groupsMap.values())
     .map((group) => ({
       ...group,
-      items: filterByPermissions(
-        group.items,
-        permissions,
-      ),
+      // Lab entries are constants and deliberately bypass permission filtering.
+      items:
+        group.label === offlineLabGroup.label
+          ? group.items
+          : filterByPermissions(group.items, permissions),
     }))
     .filter((group) => group.items.length > 0);
 
@@ -686,7 +856,7 @@ export default function CommandNav() {
               className="text-teal-400"
             />
 
-            Backend authorization active
+            Business navigation uses backend authorization
           </div>
         </div>
       </aside>
@@ -780,7 +950,7 @@ export default function CommandNav() {
                 </p>
 
                 <p className="text-xs text-white/40">
-                  Available sections based on your permissions
+                  Platform tools and infrastructure diagnostics
                 </p>
               </div>
 
