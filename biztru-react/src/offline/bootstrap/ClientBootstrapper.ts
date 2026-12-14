@@ -166,17 +166,17 @@ export class ClientBootstrapper {
      * SQLite Worker
      */
     private async initializeRuntime(): Promise<SQLiteRuntime> {
-
-        const runtime =
-            new SQLiteRuntime({
-
-                vfs: "opfs",
-
-                debug:
-                    process.env.NODE_ENV === "development",
-            });
+        const runtime = new SQLiteRuntime({
+            vfs: "auto",
+            debug: import.meta.env.DEV,
+        });
 
         await runtime.start();
+
+        console.info("[BizTru Bootstrap] SQLite runtime started", {
+            state: runtime.runtimeState,
+            requestedVfs: "auto",
+        });
 
         return runtime;
     }

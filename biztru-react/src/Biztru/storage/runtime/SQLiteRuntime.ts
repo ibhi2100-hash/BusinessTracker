@@ -12,12 +12,16 @@ import type {
 import type { StatementDefinition } from "../../offline/sqlite/PreparedStatement/StatementRegistry/statementDefinition";
 
 
+export type SQLiteVfs =
+    | "auto"
+    | "opfs"
+    | "opfs-sahpool";
+
 export interface SQLiteRuntimeOptions {
-    vfs?: string;
+    vfs?: SQLiteVfs;
     opfsDirectory?: string;
     debug?: boolean;
 }
-
 
 interface PendingRequest {
     resolve: (value: unknown) => void;
