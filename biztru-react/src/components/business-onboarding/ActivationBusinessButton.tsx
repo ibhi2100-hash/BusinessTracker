@@ -1,89 +1,84 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Loader2, Rocket } from "lucide-react";
 import { toast } from "sonner";
 
-import { GlassCard } from "../ui/GlassCard"; 
-import { GlassButton } from "../ui/GlassButton"; 
-import { GlassIcon } from "../ui/GlassIcon"; 
-import { useBusinessContext } from "../../Biztru/context/BusinessContext"; 
-import { useApplication } from "../../Biztru/services/ApplicationService/ApplicationContext"; 
+import { GlassCard } from "../ui/GlassCard";
+import { GlassButton } from "../ui/GlassButton";
+import { GlassIcon } from "../ui/GlassIcon";
+
+import { useBusinessContext } from "../../Biztru/context/BusinessContext";
+import { useApplication } from "../../Biztru/services/ApplicationService/ApplicationContext";
 import { useApplicationSession } from "../../Biztru/context/AplicationSessionContext";
-import { authSession } from "../../Biztru/services/refreshService";
 
 export function ActivateBusinessButton() {
   const navigate = useNavigate();
+
   const app = useApplication();
+
   const { businessId, branchId } = useBusinessContext();
+
+  const { refreshSession } = useApplicationSession();
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const { refreshSession } = useApplicationSession()
+
   const canActivate = Boolean(businessId && branchId);
 
   const handleActivate = async () => {
-    if (!businessId || loading) return;
+    if (!businessId || !branchId || loading) return;
 
-    const accessToken = authSession.getAccessToken();
+    try {
+      setLoading(true);
+      setError("");
 
-    if (!accessToken || typeof accessToken !== "string") {
-      throw new Error("Business access token is unavailable");
-    }
+      console.log("[BUSINESS ACTIVATION] Starting activation:", {
+        businessId,
+        branchId,
+      });
 
-    const headers = new Headers();
+      // STEP 1: Activate the business.
+      await app.onboarding.activateBusiness(businessId);
 
-    headers.set("Accept", "application/json");
-    headers.set("Content-Type", "application/json");
-    headers.set("Authorization", `Bearer ${accessToken}`);
+      console.log("[BUSINESS ACTIVATION] Business activated successfully");
 
-      try {
-        setLoading(true);
-        setError("");
-        console.log("This is the Business That is being activated: ",businessId)
-        // 1. Activate the business.
-        await app.onboarding.activateBusiness(businessId);
+      // STEP 2: Refresh the application session.
+      await refreshSession();
 
-        // 3. Refresh the application-level session.
-        await refreshSession();
+      console.log("[BUSINESS ACTIVATION] Application session refreshed");
 
-        try {
-        const res = await fetch(
-          `${import.meta.env.VITE_API_URL}/auth/business-context/activate`,
-          {
-            method: "POST",
-            headers,
-            credentials: "include"
-          }
-        );
-
-        const result = await res.json();
-
-        if (!res.ok) {
-          throw new Error(result.message || "Registration failed");
-        }
-      } catch (err) {
-        console.error("Failed to activate business context:", err);
-        throw new Error(
-          "Business activated, but failed to set business context. Please try again."
-        );
-      }
-
+      // STEP 3: Notify the user and navigate.
       toast.success("Business activated successfully");
-      navigate("/owner-dashboard");
+
+      navigate("/owner-dashboard", {
+        replace: true,
+      });
+
     } catch (err: unknown) {
+      console.error("[BUSINESS ACTIVATION ERROR]", err);
+
       const message =
-        err instanceof Error ? err.message : "Failed to activate business";
+        err instanceof Error
+          ? err.message
+          : "Failed to activate business. Please try again.";
 
       setError(message);
+
       toast.error(message);
+
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <GlassCard variant="accent" className="border-white/10 p-4 sm:p-5">
+    <GlassCard
+      variant="accent"
+      className="border-white/10 p-4 sm:p-5"
+    >
       <div className="space-y-4 sm:space-y-5">
+
         <div className="flex gap-3 sm:gap-4">
           <GlassIcon size="md" variant="success">
             <Rocket className="h-5 w-5" />
@@ -93,6 +88,7 @@ export function ActivateBusinessButton() {
             <h2 className="text-base font-semibold sm:text-lg">
               Activate Workspace
             </h2>
+
             <p className="mt-1 text-xs leading-relaxed text-gray-400 sm:text-sm">
               Your business will become fully operational after activation.
             </p>
@@ -126,6 +122,7 @@ export function ActivateBusinessButton() {
             Complete business and branch setup first
           </p>
         )}
+
       </div>
     </GlassCard>
   );
