@@ -22,7 +22,7 @@ export function ActivateBusinessButton() {
   const canActivate = Boolean(businessId && branchId);
 
   const handleActivate = async () => {
-    if (!businessId || !branchId || loading) return;
+    if (!businessId || loading) return;
 
     const accessToken = authSession.getAccessToken();
 
